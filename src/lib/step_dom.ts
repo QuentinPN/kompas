@@ -88,3 +88,27 @@ export function resolveStepClick(target: EventTarget | null): StepClick | null {
   }
   return null;
 }
+
+/**
+ * Ajoute en tête de chaque bloc de quête son titre (nom de la quête et, s'il est connu, son étape :
+ * début / en cours / fin). Le texte vient des attributs `data-quest-*` posés par `sanitizeStepHtml`
+ * et n'est inséré que comme texte.
+ */
+export function addQuestTitles(root: HTMLElement, statusLabel: (status: string) => string): void {
+  const doc = root.ownerDocument;
+  root.querySelectorAll<HTMLElement>('.quest-block[data-quest-name]').forEach((block) => {
+    const title = doc.createElement('div');
+    title.className = 'quest-title';
+    const name = doc.createElement('span');
+    name.textContent = block.dataset.questName ?? '';
+    title.append(name);
+    const status = block.dataset.questStatus;
+    if (status) {
+      const badge = doc.createElement('span');
+      badge.className = `quest-status quest-status-${status}`;
+      badge.textContent = statusLabel(status);
+      title.append(badge);
+    }
+    block.prepend(title);
+  });
+}

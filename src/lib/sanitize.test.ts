@@ -104,3 +104,22 @@ describe('sanitizeStepHtml : balisage réel du serveur', () => {
     expect(a?.textContent).toContain('example.com');
   });
 });
+
+describe('sanitizeStepHtml : titre des blocs de quête', () => {
+  it('garde le nom et le statut de la quête pour afficher son titre', () => {
+    const block = parse(sanitizeStepHtml(QUEST_STEP_HTML)).querySelector('.quest-block');
+    expect(block?.getAttribute('data-quest-name')).toBe('Quête de test');
+    expect(block?.getAttribute('data-quest-status')).toBe('in_progress');
+  });
+
+  it('ignore un statut inconnu et ces attributs hors bloc de quête', () => {
+    const root = parse(
+      sanitizeStepHtml(
+        '<div class="quest-block" questname="Q" status="x"></div>' +
+          '<p questname="Q" status="end" data-quest-name="Z"></p>',
+      ),
+    );
+    expect(root.querySelector('.quest-block')?.hasAttribute('data-quest-status')).toBe(false);
+    expect(root.querySelector('p')?.attributes).toHaveLength(0);
+  });
+});

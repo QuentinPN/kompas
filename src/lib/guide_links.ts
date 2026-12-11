@@ -31,3 +31,19 @@ export function parseGuideLink(el: Element): GuideLink | null {
     step: positiveInt(el.getAttribute('data-step-number')),
   };
 }
+
+/**
+ * Index (0-based) de l'étape visée par un lien dans les étapes du guide cible : `stepId` fait foi,
+ * puis le numéro 1-based, borné à la dernière étape. `null` si le lien ne désigne aucune étape.
+ */
+export function linkStepIndex(
+  steps: readonly { id: number }[],
+  target: Pick<GuideLink, 'stepId' | 'step'>,
+): number | null {
+  if (steps.length === 0) return null;
+  if (target.stepId !== null) {
+    const index = steps.findIndex((s) => s.id === target.stepId);
+    if (index >= 0) return index;
+  }
+  return target.step === null ? null : Math.min(target.step, steps.length) - 1;
+}

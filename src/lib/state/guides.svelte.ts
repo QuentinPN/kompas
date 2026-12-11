@@ -1,0 +1,106 @@
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { fetchGuide } from '../api';
+import { openStore, STORE_FILES } from '../platform/store';
+import {
+  cacheGuide,
+  deleteCachedGuide,
+  getCachedGuide,
+  listCachedGuides,
+} from '../storage/guide_cache';
+import type { Guide } from '../types';
+
+// Guides téléchargés (cache local `guides.json`). Les guides complets ne sont chargés qu'à la
+// demande ; la liste n'en garde que les métadonnées. Le téléchargement, la mise à jour et la
+// suppression n'ont lieu que dans la fenêtre principale (seul écrivain).
+
+export type CachedGuideMeta = Omit<Guide, 'steps'> & { stepCount: number };
+
+class GuidesState {
+  /** Guides téléchargés, triés par nom. Rempli par `refreshCachedGuides()`. */
+  cached = $state.raw<CachedGuideMeta[]>([]);
+  /** Guides complets déjà lus du cache ou téléchargés (valeurs non réactives en profondeur). */
+  readonly loaded = new SvelteMap<number, Guide>();
+  /** Téléchargements en cours. */
+  readonly downloading = new SvelteSet<number>();
+}
+
+export const guides = new GuidesState();
+
+const reading = new Map<number, Promise<Guide | null>>();
+
+const guideStore = () => openStore(STORE_FILES.guides);
+
+function toMeta({ steps, ...meta }: Guide): CachedGuideMeta {
+  return { ...meta, stepCount: steps.length };
+}
+
+const byName = (a: CachedGuideMeta, b: CachedGuideMeta) => a.name.localeCompare(b.name, 'fr');
+
+function remember(guide: Guide): void {
+  guides.loaded.set(guide.id, guide);
+  const meta = toMeta(guide);
+  guides.cached = [...guides.cached.filter((g) => g.id !== guide.id), meta].sort(byName);
+}
+
+/** Relit la liste des guides téléchargés. */
+export async function refreshCachedGuides(): Promise<void> {
+  const list = await listCachedGuides(await guideStore());
+  guides.cached = list.map(toMeta).sort(byName);
+}
+
+export function isCached(id: number): boolean {
+  return guides.loaded.has(id) || guides.cached.some((g) => g.id === id);
+}
+
+/** Guide complet depuis le cache local, ou `null` s'il n'est pas téléchargé. */
+export function loadGuide(id: number): Promise<Guide | null> {
+  const known = guides.loaded.get(id);
+  if (known) return Promise.resolve(known);
+  let pending = reading.get(id);
+  if (!pending) {
+    pending = guideStore()
+      .then((store) => getCachedGuide(store, id))
+      .then((guide) => {
+        if (guide) guides.loaded.set(id, guide);
+        return guide;
+      })
+      .finally(() => reading.delete(id));
+    reading.set(id, pending);
+  }
+  return pending;
+}
+
+/** Télécharge (ou met à jour) un guide et le garde dans le cache local. */
+export async function downloadGuide(id: number): Promise<Guide> {
+  guides.downloading.add(id);
+  try {
+    const guide = await fetchGuide(id);
+    await cacheGuide(await guideStore(), guide);
+    remember(guide);
+    return guide;
+  } finally {
+    guides.downloading.delete(id);
+  }
+}
+
+/** Re-télécharge un guide déjà présent (son `updatedAt` distant est plus récent). */
+export const updateGuide = downloadGuide;
+
+/** Vrai si la version distante (`updatedAt` de la liste) est plus récente que la copie locale. */
+export function hasUpdate(id: number, remoteUpdatedAt: string): boolean {
+  const local = guides.cached.find((g) => g.id === id);
+  if (!local || !remoteUpdatedAt) return false;
+  return Date.parse(remoteUpdatedAt) > Date.parse(local.updatedAt);
+}
+
+/** Supprime la copie locale ; les onglets et la progression du guide sont conservés. */
+export async function deleteGuide(id: number): Promise<void> {
+  await deleteCachedGuide(await guideStore(), id);
+  guides.loaded.delete(id);
+  guides.cached = guides.cached.filter((g) => g.id !== id);
+}
+
+/** Nom affichable d'un guide, même non chargé. */
+export function guideName(id: number): string | null {
+  return guides.loaded.get(id)?.name ?? guides.cached.find((g) => g.id === id)?.name ?? null;
+}

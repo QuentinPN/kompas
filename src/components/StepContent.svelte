@@ -1,7 +1,14 @@
 <script lang="ts">
   import { openExternal } from '../lib/platform/opener';
   import { sanitizeStepHtml } from '../lib/sanitize';
-  import { checkboxIndex, resolveStepClick, syncCheckboxes, wrapPositions } from '../lib/step_dom';
+  import { t } from '../lib/i18n';
+  import {
+    addQuestTitles,
+    checkboxIndex,
+    resolveStepClick,
+    syncCheckboxes,
+    wrapPositions,
+  } from '../lib/step_dom';
   import type { Pos } from '../lib/types';
   import ImageZoom from './ImageZoom.svelte';
 
@@ -26,10 +33,18 @@
 
   const safeHtml = $derived(sanitizeStepHtml(html));
 
+  const QUEST_STATUS: Record<string, string> = {
+    start: 'reader.questStart',
+    in_progress: 'reader.questInProgress',
+    end: 'reader.questEnd',
+  };
+
   // `{@html}` remplace le DOM quand `safeHtml` change : on re-décore alors, jamais autrement.
   $effect(() => {
     void safeHtml;
-    if (root) wrapPositions(root);
+    if (!root) return;
+    addQuestTitles(root, (status) => t(QUEST_STATUS[status] ?? status));
+    wrapPositions(root);
   });
 
   $effect(() => {
@@ -66,6 +81,8 @@
     if (root && box instanceof HTMLInputElement && box.type === 'checkbox') {
       const index = checkboxIndex(root, box);
       if (index >= 0) onToggle(index);
+      // Case cochée à la souris : le focus la quitte pour que ← / → changent encore d'étape.
+      if (!box.matches(':focus-visible')) box.blur();
     }
   }
 </script>
@@ -133,6 +150,30 @@
     border-left: 3px solid var(--accent);
     border-radius: 0 var(--radius) var(--radius) 0;
     background: rgb(255 255 255 / 0.05);
+  }
+  .step-content :global(.quest-title) {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.25em;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .step-content :global(.quest-status) {
+    padding: 0 0.45em;
+    border-radius: 999px;
+    font-size: 0.8em;
+    font-weight: 500;
+    color: var(--text);
+    background: rgb(255 255 255 / 0.1);
+  }
+  .step-content :global(.quest-status-start) {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .step-content :global(.quest-status-end) {
+    color: var(--tag);
+    background: rgb(253 224 71 / 0.14);
   }
   /* Images : plafonnées à 40vh, proportions gardées, jamais agrandies. */
   .step-content :global(img) {

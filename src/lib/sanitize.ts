@@ -24,8 +24,9 @@ const ALLOWED_TAGS = [
   'div',
 ];
 
-// Les liens de guide sont des <span class="guide-step" guideid stepid stepnumber> : le hook
-// `beforeSanitizeAttributes` recopie ces attributs non standard vers les deux data-* ci-dessous.
+// Les liens de guide sont des <span class="guide-step" guideid stepid stepnumber> et les blocs de
+// quête des <div class="quest-block" questname status> : le hook `beforeSanitizeAttributes` recopie
+// ces attributs non standard vers les data-* ci-dessous.
 const ALLOWED_ATTR = [
   'href',
   'src',
@@ -36,6 +37,8 @@ const ALLOWED_ATTR = [
   'data-guide-id',
   'data-step-number',
   'data-step-id',
+  'data-quest-name',
+  'data-quest-status',
 ];
 
 const CONFIG: Config = {
@@ -44,7 +47,14 @@ const CONFIG: Config = {
   ALLOW_DATA_ATTR: false,
   ALLOWED_URI_REGEXP: /^https?:\/\//i,
   // Sans cela, DOMPurify teste la valeur de tout attribut hors liste « sûre » contre l'expression ci-dessus.
-  ADD_URI_SAFE_ATTR: ['type', 'data-guide-id', 'data-step-number', 'data-step-id'],
+  ADD_URI_SAFE_ATTR: [
+    'type',
+    'data-guide-id',
+    'data-step-number',
+    'data-step-id',
+    'data-quest-name',
+    'data-quest-status',
+  ],
 };
 
 // Classes du serveur seulement : toute autre classe pourrait emprunter les utilitaires de l'application.
@@ -83,6 +93,8 @@ function cleanStyle(style: string): string {
 const isCheckboxType = (type: string | null | undefined) => type?.toLowerCase() === 'checkbox';
 
 const HTTP_URL = /^https?:\/\//i;
+const QUEST_STATUSES = new Set(['start', 'in_progress', 'end']);
+const MAX_QUEST_NAME = 200;
 const INTEGER = /^\d{1,12}$/;
 
 purify.addHook('uponSanitizeElement', (node) => {
@@ -95,6 +107,16 @@ purify.addHook('beforeSanitizeAttributes', (node) => {
   node.removeAttribute('data-guide-id');
   node.removeAttribute('data-step-number');
   node.removeAttribute('data-step-id');
+  node.removeAttribute('data-quest-name');
+  node.removeAttribute('data-quest-status');
+  if (node.classList.contains('quest-block')) {
+    // Titre du bloc (`questname`, à défaut `title`) et étape de la quête : affichés en en-tête.
+    const name = (node.getAttribute('questname') || node.getAttribute('title') || '').trim();
+    const status = node.getAttribute('status');
+    if (name) node.setAttribute('data-quest-name', name.slice(0, MAX_QUEST_NAME));
+    if (status !== null && QUEST_STATUSES.has(status))
+      node.setAttribute('data-quest-status', status);
+  }
   if (!node.classList.contains('guide-step')) return;
   const guideId = node.getAttribute('guideid');
   const step = node.getAttribute('stepnumber');
