@@ -34,6 +34,9 @@ export function openGuide(guideId: number, target?: LinkTarget): void {
   else void focusWindow(MAIN_WINDOW);
 }
 
+/** Retire un guide du profil actif (il reste téléchargé). */
+export const forgetGuide = (guideId: number) => dispatch({ type: 'guide/forget', guideId });
+
 export const activateTab = (tabId: string) => dispatch({ type: 'tab/activate', tabId });
 export const closeTab = (tabId: string) => dispatch({ type: 'tab/close', tabId });
 export const closeOtherTabs = (tabId: string) => dispatch({ type: 'tab/closeOthers', tabId });

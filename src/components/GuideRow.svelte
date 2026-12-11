@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import CircleMinus from '@lucide/svelte/icons/circle-minus';
   import Download from '@lucide/svelte/icons/download';
   import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -30,6 +31,7 @@
     onDownload,
     onUpdate,
     onDelete,
+    onForget,
   }: {
     guide: GuideRowModel;
     cached: boolean;
@@ -44,6 +46,8 @@
     onDownload: () => void;
     onUpdate: () => void;
     onDelete: () => void;
+    /** Retire le guide du profil actif (absent : pas d'entrée de menu). */
+    onForget?: () => void;
   } = $props();
 
   const progress = $derived(
@@ -54,18 +58,18 @@
 
   let imageFailed = $state(false);
   let menuOpen = $state(false);
-  let confirming = $state(false);
+  let confirming = $state<'delete' | 'forget' | null>(null);
   let menuButton: HTMLButtonElement | undefined = $state();
   let menuEl: HTMLElement | undefined = $state();
 
   function toggleMenu() {
     menuOpen = !menuOpen;
-    confirming = false;
+    confirming = null;
   }
 
   function closeMenu() {
     menuOpen = false;
-    confirming = false;
+    confirming = null;
   }
 
   // Le menu est en position fixe : il n'est pas rogné par le défilement de la liste, et remonte
@@ -212,7 +216,7 @@
       class="fixed z-50 w-44 rounded-[10px] border border-white/10 bg-[#1d2230] p-1.5 text-[12px] shadow-xl"
       onkeydown={onMenuKeydown}
     >
-      {#if confirming}
+      {#if confirming === 'delete'}
         <p class="px-2.5 py-1.5 text-text/80">{t('library.deleteConfirm')}</p>
         <button
           type="button"
@@ -225,6 +229,23 @@
         >
           <Trash2 size={14} />
           {t('library.deleteYes')}
+        </button>
+        <button type="button" role="menuitem" class={menuItem} onclick={closeMenu}>
+          {t('library.deleteNo')}
+        </button>
+      {:else if confirming === 'forget'}
+        <p class="px-2.5 py-1.5 text-text/80">{t('library.forgetConfirm')}</p>
+        <button
+          type="button"
+          role="menuitem"
+          class="{menuItem} text-red-300 hover:bg-red-400/15 hover:text-red-300"
+          onclick={() => {
+            closeMenu();
+            onForget?.();
+          }}
+        >
+          <CircleMinus size={14} />
+          {t('library.forgetYes')}
         </button>
         <button type="button" role="menuitem" class={menuItem} onclick={closeMenu}>
           {t('library.deleteNo')}
@@ -245,7 +266,23 @@
             {t('library.update')}
           </button>
         {/if}
-        <button type="button" role="menuitem" class={menuItem} onclick={() => (confirming = true)}>
+        {#if onForget}
+          <button
+            type="button"
+            role="menuitem"
+            class={menuItem}
+            onclick={() => (confirming = 'forget')}
+          >
+            <CircleMinus size={14} />
+            {t('library.forget')}
+          </button>
+        {/if}
+        <button
+          type="button"
+          role="menuitem"
+          class={menuItem}
+          onclick={() => (confirming = 'delete')}
+        >
           <Trash2 size={14} />
           {t('library.delete')}
         </button>

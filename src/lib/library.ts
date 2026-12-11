@@ -44,6 +44,14 @@ export function continueEntry<G extends { id: number }>(
   return best && { guide: best.guide, progress: best.progress };
 }
 
+/** Guides téléchargés ouverts avec ce profil (il a une progression pour eux). */
+export function profileGuides<G extends { id: number }>(
+  cached: readonly G[],
+  profile: Pick<Profile, 'progress'>,
+): G[] {
+  return cached.filter((guide) => profile.progress[guide.id] !== undefined);
+}
+
 /** Dégradé stable dérivé de l'identifiant, pour les guides sans image. */
 export function avatarGradient(id: number): string {
   const hue = Math.abs(Math.trunc(id) * 47) % 360;

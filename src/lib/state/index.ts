@@ -21,8 +21,8 @@
  * - Guides (fenêtre principale) : `downloadGuide(id)`, `updateGuide(id)`, `deleteGuide(id)`
  *   (onglets et progression conservés), `loadGuide(id)` (cache local, `null` si absent),
  *   `refreshCachedGuides()`.
- * - Lecture : `openGuide(guideId, target?)` ouvre ou ramène l'onglet du guide et affiche le
- *   lecteur ; `copyPosition(pos)` copie `/travel x y` (ou `[x,y]`) avec un toast ; `showToast(text)`.
+ * - Lecture : `openGuide(guideId, target?)` ouvre ou ramène l'onglet du guide, le rattache au
+ *   profil actif (progression) et affiche le lecteur ; `forgetGuide(id)` le retire du profil ; `copyPosition(pos)` copie `/travel x y` (ou `[x,y]`) avec un toast ; `showToast(text)`.
  * - Onglets et étapes (utilisés par le lecteur) : `activateTab`, `closeTab`, `closeOtherTabs`,
  *   `moveTab`, `duplicateTab`, `detachTab`, `attachTab`, `interact`, `moveStep`, `setStep`,
  *   `setCheck`, `globalStep`.
@@ -51,6 +51,7 @@ export {
   deleteProfile,
   detachTab,
   duplicateTab,
+  forgetGuide,
   globalStep,
   importProfiles,
   interact,

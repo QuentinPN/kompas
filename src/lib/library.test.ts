@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { continueEntry, filterGuides } from './library';
+import { continueEntry, filterGuides, profileGuides } from './library';
 import type { GuideProgress } from './types';
 
 const guide = (name: string, lang = 'fr', author: string | null = null) => ({ name, lang, author });
@@ -52,5 +52,25 @@ describe('continueEntry', () => {
     expect(
       continueEntry({ progress: { 9: progress('2026-12-09T10:00:00.000Z') } }, cached),
     ).toBeNull();
+  });
+});
+
+describe('profileGuides', () => {
+  const entry: GuideProgress = {
+    currentStep: 0,
+    checked: {},
+    updatedAt: '2026-12-01T10:00:00.000Z',
+  };
+  const cached = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const main = { progress: { 1: entry, 9: entry } };
+  const alt = { progress: { 2: entry, 3: entry } };
+
+  it('lists the downloaded guides opened with the profile, which changes with the profile', () => {
+    expect(profileGuides(cached, main).map((g) => g.id)).toEqual([1]);
+    expect(profileGuides(cached, alt).map((g) => g.id)).toEqual([2, 3]);
+  });
+
+  it('is empty for a profile that opened nothing', () => {
+    expect(profileGuides(cached, { progress: {} })).toEqual([]);
   });
 });

@@ -107,6 +107,46 @@ describe('applyIntent : profils', () => {
   });
 });
 
+describe('applyIntent : guides du profil', () => {
+  const open = (guideId: number): Intent => ({ type: 'tab/open', guideId, tabId: 'n1' });
+  const progressOf = (s: AppState, guideId: number, profileId = s.settings.activeProfileId) =>
+    s.profiles.find((p) => p.id === profileId)?.progress[guideId];
+
+  it('attaches an opened guide to the active profile only, at step 0', () => {
+    let s = applyIntent(initial(), { type: 'profile/switch', id: 'alt' }, NOW);
+    s = applyIntent(s, open(42), NOW);
+    expect(progressOf(s, 42, 'alt')).toEqual({
+      currentStep: 0,
+      checked: {},
+      updatedAt: NOW.toISOString(),
+    });
+    expect(progressOf(s, 42, 'default')).toBeUndefined();
+  });
+
+  it('keeps existing progress when the guide is opened again', () => {
+    let s = applyIntent(initial(), { type: 'step/set', guideId: 42, step: 3, stepCount: 10 }, NOW);
+    s = applyIntent(s, open(42), new Date('2026-12-12T10:00:00Z'));
+    expect(progressOf(s, 42)?.currentStep).toBe(3);
+    expect(progressOf(s, 42)?.updatedAt).toBe(NOW.toISOString());
+  });
+
+  it('attaches a guide whose tab is already open when this profile has no progress for it', () => {
+    const s = applyIntent(initial(), open(7), NOW);
+    expect(progressOf(s, 7)?.currentStep).toBe(0);
+  });
+
+  it('forgets a guide for the active profile only, keeping the others', () => {
+    let s = applyIntent(initial(), open(42), NOW);
+    s = applyIntent(s, { type: 'profile/switch', id: 'alt' }, NOW);
+    s = applyIntent(s, open(42), NOW);
+    s = applyIntent(s, open(43), NOW);
+    s = applyIntent(s, { type: 'guide/forget', guideId: 42 }, NOW);
+    expect(progressOf(s, 42, 'alt')).toBeUndefined();
+    expect(progressOf(s, 43, 'alt')).toBeDefined();
+    expect(progressOf(s, 42, 'default')).toBeDefined();
+  });
+});
+
 /** Bus d'événements entre fenêtres, livré de façon asynchrone comme les événements Tauri. */
 function createBus() {
   const intentListeners = new Set<(i: Intent) => void>();

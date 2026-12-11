@@ -26,6 +26,23 @@ function withProgress(profile: Profile, guideId: number, progress: GuideProgress
   return { ...profile, progress: { ...profile.progress, [guideId]: progress } };
 }
 
+/** Rattache un guide au profil (étape 0, rien coché) s'il n'y a pas déjà de progression. */
+export function startGuide(profile: Profile, guideId: number, now: Date = new Date()): Profile {
+  if (getProgress(profile, guideId)) return profile;
+  return withProgress(profile, guideId, {
+    currentStep: 0,
+    checked: {},
+    updatedAt: now.toISOString(),
+  });
+}
+
+/** Retire un guide du profil : sa progression est effacée. */
+export function removeGuide(profile: Profile, guideId: number): Profile {
+  if (!getProgress(profile, guideId)) return profile;
+  const { [guideId]: _removed, ...progress } = profile.progress;
+  return { ...profile, progress };
+}
+
 /** Fixe l'étape courante d'un guide, bornée à `[0, stepCount - 1]`. Ne modifie pas `profile`. */
 export function setCurrentStep(
   profile: Profile,

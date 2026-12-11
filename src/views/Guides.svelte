@@ -31,11 +31,18 @@
   import BookOpen from '@lucide/svelte/icons/book-open';
   import GuideRow, { type GuideRowModel } from '../components/GuideRow.svelte';
   import { t } from '../lib/i18n';
-  import { avatarGradient, continueEntry, filterGuides, stepProgress } from '../lib/library';
+  import {
+    avatarGradient,
+    continueEntry,
+    filterGuides,
+    profileGuides,
+    stepProgress,
+  } from '../lib/library';
   import {
     activeProfile,
     deleteGuide,
     downloadGuide,
+    forgetGuide,
     guides,
     hasUpdate,
     openGuide,
@@ -53,6 +60,8 @@
 
   let chip = $state<Chip>('mine');
   let query = $state('');
+  // « Mes guides » : guides du profil actif, ou tous les guides téléchargés.
+  let showAll = $state(false);
 
   const cachedIds = $derived(new Set(guides.cached.map((g) => g.id)));
   const stepCounts = $derived(new Map(guides.cached.map((g) => [g.id, g.stepCount])));
@@ -80,9 +89,13 @@
     return dates;
   });
 
-  const source = $derived<Entry[]>(chip === 'mine' ? guides.cached : (remote.get(chip) ?? []));
+  const mineGuides = $derived(profileGuides(guides.cached, activeProfile()));
+  const allView = $derived(chip === 'mine' && showAll);
+  const source = $derived<Entry[]>(
+    chip === 'mine' ? (showAll ? guides.cached : mineGuides) : (remote.get(chip) ?? []),
+  );
   const resume = $derived(
-    query.trim() === '' ? continueEntry(activeProfile(), guides.cached) : null,
+    query.trim() === '' && !allView ? continueEntry(activeProfile(), guides.cached) : null,
   );
 
   // Les guides déjà téléchargés restent affichés quelle que soit leur langue.
@@ -92,6 +105,8 @@
       (guide) => chip !== 'mine' || guide.id !== resume?.guide.id,
     ),
   );
+  const linkClass =
+    'self-center rounded-md px-1.5 py-1 text-[11px] text-text/60 underline-offset-2 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-accent';
 
   const chipLoading = $derived(chip !== 'mine' && loading.has(chip) && !remote.has(chip));
   const offline = $derived(needed.some((status) => failed.has(status)));
@@ -139,7 +154,10 @@
         type="button"
         class={chipClass(chip === c)}
         aria-pressed={chip === c}
-        onclick={() => (chip = c)}
+        onclick={() => {
+          chip = c;
+          showAll = false;
+        }}
       >
         {t(`library.chip.${c}`)}
       </button>
@@ -159,6 +177,15 @@
         onclick={retry}
       >
         {t('library.retry')}
+      </button>
+    </div>
+  {/if}
+
+  {#if allView}
+    <div class="flex items-center justify-between gap-2 px-0.5">
+      <h2 class="text-[10px] tracking-wider text-text/50 uppercase">{t('library.allTitle')}</h2>
+      <button type="button" class={linkClass} onclick={() => (showAll = false)}>
+        {t('library.backToMine')}
       </button>
     </div>
   {/if}
@@ -208,7 +235,7 @@
     </ul>
   {:else if entries.length > 0}
     <!-- Une liste par catégorie : un menu ouvert ne survit pas au changement de catégorie. -->
-    {#key chip}
+    {#key `${chip}:${showAll}`}
       <ul class="flex flex-col gap-1.5">
         {#each entries as guide (guide.id)}
           {@const cached = cachedIds.has(guide.id)}
@@ -224,6 +251,7 @@
             onDownload={() => run(() => downloadGuide(guide.id), t('library.downloadFailed'))}
             onUpdate={() => run(() => updateGuide(guide.id), t('library.updateFailed'))}
             onDelete={() => run(() => deleteGuide(guide.id), t('library.deleteFailed'))}
+            onForget={chip === 'mine' && progress ? () => forgetGuide(guide.id) : undefined}
           />
         {/each}
       </ul>
@@ -231,8 +259,8 @@
   {:else if query.trim() !== ''}
     <p class="p-4 text-center text-[12px] text-text/60">{t('library.noResults')}</p>
   {:else if chip === 'mine' && resume}
-    <!-- Seul guide téléchargé : déjà affiché dans « Continuer ». -->
-  {:else if chip === 'mine'}
+    <!-- Seul guide du profil : déjà affiché dans « Continuer ». -->
+  {:else if chip === 'mine' && !allView}
     <div class="flex flex-col items-center gap-2 p-4 text-center">
       <span class="text-accent"><BookOpen size={28} /></span>
       <p class="text-[13px] font-semibold">{t('library.emptyMine')}</p>
@@ -245,7 +273,13 @@
         {t('library.browse')}
       </button>
     </div>
-  {:else if !failed.has(chip)}
+  {:else if chip !== 'mine' && !failed.has(chip)}
     <p class="p-4 text-center text-[12px] text-text/60">{t('library.emptyRemote')}</p>
+  {/if}
+
+  {#if chip === 'mine' && !showAll && guides.cached.length > 0}
+    <button type="button" class={linkClass} onclick={() => (showAll = true)}>
+      {t('library.showAll', { n: guides.cached.length })}
+    </button>
   {/if}
 </section>

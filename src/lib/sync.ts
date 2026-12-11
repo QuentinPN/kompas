@@ -1,6 +1,13 @@
 import { sameTab } from './controlled';
 import { mergeProfiles, type ImportedProfile } from './ganymede_import';
-import { cleanProfileName, getProgress, setChecked, setCurrentStep } from './storage/profiles';
+import {
+  cleanProfileName,
+  getProgress,
+  removeGuide,
+  setChecked,
+  setCurrentStep,
+  startGuide,
+} from './storage/profiles';
 import { migrate } from './storage/settings';
 import {
   activateTab,
@@ -37,8 +44,13 @@ export type Intent =
   /** Bouton latéral ou raccourci global : ignoré si `tab` n'est plus le guide contrôlé. */
   | { type: 'step/global'; tab: TabRef; guideId: number; delta: number; stepCount: number }
   | { type: 'check/set'; guideId: number; stepIndex: number; index: number; value: boolean }
-  /** `tabId` est tiré par l'émetteur ; ignoré si le guide est déjà ouvert. */
+  /**
+   * `tabId` est tiré par l'émetteur ; ignoré si le guide est déjà ouvert. Ouvrir un guide le
+   * rattache au profil actif (progression à l'étape 0 si absente).
+   */
   | { type: 'tab/open'; guideId: number; tabId: string; target?: LinkTarget }
+  /** Retire un guide du profil actif (sa progression) ; le guide reste téléchargé. */
+  | { type: 'guide/forget'; guideId: number }
   | { type: 'tab/activate'; tabId: string }
   | { type: 'tab/close'; tabId: string }
   | { type: 'tab/closeOthers'; tabId: string }
@@ -81,7 +93,9 @@ function activeProfile(state: AppState): Profile | undefined {
 function updateActiveProfile(state: AppState, update: (p: Profile) => Profile): AppState {
   const current = activeProfile(state);
   if (!current) return state;
-  return { ...state, profiles: state.profiles.map((p) => (p === current ? update(p) : p)) };
+  const updated = update(current);
+  if (updated === current) return state;
+  return { ...state, profiles: state.profiles.map((p) => (p === current ? updated : p)) };
 }
 
 function moveStep(
@@ -127,11 +141,15 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
       return updateActiveProfile(state, (p) =>
         setChecked(p, intent.guideId, intent.stepIndex, intent.index, intent.value, now),
       );
-    case 'tab/open':
-      return withTabs(
+    case 'tab/open': {
+      const opened = withTabs(
         state,
         openTab(state.tabs, intent.guideId, intent.tabId, intent.target).state,
       );
+      return updateActiveProfile(opened, (p) => startGuide(p, intent.guideId, now));
+    }
+    case 'guide/forget':
+      return updateActiveProfile(state, (p) => removeGuide(p, intent.guideId));
     case 'tab/activate':
       return withTabs(state, activateTab(state.tabs, intent.tabId));
     case 'tab/close':
