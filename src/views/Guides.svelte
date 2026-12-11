@@ -240,7 +240,11 @@
     <h2 class="mt-1 px-0.5 text-[10px] tracking-wider text-text/50 uppercase">
       {t('library.continue')}
     </h2>
-    <div class="flex items-center gap-2 rounded-[9px] bg-accent/10 p-2">
+    <button
+      type="button"
+      class="group flex w-full items-center gap-2 rounded-[9px] bg-accent/10 p-2 text-left hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      onclick={() => openGuide(resume.guide.id)}
+    >
       <div
         class="size-[30px] shrink-0 overflow-hidden rounded-[7px]"
         style:background={resume.guide.nodeImage ? undefined : avatarGradient(resume.guide.id)}
@@ -260,15 +264,13 @@
           </div>
         {/if}
       </div>
-      <button
-        type="button"
-        class="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 text-[11px] font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        onclick={() => openGuide(resume.guide.id)}
+      <span
+        class="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 text-[11px] font-semibold text-accent-ink group-hover:brightness-110"
       >
         <Play size={12} />
         {t('library.resume')}
-      </button>
-    </div>
+      </span>
+    </button>
   {/if}
 
   {#if chipLoading}
