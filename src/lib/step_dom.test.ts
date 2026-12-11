@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE_LINK_OTHER_HTML, IMAGES_HTML, QUEST_STEP_HTML } from './__fixtures__/step_samples';
 import { sanitizeStepHtml } from './sanitize';
-import { checkboxIndex, resolveStepClick, syncCheckboxes, wrapPositions } from './step_dom';
+import {
+  checkboxIndex,
+  handleImageError,
+  resolveStepClick,
+  syncCheckboxes,
+  wrapPositions,
+} from './step_dom';
 
 function render(html: string): HTMLElement {
   const root = document.createElement('div');
@@ -95,5 +101,52 @@ describe('resolveStepClick', () => {
       alt: '',
     });
     expect(resolveStepClick(root.querySelector('.tag-monster img'))).toBeNull();
+  });
+});
+
+describe('image qui ne charge pas', () => {
+  const t = (key: string) => key;
+  const SRC = 'https://i.gyazo.com/0a5cd701d47079078cad5f59fe91e700.png';
+
+  function mount(html: string): HTMLElement {
+    const root = render(html);
+    document.body.append(root);
+    return root;
+  }
+
+  it('une image de contenu est remplacée sur place par un cadre de même largeur, URL conservée', () => {
+    const root = mount(`<p>avant</p><img src="${SRC}" class="img-medium"><p>après</p>`);
+    handleImageError(root.querySelector('img')!, t);
+    expect(root.querySelector('img')).toBeNull();
+    const frame = root.querySelector<HTMLElement>('.broken-image')!;
+    expect(frame.previousElementSibling?.textContent).toBe('avant');
+    expect(frame.classList.contains('img-medium')).toBe(true);
+    // Le lien est un <a> http(s) : le clic passe par le chemin « ouvrir dans le navigateur » existant.
+    expect(resolveStepClick(frame.querySelector('a'))).toEqual({ kind: 'external', url: SRC });
+  });
+
+  it("« Réessayer » remet l'image à la place du cadre, qui revient si elle échoue encore", () => {
+    const root = mount(`<img src="${SRC}" class="img-large">`);
+    handleImageError(root.querySelector('img')!, t);
+    root.querySelector('button')!.click();
+    const img = root.querySelector('img')!;
+    expect(root.querySelector('.broken-image')).toBeNull();
+    expect(img.getAttribute('src')).toBe(SRC);
+    expect(img.classList.contains('img-large')).toBe(true);
+    handleImageError(img, t);
+    expect(root.querySelector('.broken-image')).not.toBeNull();
+  });
+
+  it("l'icône d'une étiquette est masquée sans cadre", () => {
+    const root = mount(`<span class="tag-item"><img src="${SRC}"></span>`);
+    handleImageError(root.querySelector('img')!, t);
+    expect(root.querySelector('.broken-image')).toBeNull();
+    expect(root.querySelector('img')!.style.display).toBe('none');
+  });
+
+  it("n'offre pas d'ouverture externe pour une URL qui n'est pas http(s)", () => {
+    const root = mount('<img src="data:image/png;base64,AAAA" class="img-small">');
+    handleImageError(root.querySelector('img')!, t);
+    expect(root.querySelector('.broken-image a')).toBeNull();
   });
 });

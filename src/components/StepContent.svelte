@@ -5,6 +5,7 @@
   import {
     addQuestTitles,
     checkboxIndex,
+    handleImageError,
     resolveStepClick,
     syncCheckboxes,
     wrapPositions,
@@ -50,6 +51,17 @@
   $effect(() => {
     void safeHtml;
     if (root) syncCheckboxes(root, checked);
+  });
+
+  // L'événement `error` ne remonte pas : on l'écoute en capture sur la racine, qui survit au `{@html}`.
+  $effect(() => {
+    const node = root;
+    if (!node) return;
+    const onImageError = (event: Event) => {
+      if (event.target instanceof HTMLImageElement) handleImageError(event.target, t);
+    };
+    node.addEventListener('error', onImageError, true);
+    return () => node.removeEventListener('error', onImageError, true);
   });
 
   function activate(target: EventTarget | null) {
@@ -194,6 +206,53 @@
   }
   .step-content :global(img.img-large) {
     max-width: 100%;
+  }
+  /* Cadre « Dark glass » d'une image qui n'a pas pu charger : garde la classe de largeur de l'image. */
+  .step-content :global(.broken-image) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 0.75em;
+    box-sizing: border-box;
+    min-width: 11em;
+    max-width: 100%;
+    margin: 0.35em 0;
+    padding: 0.5em 0.7em;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 6px;
+    font-size: 0.9em;
+    color: rgb(230 232 238 / 0.75);
+    background: rgb(255 255 255 / 0.06);
+    backdrop-filter: blur(8px);
+  }
+  .step-content :global(.broken-image.img-small) {
+    max-width: max(20%, 11em);
+  }
+  .step-content :global(.broken-image.img-medium) {
+    max-width: 50%;
+  }
+  .step-content :global(.broken-image-message),
+  .step-content :global(.broken-image-actions) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .step-content :global(.broken-image-actions) {
+    flex-wrap: wrap;
+  }
+  .step-content :global(.broken-image button) {
+    padding: 0.1em 0.6em;
+    border: 1px solid rgb(45 212 191 / 0.5);
+    border-radius: 999px;
+    font: inherit;
+    color: var(--accent);
+    background: rgb(45 212 191 / 0.1);
+    cursor: pointer;
+  }
+  .step-content :global(.broken-image button:hover),
+  .step-content :global(.broken-image button:focus-visible) {
+    background: rgb(45 212 191 / 0.25);
+    outline: none;
   }
   /* Étiquettes d'entités du jeu : jaune doux, icône en ligne. */
   .step-content :global([class*='tag-']),

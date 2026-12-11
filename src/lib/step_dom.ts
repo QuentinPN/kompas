@@ -4,6 +4,8 @@ import type { Pos } from './types';
 
 const CHECKBOX = 'input[type="checkbox"]';
 const INLINE_ENTITY = '.pos-chip, a, .guide-step, [class*="tag-"]';
+const INLINE_ICON_HOST = '[class*="tag-"], .guide-step';
+const WIDTH_CLASSES = ['img-small', 'img-medium', 'img-large'];
 
 export type StepClick =
   | { kind: 'position'; pos: Pos }
@@ -83,7 +85,7 @@ export function resolveStepClick(target: EventTarget | null): StepClick | null {
     const link = parseGuideLink(guide);
     return link ? { kind: 'guide', ...link } : null;
   }
-  if (target instanceof HTMLImageElement && !target.closest('[class*="tag-"]')) {
+  if (target instanceof HTMLImageElement && isContentImage(target)) {
     return { kind: 'image', src: target.currentSrc || target.src, alt: target.alt };
   }
   return null;
@@ -111,4 +113,86 @@ export function addQuestTitles(root: HTMLElement, statusLabel: (status: string) 
     }
     block.prepend(title);
   });
+}
+
+/** Image de contenu (zoomable, remplaçable par un cadre) ; les petites icônes d'étiquette n'en sont pas. */
+export function isContentImage(img: HTMLImageElement): boolean {
+  return !img.closest(INLINE_ICON_HOST);
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+// Tracés de l'icône lucide « image-off ».
+const IMAGE_OFF_PATHS = [
+  'M2 2l20 20',
+  'M10.41 10.41a2 2 0 1 1-2.83-2.83',
+  'M13.5 13.5L6 21',
+  'M18 12l3 3',
+  'M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59',
+  'M21 15V5a2 2 0 0 0-2-2H9',
+];
+
+function imageOffIcon(doc: Document): SVGElement {
+  const svg = doc.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '20');
+  svg.setAttribute('height', '20');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of IMAGE_OFF_PATHS) {
+    const path = doc.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/**
+ * Cadre qui remplace une image de contenu non chargée : icône, message, bouton « Réessayer » (remet
+ * l'image à la place du cadre et recharge son `src`) et lien « Ouvrir dans le navigateur » (si l'URL
+ * est http(s)) que `resolveStepClick` traite comme tout lien externe. Garde la classe de largeur.
+ */
+export function brokenImageFrame(img: HTMLImageElement, t: (key: string) => string): HTMLElement {
+  const doc = img.ownerDocument;
+  const src = img.getAttribute('src') ?? '';
+  const frame = doc.createElement('div');
+  frame.className = [
+    'broken-image',
+    ...WIDTH_CLASSES.filter((c) => img.classList.contains(c)),
+  ].join(' ');
+  frame.setAttribute('role', 'group');
+
+  const message = doc.createElement('span');
+  message.className = 'broken-image-message';
+  message.append(imageOffIcon(doc), t('step.image.unavailable'));
+  frame.append(message);
+
+  const actions = doc.createElement('span');
+  actions.className = 'broken-image-actions';
+  const retry = doc.createElement('button');
+  retry.type = 'button';
+  retry.textContent = t('step.image.retry');
+  retry.addEventListener('click', () => {
+    frame.replaceWith(img);
+    img.src = src;
+  });
+  actions.append(retry);
+  const url = httpUrl(src);
+  if (url) {
+    const open = doc.createElement('a');
+    open.href = url;
+    open.textContent = t('step.image.open');
+    actions.append(open);
+  }
+  frame.append(actions);
+  return frame;
+}
+
+/** Image en erreur : cadre de secours si c'est une image de contenu, sinon (icône d'étiquette) masquée. */
+export function handleImageError(img: HTMLImageElement, t: (key: string) => string): void {
+  if (isContentImage(img)) img.replaceWith(brokenImageFrame(img, t));
+  else img.style.display = 'none';
 }

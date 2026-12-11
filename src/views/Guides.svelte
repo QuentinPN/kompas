@@ -81,13 +81,16 @@
   });
 
   const source = $derived<Entry[]>(chip === 'mine' ? guides.cached : (remote.get(chip) ?? []));
-  // Les guides déjà téléchargés restent affichés quelle que soit leur langue.
-  const entries = $derived(
-    filterGuides(source, { query, lang: chip === 'mine' ? '' : settings().guideLang }),
-  );
-
   const resume = $derived(
     query.trim() === '' ? continueEntry(activeProfile(), guides.cached) : null,
+  );
+
+  // Les guides déjà téléchargés restent affichés quelle que soit leur langue.
+  // Dans « Mes guides », le guide à reprendre n'est pas répété sous la carte « Continuer ».
+  const entries = $derived(
+    filterGuides(source, { query, lang: chip === 'mine' ? '' : settings().guideLang }).filter(
+      (guide) => chip !== 'mine' || guide.id !== resume?.guide.id,
+    ),
   );
 
   const chipLoading = $derived(chip !== 'mine' && loading.has(chip) && !remote.has(chip));
