@@ -1,5 +1,14 @@
+mod mouse_buttons;
+
+use tauri::Emitter;
 #[cfg(desktop)]
 use tauri::Manager;
+
+/// Réglage « Boutons latéraux de la souris ».
+#[tauri::command]
+fn set_side_buttons_enabled(enabled: bool) {
+    mouse_buttons::set_enabled(enabled);
+}
 
 /// La fenêtre principale est l'application : une seconde instance ne fait que la remettre au premier plan.
 #[cfg(desktop)]
@@ -30,6 +39,15 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
+        .invoke_handler(tauri::generate_handler![set_side_buttons_enabled])
+        .setup(|app| {
+            // Activé par défaut ; le réglage enregistré est appliqué ensuite par le front.
+            let handle = app.handle().clone();
+            mouse_buttons::start(move |direction| {
+                let _ = handle.emit(direction.event_name(), ());
+            });
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Kompas");
 }
