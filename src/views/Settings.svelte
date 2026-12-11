@@ -11,6 +11,7 @@
   import { t } from '../lib/i18n';
   import { conflictingAction } from '../lib/shortcut_format';
   import { LANGS, MIN_OPACITY } from '../lib/storage/settings';
+  import { installAvailableUpdate, runUpdateCheck, updater } from '../lib/state/updater.svelte';
   import {
     addProfile,
     app,
@@ -333,15 +334,41 @@
         {#if version}<span class="text-text/60">{t('settings.version', { version })}</span>{/if}
       </div>
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="h-8 flex-1 rounded-md bg-white/5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-          disabled
-        >
-          {t('settings.checkUpdates')}
-        </button>
-        <span class="text-[11px] text-text/50">({t('settings.checkUpdates.soon')})</span>
+        {#if updater.status === 'available'}
+          <span class="min-w-0 flex-1 text-xs">
+            {t('settings.checkUpdates.available', { version: updater.version ?? '' })}
+          </span>
+          <button
+            type="button"
+            class="h-8 shrink-0 rounded-md bg-accent px-3 text-xs font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onclick={installAvailableUpdate}
+          >
+            {t('update.install')}
+          </button>
+        {:else}
+          <button
+            type="button"
+            class="h-8 flex-1 rounded-md bg-white/5 text-xs transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={updater.status === 'checking' || updater.status === 'installing'}
+            onclick={() => runUpdateCheck()}
+          >
+            {#if updater.status === 'checking'}
+              {t('settings.checkUpdates.checking')}
+            {:else if updater.status === 'installing'}
+              {updater.percent === null
+                ? t('update.installing')
+                : t('update.downloading', { percent: updater.percent })}
+            {:else}
+              {t('settings.checkUpdates')}
+            {/if}
+          </button>
+        {/if}
       </div>
+      {#if updater.status === 'upToDate'}
+        <p class="text-[11px] text-text/60" role="status">{t('settings.checkUpdates.upToDate')}</p>
+      {:else if updater.status === 'error'}
+        <p class="text-[11px] text-red-300" role="alert">{t('settings.checkUpdates.error')}</p>
+      {/if}
     </div>
   </div>
 </section>

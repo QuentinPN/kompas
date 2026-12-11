@@ -29,6 +29,7 @@
     "global-shortcut:allow-is-registered",
     "process:allow-exit",
     "process:allow-restart",
+    "updater:default",
     {
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "https://*" }, { "url": "http://*" }]

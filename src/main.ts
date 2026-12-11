@@ -3,6 +3,7 @@ import './app.css';
 import App from './App.svelte';
 import { navigate } from './lib/router.svelte';
 import { app, startDetachedWindow, startMainWindow } from './lib/state';
+import { runUpdateCheck } from './lib/state/updater.svelte';
 import { parseDetachedHash } from './lib/tabs';
 import Detached from './views/Detached.svelte';
 
@@ -32,6 +33,8 @@ if (detachedTabId) {
     .then(() => {
       // Des onglets restaurés : on reprend la lecture là où elle s'était arrêtée.
       if (app.state.tabs.activeId) navigate('reader');
+      // Une seule recherche au lancement, sans bruit si le réseau est indisponible.
+      void runUpdateCheck({ silent: true });
     })
     .catch((error: unknown) => console.error('Démarrage impossible', error));
 }

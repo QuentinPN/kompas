@@ -2,6 +2,7 @@
   import BottomTabs from './components/BottomTabs.svelte';
   import TitleBar from './components/TitleBar.svelte';
   import Toast from './components/Toast.svelte';
+  import UpdateBanner from './components/UpdateBanner.svelte';
   import { router } from './lib/router.svelte';
   import { settings, updateSettings } from './lib/state';
   import Almanax from './views/Almanax.svelte';
@@ -30,6 +31,7 @@
       <Reader />
     {/if}
   </main>
+  <UpdateBanner />
   {#if router.view !== 'reader'}
     <BottomTabs />
   {/if}

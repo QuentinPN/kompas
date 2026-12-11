@@ -41,7 +41,9 @@ jobs:
 
       - run: cargo test --manifest-path src-tauri/Cargo.toml
 
-      - run: pnpm tauri build
+      # CI n'a pas la clé de signature : seul le workflow de release produit les artefacts de mise à jour.
+      - run: pnpm tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+        shell: bash
 
       - uses: actions/upload-artifact@v7
         with:

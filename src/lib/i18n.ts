@@ -143,7 +143,15 @@ const fr = {
   'settings.about': 'À propos',
   'settings.version': 'Version {version}',
   'settings.checkUpdates': 'Vérifier les mises à jour',
-  'settings.checkUpdates.soon': 'bientôt',
+  'settings.checkUpdates.checking': 'Vérification…',
+  'settings.checkUpdates.upToDate': 'Kompas est à jour.',
+  'settings.checkUpdates.available': 'Version {version} disponible',
+  'settings.checkUpdates.error': 'Mise à jour impossible. Réessayez plus tard.',
+  'update.available': 'Mise à jour {version} disponible',
+  'update.install': 'Installer',
+  'update.later': 'Plus tard',
+  'update.installing': 'Installation…',
+  'update.downloading': 'Téléchargement {percent} %',
 } as const;
 
 export type MessageKey = keyof typeof fr;
