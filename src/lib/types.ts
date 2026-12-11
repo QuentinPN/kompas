@@ -1,41 +1,68 @@
-export type GuideStatus = 'gp' | 'certified' | 'public' | 'draft'
+export type GuideStatus = 'gp' | 'certified' | 'public' | 'draft';
 
-export type Pos = { x: number; y: number }
+export type Pos = { x: number; y: number };
 
 export type GuideSummary = {
-  id: number
-  name: string
-  status: GuideStatus
-  lang: string
-  gameType: string
-  descriptionHtml: string
-  nodeImage: string | null
-  likes: number
-  dislikes: number
-  downloads: number
-  updatedAt: string
-  author: string | null
-}
+  id: number;
+  name: string;
+  status: GuideStatus;
+  lang: string;
+  gameType: string;
+  descriptionHtml: string;
+  nodeImage: string | null;
+  likes: number;
+  dislikes: number;
+  downloads: number;
+  updatedAt: string;
+  author: string | null;
+};
 
 export type GuideStep = {
-  id: number
-  name: string | null
-  map: string | null
-  x: number | null
-  y: number | null
-  html: string
-}
+  id: number;
+  name: string | null;
+  map: string | null;
+  x: number | null;
+  y: number | null;
+  html: string;
+};
 
-export type Guide = Omit<GuideSummary, 'downloads'> & { steps: GuideStep[] }
+export type Guide = Omit<GuideSummary, 'downloads'> & { steps: GuideStep[] };
 
-export type AlmanaxOffering = { name: string; quantity: number; imageUrl: string | null }
+export type AlmanaxOffering = { name: string; quantity: number; imageUrl: string | null };
 
 export type AlmanaxDay = {
-  date: string
-  bonusName: string
-  bonusHtml: string
-  offering: AlmanaxOffering[]
-  npcName: string | null
-}
+  date: string;
+  bonusName: string;
+  bonusHtml: string;
+  offering: AlmanaxOffering[];
+  npcName: string | null;
+};
 
-export type TabRef = { windowLabel: string; tabId: string }
+export type TabRef = { windowLabel: string; tabId: string };
+
+export type FontSize = 's' | 'm' | 'l';
+
+export type Settings = {
+  alwaysOnTop: boolean;
+  sideButtons: boolean;
+  copyAsTravel: boolean;
+  opacity: number;
+  fontSize: FontSize;
+  guideLang: string;
+  shortcuts: { previous: string | null; next: string | null; copyPosition: string | null };
+  activeProfileId: string;
+  schemaVersion: 1;
+};
+
+export type GuideProgress = {
+  currentStep: number;
+  /** Step index -> indexes (DOM order) of the checked checkboxes of that step. */
+  checked: Record<number, number[]>;
+  updatedAt: string;
+};
+
+export type Profile = {
+  id: string;
+  name: string;
+  progress: Record<number, GuideProgress>;
+};

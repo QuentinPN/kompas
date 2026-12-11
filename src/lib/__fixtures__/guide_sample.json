@@ -1,0 +1,44 @@
+{
+  "id": 1001,
+  "name": "[GP0] Guide de test",
+  "description": null,
+  "status": "gp",
+  "likes": 5,
+  "dislikes": 0,
+  "updated_at": "2026-01-01T00:00:00.000000Z",
+  "user": {
+    "id": 1,
+    "name": "auteur-test",
+    "is_admin": 0,
+    "is_certified": 0
+  },
+  "lang": "fr",
+  "order": 1,
+  "game_type": "dofus",
+  "steps": [
+    {
+      "id": 9101,
+      "name": null,
+      "map": null,
+      "pos_x": 0,
+      "pos_y": 0,
+      "web_text": "<p style=\"text-align: center;\">Guide rédigé par auteur-test.</p><p></p><img src=\"https://example.com/images/large.png\" class=\"img-large\"><p></p><p>Merci à tous.</p>"
+    },
+    {
+      "id": 9102,
+      "name": null,
+      "map": null,
+      "pos_x": 0,
+      "pos_y": 0,
+      "web_text": "<p style=\"text-align: center;\"><span style=\"color: rgb(250, 0, 0);\">Bienvenue !</span></p><p></p><p><span style=\"color: rgb(255, 255, 255);\">Ce guide propose un parcours </span><span style=\"color: rgb(255, 255, 0);\">simple et organisé</span><span style=\"color: rgb(255, 255, 255);\">.</span></p>"
+    },
+    {
+      "id": 9103,
+      "name": null,
+      "map": null,
+      "pos_x": 0,
+      "pos_y": 0,
+      "web_text": "<p>Une étape avec un lien : <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://example.com/page\">https://example.com/page</a>.</p>"
+    }
+  ]
+}

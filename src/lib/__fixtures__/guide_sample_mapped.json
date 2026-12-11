@@ -1,0 +1,36 @@
+{
+  "id": 1002,
+  "name": "[GP1] Guide cartographié",
+  "description": "<p>écrit par auteur-test.</p>",
+  "status": "gp",
+  "likes": 0,
+  "dislikes": 0,
+  "updated_at": "2026-01-01T00:00:00.000000Z",
+  "user": {
+    "id": 1,
+    "name": "auteur-test",
+    "is_admin": 0,
+    "is_certified": 0
+  },
+  "lang": "fr",
+  "order": 0,
+  "game_type": "dofus",
+  "steps": [
+    {
+      "id": 9001,
+      "name": null,
+      "map": "Monde-test",
+      "pos_x": -10,
+      "pos_y": -20,
+      "web_text": "<div data-type=\"quest-block\" class=\"quest-block\" title=\"Quête de test\" questid=\"1\" questname=\"Quête de test\" status=\"start\"><p>Entrez dans la <span style=\"color: rgb(98, 172, 255);\">maison</span>.</p><p>Parlez au personnage pour lancer la quête <span data-type=\"custom-tag\" data-id=\"11\" class=\"tag-quest\" id=\"11\" type=\"quest\" name=\"Quête de test\" imageurl=\"https://example.com/images/quest.png\" dofusdbid=\"11\"><img src=\"https://example.com/images/quest.png\" alt=\"quest\"><span>Quête de test</span></span>.</p><p>Lancez le combat contre les <span data-type=\"custom-tag\" data-id=\"12\" class=\"tag-monster\" id=\"12\" type=\"monster\" name=\"Monstre de test\" imageurl=\"https://example.com/images/monster.png\" dofusdbid=\"12\"><img src=\"https://example.com/images/monster.png\" alt=\"monster\"><span>Monstre de test</span></span>.</p></div><p></p><div data-type=\"quest-block\" class=\"quest-block\" title=\"Quête de test\" questid=\"1\" questname=\"Quête de test\" status=\"end\"><p>Parlez au personnage pour finir la quête.</p></div><p></p><p>Ensuite <span style=\"color: rgb(98, 172, 255);\">allez en</span> [-9,-20]</p><ul data-type=\"taskList\"><li data-checked=\"false\" data-type=\"taskItem\"><label><input type=\"checkbox\"><span></span></label><div><p><span style=\"color: rgb(98, 172, 255);\">Ressortez</span></p></div></li></ul>"
+    },
+    {
+      "id": 9002,
+      "name": null,
+      "map": "nomap",
+      "pos_x": 1,
+      "pos_y": 2,
+      "web_text": "<p>Étape sans carte.</p>"
+    }
+  ]
+}
