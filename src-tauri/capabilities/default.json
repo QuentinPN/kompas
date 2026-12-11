@@ -16,7 +16,6 @@
     "core:window:allow-start-dragging",
     "core:event:default",
     "store:allow-load",
-    "store:allow-get-store",
     "store:allow-get",
     "store:allow-set",
     "store:allow-delete",
@@ -25,18 +24,31 @@
     "clipboard-manager:allow-write-text",
     "global-shortcut:allow-register",
     "global-shortcut:allow-unregister",
-    "global-shortcut:allow-unregister-all",
-    "global-shortcut:allow-is-registered",
     "process:allow-exit",
     "process:allow-restart",
     "updater:default",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+      "allow": [
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "http://*"
+        }
+      ]
     },
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://ganymede-app.com/*" }, { "url": "https://api.dofusdb.fr/*" }]
-    }
+      "allow": [
+        {
+          "url": "https://ganymede-app.com/*"
+        },
+        {
+          "url": "https://api.dofusdb.fr/*"
+        }
+      ]
+    },
+    "core:app:allow-version"
   ]
 }
