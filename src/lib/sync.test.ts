@@ -184,7 +184,7 @@ describe('rev des diffusions', () => {
       });
     make(NOW).dispatch({ type: 'sync/hello' });
     make(new Date(NOW.getTime() + 1000)).dispatch({ type: 'sync/hello' });
-    expect(revs[1]).toBeGreaterThan(revs[0]);
+    expect(revs[1]).toBeGreaterThan(revs[0]!);
   });
 
   it('ignores a message that is not newer than the last applied one', () => {
