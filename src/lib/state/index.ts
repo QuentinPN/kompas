@@ -9,6 +9,9 @@
  * - `guides.cached` : guides téléchargés (métadonnées + `stepCount`, triés par nom) ;
  *   `guides.loaded` (guides complets chargés) ; `guides.downloading` (ids en cours).
  *   `isCached(id)`, `guideName(id)`, `hasUpdate(id, remoteUpdatedAt)`.
+ * - `remote` : listes distantes de la session (`lists`, `loading`, `failed`, `dates` = `updatedAt`
+ *   distant par guide) ; `cachedStatuses()` (catégories des guides téléchargés) ;
+ *   `guideUpdateAvailable(id)` (version distante plus récente que la copie locale).
  * - `toast.text` : message de la fenêtre courante.
  *
  * Actions (toutes passent par la fenêtre principale, seul écrivain — voir sync.ts) :
@@ -20,7 +23,11 @@
  *   `importProfiles(imported)` (profils Ganymède fusionnés par nom).
  * - Guides (fenêtre principale) : `downloadGuide(id)`, `updateGuide(id)`, `deleteGuide(id)`
  *   (onglets et progression conservés), `loadGuide(id)` (cache local, `null` si absent),
- *   `refreshCachedGuides()`.
+ *   `refreshCachedGuides()`. Remplacer un guide déjà téléchargé recale la progression de chaque
+ *   profil sur les `id` d'étapes (voir guide_update.ts) et affiche un toast du changement.
+ * - Listes distantes (fenêtre principale) : `loadStatus(status, force?)` ;
+ *   `checkGuideUpdates()` charge les listes des guides téléchargés et, si `autoUpdateGuides`,
+ *   les met à jour l'un après l'autre (au démarrage, puis à chaque liste chargée).
  * - Lecture : `openGuide(guideId, target?)` ouvre ou ramène l'onglet du guide, le rattache au
  *   profil actif (progression) et affiche le lecteur ; `forgetGuide(id)` le retire du profil ; `copyPosition(pos)` copie `/travel x y` (ou `[x,y]`) avec un toast ; `showToast(text)`.
  * - Onglets et étapes (utilisés par le lecteur) : `activateTab`, `closeTab`, `closeOtherTabs`,
@@ -76,5 +83,13 @@ export {
   updateGuide,
   type CachedGuideMeta,
 } from './guides.svelte';
+export {
+  cachedStatuses,
+  checkGuideUpdates,
+  guideUpdateAvailable,
+  loadStatus,
+  remote,
+  type RemoteStatus,
+} from './remote.svelte';
 export { showToast, toast } from './toast.svelte';
 export { startDetachedWindow, startMainWindow } from './windows';

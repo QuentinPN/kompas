@@ -4,7 +4,7 @@
   import type { Pos } from '../lib/types';
 
   // En-tête du lecteur : « Étape N / M », pourcentage, barre de progression (clic ou glisser pour
-  // sauter), puce de position de l'étape et badge du guide contrôlé.
+  // sauter), puce de position de l'étape, badge du guide contrôlé et pastille de mise à jour.
   let {
     index,
     count,
@@ -12,6 +12,8 @@
     controlled,
     onSeek,
     onCopy,
+    onUpdate,
+    updating = false,
   }: {
     /** Étape courante, 0-based. */
     index: number;
@@ -21,6 +23,9 @@
     controlled: boolean;
     onSeek: (index: number) => void;
     onCopy: (pos: Pos) => void;
+    /** Présent si une version plus récente du guide peut être téléchargée : pastille « MàJ ». */
+    onUpdate?: () => void;
+    updating?: boolean;
   } = $props();
 
   const current = $derived(count === 0 ? 0 : index + 1);
@@ -80,6 +85,18 @@
       </span>
     {/if}
     <span class="flex-1"></span>
+    {#if onUpdate}
+      <button
+        type="button"
+        class="rounded-full bg-tag px-1.5 text-[10px] font-bold text-black hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+        title={t('guideUpdate.pillHint')}
+        aria-label={t('guideUpdate.pillHint')}
+        disabled={updating}
+        onclick={onUpdate}
+      >
+        {t('guideUpdate.pill')}
+      </button>
+    {/if}
     {#if pos}
       {@const text = `[${pos.x},${pos.y}]`}
       <button

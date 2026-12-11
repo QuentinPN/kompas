@@ -32,10 +32,19 @@ export const guides = new GuidesState();
 const reading = new Map<number, Promise<Guide | null>>();
 const downloads = new Map<number, Promise<Guide>>();
 const changeListeners = new Set<() => void>();
+const replaceListeners = new Set<(previous: Guide, next: Guide) => void>();
 
 /** Appelle `cb` après chaque changement du cache local (fenêtre principale : pour le diffuser). */
 export function onGuidesChange(cb: () => void): void {
   changeListeners.add(cb);
+}
+
+/**
+ * Appelle `cb` quand un guide déjà téléchargé est remplacé par une nouvelle version, avec
+ * l'ancienne lue avant l'écrasement (fenêtre principale : recalage de la progression, toast).
+ */
+export function onGuideReplaced(cb: (previous: Guide, next: Guide) => void): void {
+  replaceListeners.add(cb);
 }
 
 function changed(): void {
@@ -105,8 +114,12 @@ export function downloadGuide(id: number): Promise<Guide> {
   guides.downloading.add(id);
   const download = (async () => {
     const guide = await fetchGuide(id);
+    // L'ancienne version est lue avant d'être écrasée : la progression est recalée sur elle.
+    const previous = await loadGuide(id);
     await cacheGuide(await guideStore(), guide);
+    // Le nouveau guide est annoncé avant le recalage : les fenêtres détachées n'appliquent pas les nouveaux indices à l'ancien guide.
     remember(guide);
+    if (previous) replaceListeners.forEach((cb) => cb(previous, guide));
     return guide;
   })().finally(() => {
     downloads.delete(id);
@@ -116,7 +129,10 @@ export function downloadGuide(id: number): Promise<Guide> {
   return download;
 }
 
-/** Re-télécharge un guide déjà présent (son `updatedAt` distant est plus récent). */
+/**
+ * Re-télécharge un guide déjà présent (son `updatedAt` distant est plus récent). Seul chemin de
+ * mise à jour : badge de la bibliothèque, pastille du lecteur et mise à jour automatique.
+ */
 export const updateGuide = downloadGuide;
 
 /** Vrai si la version distante (`updatedAt` de la liste) est plus récente que la copie locale. */

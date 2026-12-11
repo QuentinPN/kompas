@@ -46,6 +46,8 @@ export type Settings = {
   alwaysOnTop: boolean;
   sideButtons: boolean;
   copyAsTravel: boolean;
+  /** Met à jour les guides téléchargés dès qu'une version plus récente est publiée. */
+  autoUpdateGuides: boolean;
   opacity: number;
   fontSize: FontSize;
   guideLang: string;

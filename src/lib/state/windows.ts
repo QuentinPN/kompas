@@ -12,13 +12,19 @@ import {
   onFocused,
   setAlwaysOnTop,
 } from '../platform/window';
+import { diffSteps, updateNotice, type StepDiff } from '../guide_update';
+import { t } from '../i18n';
 import { report } from '../report';
 import { navigate } from '../router.svelte';
 import type { AppState } from '../sync';
+import { getProgress } from '../storage/profiles';
 import { detachedLabel, MAIN_WINDOW } from '../tabs';
+import type { Guide } from '../types';
 import { copyControlledPosition, globalStep, takeDetachPosition } from './actions';
 import { app, dispatch, initDetachedState, initMainState } from './app.svelte';
-import { guideName, onGuidesChange, refreshCachedGuides } from './guides.svelte';
+import { guideName, onGuideReplaced, onGuidesChange, refreshCachedGuides } from './guides.svelte';
+import { checkGuideUpdates } from './remote.svelte';
+import { showToast } from './toast.svelte';
 
 // Démarrage des fenêtres. La fenêtre principale est l'application (design §9) : elle seule
 // enregistre les raccourcis globaux, applique les réglages système, ouvre / ferme les fenêtres
@@ -70,6 +76,29 @@ function createDetachedWindows() {
   };
 }
 
+const UPDATE_TOAST_MS = 4000;
+const REBUILT_TOAST_MS = 8000;
+
+/** Toast après la mise à jour d'un guide ; `hadProgress` : un profil au moins y avait avancé. */
+function showUpdateToast(name: string, diff: StepDiff, hadProgress: boolean): void {
+  const notice = updateNotice(diff, hadProgress);
+  if (notice === 'rebuilt') {
+    showToast(t('guideUpdate.rebuilt', { name }), REBUILT_TOAST_MS, true);
+    return;
+  }
+  const counts = { added: diff.added, removed: diff.removed, changed: diff.changed };
+  const details = Object.entries(counts)
+    .filter(([, n]) => n > 0)
+    .map(([part, n]) => t(`guideUpdate.${part}`, { n }))
+    .join(', ');
+  const keys = {
+    plain: 'guideUpdate.done',
+    details: 'guideUpdate.doneDetails',
+    remapped: 'guideUpdate.doneRemapped',
+  } as const;
+  showToast(t(keys[notice], { name, details }), UPDATE_TOAST_MS);
+}
+
 export async function startMainWindow(): Promise<void> {
   const syncDetachedWindows = createDetachedWindows();
   let shortcuts = '';
@@ -95,6 +124,7 @@ export async function startMainWindow(): Promise<void> {
         .catch(report('Raccourcis globaux'));
     }
     if (!prev || prev.tabs.detached !== next.tabs.detached) syncDetachedWindows(next);
+    if (prev && !prev.settings.autoUpdateGuides && s.autoUpdateGuides) checkGuideUpdates();
     // Onglet remis (⤓) ou lien ouvert depuis une fenêtre détachée : on le montre ici.
     const activeId = next.tabs.activeId;
     if (cause?.remote && activeId !== null && activeId !== prev?.tabs.activeId) {
@@ -103,7 +133,25 @@ export async function startMainWindow(): Promise<void> {
     }
   });
 
-  refreshCachedGuides().catch(report('Guides téléchargés'));
+  // Guide remplacé par une nouvelle version : la progression de chaque profil suit ses étapes.
+  onGuideReplaced((previous: Guide, guide: Guide) => {
+    const hadProgress = main.state().profiles.some((p) => {
+      const progress = getProgress(p, guide.id);
+      return (
+        !!progress &&
+        (progress.currentStep > 0 || Object.values(progress.checked).some((c) => c.length))
+      );
+    });
+    const ids = (g: Guide) => g.steps.map(({ id }) => ({ id }));
+    main.dispatch({
+      type: 'guide/remap',
+      guideId: guide.id,
+      oldSteps: ids(previous),
+      newSteps: ids(guide),
+    });
+    showUpdateToast(guide.name, diffSteps(previous.steps, guide.steps), hadProgress);
+  });
+  refreshCachedGuides().then(checkGuideUpdates).catch(report('Guides téléchargés'));
   // Le cache des guides n'est pas dans l'état partagé : on rediffuse l'état pour annoncer sa version.
   onGuidesChange(() => main.dispatch({ type: 'sync/hello' }));
   listenSideButtons();

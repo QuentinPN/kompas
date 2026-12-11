@@ -1,30 +1,8 @@
 <script module lang="ts">
-  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-  import { fetchGuides } from '../lib/api';
   import type { StatusFilter } from '../lib/library';
-  import type { GuideStatus, GuideSummary } from '../lib/types';
-
-  type RemoteStatus = Exclude<GuideStatus, 'draft'>;
 
   // Filtre d'avancement de « Mes guides » : gardé en mémoire pour la session, jamais persisté.
   let statusFilter = $state<StatusFilter>('all');
-
-  // Listes distantes : chargées à la première demande de chaque catégorie, gardées en mémoire
-  // pour la session (elles survivent au changement d'onglet). Un échec n'est jamais rejoué tout
-  // seul : seul le bouton « Réessayer » relance.
-  const remote = new SvelteMap<RemoteStatus, GuideSummary[]>();
-  const loading = new SvelteSet<RemoteStatus>();
-  const failed = new SvelteSet<RemoteStatus>();
-
-  function loadStatus(status: RemoteStatus, force = false): void {
-    if (loading.has(status) || (!force && (remote.has(status) || failed.has(status)))) return;
-    loading.add(status);
-    failed.delete(status);
-    fetchGuides(status)
-      .then((list) => remote.set(status, list))
-      .catch(() => failed.add(status))
-      .finally(() => loading.delete(status));
-  }
 </script>
 
 <script lang="ts">
@@ -45,17 +23,21 @@
   } from '../lib/library';
   import {
     activeProfile,
+    cachedStatuses,
     deleteGuide,
     downloadGuide,
     forgetGuide,
     guides,
-    hasUpdate,
+    guideUpdateAvailable,
+    loadStatus,
     openGuide,
     progressOf,
     refreshCachedGuides,
+    remote,
     settings,
     showToast,
     updateGuide,
+    type RemoteStatus,
   } from '../lib/state';
 
   type Chip = 'mine' | RemoteStatus;
@@ -75,30 +57,23 @@
   // Catégories à interroger : celle affichée, et celles des guides téléchargés (pour repérer
   // les mises à jour sans que l'utilisateur ait à les visiter).
   const needed = $derived.by(() => {
-    const statuses = new Set<RemoteStatus>();
+    const statuses = new Set<RemoteStatus>(cachedStatuses());
     if (chip !== 'mine') statuses.add(chip);
-    for (const g of guides.cached) if (g.status !== 'draft') statuses.add(g.status);
     return [...statuses];
   });
 
   $effect(() => {
-    for (const status of needed) loadStatus(status);
+    for (const status of needed) void loadStatus(status);
   });
 
   onMount(() => {
     void refreshCachedGuides().catch((error: unknown) => console.error(error));
   });
 
-  const remoteUpdatedAt = $derived.by(() => {
-    const dates = new Map<number, string>();
-    for (const list of remote.values()) for (const g of list) dates.set(g.id, g.updatedAt);
-    return dates;
-  });
-
   const mineGuides = $derived(profileGuides(guides.cached, activeProfile()));
   const allView = $derived(chip === 'mine' && showAll);
   const source = $derived<Entry[]>(
-    chip === 'mine' ? (showAll ? guides.cached : mineGuides) : (remote.get(chip) ?? []),
+    chip === 'mine' ? (showAll ? guides.cached : mineGuides) : (remote.lists.get(chip) ?? []),
   );
   const resume = $derived(
     query.trim() === '' && !allView ? continueEntry(activeProfile(), guides.cached) : null,
@@ -130,12 +105,14 @@
   const linkClass =
     'self-center rounded-md px-1.5 py-1 text-[11px] text-text/60 underline-offset-2 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-accent';
 
-  const chipLoading = $derived(chip !== 'mine' && loading.has(chip) && !remote.has(chip));
-  const offline = $derived(needed.some((status) => failed.has(status)));
-  const failedStatuses = $derived(needed.filter((status) => failed.has(status)));
+  const chipLoading = $derived(
+    chip !== 'mine' && remote.loading.has(chip) && !remote.lists.has(chip),
+  );
+  const offline = $derived(needed.some((status) => remote.failed.has(status)));
+  const failedStatuses = $derived(needed.filter((status) => remote.failed.has(status)));
 
   function retry() {
-    for (const status of failedStatuses) loadStatus(status, true);
+    for (const status of failedStatuses) void loadStatus(status, true);
   }
 
   async function run(action: () => Promise<unknown>, failure: string) {
@@ -146,11 +123,6 @@
       showToast(failure);
     }
   }
-
-  const rowUpdate = (id: number) => {
-    const remoteDate = remoteUpdatedAt.get(id);
-    return remoteDate !== undefined && cachedIds.has(id) && hasUpdate(id, remoteDate);
-  };
 
   const chipClass = (on: boolean) =>
     `rounded-full px-2.5 py-0.5 text-[11px] focus-visible:outline-2 focus-visible:outline-accent ${
@@ -291,7 +263,7 @@
             {cached}
             stepCount={stepCounts.get(guide.id) ?? null}
             currentStep={progress?.currentStep ?? null}
-            hasUpdate={rowUpdate(guide.id)}
+            hasUpdate={guideUpdateAvailable(guide.id)}
             busy={guides.downloading.has(guide.id)}
             onOpen={() => openGuide(guide.id)}
             onDownload={() => run(() => downloadGuide(guide.id), t('library.downloadFailed'))}
@@ -323,7 +295,7 @@
         {t('library.browse')}
       </button>
     </div>
-  {:else if chip !== 'mine' && !failed.has(chip)}
+  {:else if chip !== 'mine' && !remote.failed.has(chip)}
     <p class="p-4 text-center text-[12px] text-text/60">{t('library.emptyRemote')}</p>
   {/if}
 

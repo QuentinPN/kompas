@@ -1,5 +1,6 @@
 import { sameTab } from './controlled';
 import { mergeProfiles, type ImportedProfile } from './ganymede_import';
+import { remapProgress } from './guide_update';
 import {
   cleanProfileName,
   getProgress,
@@ -24,7 +25,7 @@ import {
   type LinkTarget,
   type TabsState,
 } from './tabs';
-import type { Profile, Settings, TabRef } from './types';
+import type { GuideStep, Profile, Settings, TabRef } from './types';
 
 // État partagé entre fenêtres (design §8). Un seul écrivain : la fenêtre principale applique
 // chaque intention dans l'ordre d'arrivée, persiste, puis diffuse l'état complet ; les fenêtres
@@ -51,6 +52,13 @@ export type Intent =
   | { type: 'tab/open'; guideId: number; tabId: string; target?: LinkTarget }
   /** Retire un guide du profil actif (sa progression) ; le guide reste téléchargé. */
   | { type: 'guide/forget'; guideId: number }
+  /** Guide mis à jour : la progression de chaque profil suit ses étapes (voir `remapProgress`). */
+  | {
+      type: 'guide/remap';
+      guideId: number;
+      oldSteps: Pick<GuideStep, 'id'>[];
+      newSteps: Pick<GuideStep, 'id'>[];
+    }
   | { type: 'tab/activate'; tabId: string }
   | { type: 'tab/close'; tabId: string }
   | { type: 'tab/closeOthers'; tabId: string }
@@ -157,6 +165,17 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
         ids.reduce((tabs, id) => closeTab(tabs, id), state.tabs),
       );
       return updateActiveProfile(closed, (p) => removeGuide(p, intent.guideId));
+    }
+    case 'guide/remap': {
+      const { guideId, oldSteps, newSteps } = intent;
+      if (!state.profiles.some((p) => getProgress(p, guideId))) return state;
+      const profiles = state.profiles.map((p) => {
+        const progress = getProgress(p, guideId);
+        if (!progress) return p;
+        const remapped = remapProgress(progress, oldSteps, newSteps);
+        return { ...p, progress: { ...p.progress, [guideId]: remapped } };
+      });
+      return { ...state, profiles };
     }
     case 'tab/activate':
       return withTabs(state, activateTab(state.tabs, intent.tabId));

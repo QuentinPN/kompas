@@ -12,6 +12,7 @@ describe('migrate', () => {
       alwaysOnTop: true,
       sideButtons: true,
       copyAsTravel: true,
+      autoUpdateGuides: true,
       opacity: 0.92,
       shortcuts: { previous: 'Ctrl+Alt+Left', next: 'Ctrl+Alt+Right', copyPosition: 'Ctrl+Alt+C' },
       schemaVersion: 1,

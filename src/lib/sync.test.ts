@@ -167,6 +167,27 @@ describe('applyIntent : guides du profil', () => {
     s = applyIntent(s, global, NOW);
     expect(s.profiles[0]?.progress[8]).toBeUndefined();
   });
+
+  it('remaps the progress of every profile on an updated guide, and only that guide', () => {
+    const at = (currentStep: number) => ({ currentStep, checked: {}, updatedAt: '' });
+    const s = initial({
+      profiles: [
+        { id: 'default', name: 'P', progress: { 42: at(1), 43: at(1) } },
+        { id: 'alt', name: 'Alt', progress: { 42: at(0) } },
+        { id: 'other', name: 'O', progress: {} },
+      ],
+    });
+    const ids = (...list: number[]) => list.map((id) => ({ id }));
+    const next = applyIntent(
+      s,
+      { type: 'guide/remap', guideId: 42, oldSteps: ids(10, 20), newSteps: ids(5, 10, 20) },
+      NOW,
+    );
+    expect(progressOf(next, 42, 'default')?.currentStep).toBe(2);
+    expect(progressOf(next, 42, 'alt')?.currentStep).toBe(1);
+    expect(progressOf(next, 43, 'default')?.currentStep).toBe(1);
+    expect(next.profiles[2]?.progress).toEqual({});
+  });
 });
 
 /** Bus d'événements entre fenêtres, livré de façon asynchrone comme les événements Tauri. */

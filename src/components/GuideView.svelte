@@ -8,6 +8,7 @@
     dispatch,
     downloadGuide,
     guides,
+    guideUpdateAvailable,
     interact,
     isControlled,
     isMainWindow,
@@ -18,7 +19,9 @@
     progressOf,
     setCheck,
     setStep,
+    showToast,
     tabRef,
+    updateGuide,
   } from '../lib/state';
   import { stepDirectionFromKey } from '../lib/step_keys';
   import { findTab } from '../lib/tabs';
@@ -44,6 +47,8 @@
     step && step.x !== null && step.y !== null ? { x: step.x, y: step.y } : null,
   );
   const showControlled = $derived(openGuideCount() > 1 && isControlled(ref));
+  // Mise à jour automatique désactivée ou en échec : la fenêtre principale la propose ici.
+  const updatable = $derived(isMainWindow() && guideId !== null && guideUpdateAvailable(guideId));
 
   let status = $state<'loading' | 'missing' | 'ready'>('loading');
   let downloadError = $state(false);
@@ -92,6 +97,16 @@
     } catch (error) {
       console.error(error);
       downloadError = true;
+    }
+  }
+
+  async function update() {
+    if (guideId === null) return;
+    try {
+      await updateGuide(guideId);
+    } catch (error) {
+      console.error(error);
+      showToast(t('guideUpdate.failed'));
     }
   }
 
@@ -160,6 +175,8 @@
       controlled={showControlled}
       onSeek={(i) => setStep(ref, guide, i)}
       onCopy={(p) => void copyPosition(p)}
+      onUpdate={updatable ? () => void update() : undefined}
+      updating={guideId !== null && guides.downloading.has(guideId)}
     />
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div

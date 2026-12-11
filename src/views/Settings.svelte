@@ -313,6 +313,9 @@
         (v) => updateSettings({ copyAsTravel: v }),
         t('settings.copyAsTravel.hint'),
       )}
+      {@render toggle(t('settings.autoUpdateGuides'), s.autoUpdateGuides, (v) =>
+        updateSettings({ autoUpdateGuides: v }),
+      )}
       <label class={row}>
         <span>{t('settings.guideLang')}</span>
         <select

@@ -4,10 +4,15 @@ import type { Guide } from '../types';
 const fetchGuide = vi.hoisted(() => vi.fn());
 vi.mock('../api', () => ({ fetchGuide }));
 
-import { downloadGuide, guides } from './guides.svelte';
+import { downloadGuide, guides, onGuideReplaced } from './guides.svelte';
 
-const guide = (id: number): Guide =>
-  ({ id, name: `G${id}`, updatedAt: '2026-01-01', steps: [] }) as unknown as Guide;
+const guide = (id: number, stepIds: number[] = []): Guide =>
+  ({
+    id,
+    name: `G${id}`,
+    updatedAt: '2026-01-01',
+    steps: stepIds.map((s) => ({ id: s, html: '' })),
+  }) as unknown as Guide;
 
 describe('downloadGuide', () => {
   beforeEach(() => fetchGuide.mockReset());
@@ -22,5 +27,24 @@ describe('downloadGuide', () => {
     await Promise.all([first, second]);
     expect(guides.downloading.has(5)).toBe(false);
     expect(guides.cached.map((g) => g.id)).toContain(5);
+  });
+
+  it('hands over the version read from the cache before it is overwritten', async () => {
+    const replaced: [number[], number[]][] = [];
+    onGuideReplaced((previous, next) =>
+      replaced.push([previous.steps.map((s) => s.id), next.steps.map((s) => s.id)]),
+    );
+    fetchGuide.mockResolvedValueOnce(guide(9, [1, 2]));
+    await downloadGuide(9);
+    // Nouveau lancement : seul le cache sur disque connaît l'ancienne version.
+    guides.loaded.clear();
+    fetchGuide.mockResolvedValueOnce(guide(9, [1, 3]));
+    await downloadGuide(9);
+    expect(replaced).toEqual([
+      [
+        [1, 2],
+        [1, 3],
+      ],
+    ]);
   });
 });
