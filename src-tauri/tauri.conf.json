@@ -20,6 +20,7 @@
         "minWidth": 260,
         "minHeight": 320,
         "decorations": false,
+        "shadow": false,
         "transparent": true,
         "alwaysOnTop": true,
         "resizable": true

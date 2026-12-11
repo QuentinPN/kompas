@@ -61,6 +61,7 @@ export function createGuideWindow(spec: GuideWindowSpec): Promise<void> {
       minHeight: 260,
       decorations: false,
       transparent: true,
+      shadow: false,
       alwaysOnTop: spec.alwaysOnTop,
       resizable: true,
       ...(spec.at ? { x: spec.at.x, y: spec.at.y } : { center: true }),
