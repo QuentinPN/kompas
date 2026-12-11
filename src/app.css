@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+:root {
+  --opacity: 0.92;
+  --surface: rgba(17, 20, 28, var(--opacity));
+  --accent: #2dd4bf;
+  --accent-ink: #062b27;
+  --tag: #fde047;
+  --text: #e6e8ee;
+  --radius: 12px;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-tag: var(--tag);
+  --color-text: var(--text);
+  --radius-app: var(--radius);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  user-select: none;
+}

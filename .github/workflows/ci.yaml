@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-latest:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: pnpm test
+
+      - run: pnpm lint
+
+      # tauri::generate_context! lit ../dist à la compilation : le front doit exister avant cargo.
+      - run: pnpm build
+
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - run: pnpm tauri build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kompas-nsis
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
