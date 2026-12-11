@@ -48,8 +48,13 @@ export async function waitRateLimit(ms: number): Promise<void> {
 
 let resumeAt = 0;
 
-/** À appeler avec les en-têtes de chaque réponse : programme une pause si le quota est presque épuisé. */
-export function recordRateLimit(headers: HeaderReader): void {
+/** À appeler avec chaque réponse : programme une pause après un 429 ou si le quota est presque épuisé. */
+export function recordRateLimit(headers: HeaderReader, status?: number): void {
+  const wait = retryDelayMs(status ?? 0, headers, 0);
+  if (wait !== null) {
+    resumeAt = Math.max(resumeAt, Date.now() + wait);
+    return;
+  }
   const remaining = seconds(headers, 'x-ratelimit-remaining');
   if (remaining === null || remaining > LOW_REMAINING || resumeAt > Date.now()) return;
   const reset = seconds(headers, 'retry-after') ?? seconds(headers, 'x-ratelimit-reset');

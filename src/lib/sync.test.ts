@@ -145,6 +145,28 @@ describe('applyIntent : guides du profil', () => {
     expect(progressOf(s, 43, 'alt')).toBeDefined();
     expect(progressOf(s, 42, 'default')).toBeDefined();
   });
+
+  it('closes every tab of a forgotten guide, so a later step does not recreate its progress', () => {
+    const tabs: TabsState = {
+      ...TABS,
+      tabs: [...TABS.tabs, { id: 'b', guideId: 8 }],
+      controlled: { windowLabel: 'guide-d', tabId: 'd' },
+    };
+    let s = initial({ tabs });
+    s = applyIntent(s, { type: 'guide/forget', guideId: 8 }, NOW);
+    expect(s.tabs.tabs.map((t) => t.id)).toEqual(['a']);
+    expect(s.tabs.detached).toEqual([]);
+    expect(s.tabs.controlled).not.toMatchObject({ tabId: 'd' });
+    const global: Intent = {
+      type: 'step/global',
+      tab: { windowLabel: 'guide-d', tabId: 'd' },
+      guideId: 8,
+      delta: 1,
+      stepCount: 10,
+    };
+    s = applyIntent(s, global, NOW);
+    expect(s.profiles[0]?.progress[8]).toBeUndefined();
+  });
 });
 
 /** Bus d'événements entre fenêtres, livré de façon asynchrone comme les événements Tauri. */

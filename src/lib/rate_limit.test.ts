@@ -46,3 +46,21 @@ describe('throttle', () => {
     expect(released).toBe(true);
   });
 });
+
+describe('429 response', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    resetThrottle();
+  });
+
+  it('pauses other requests for Retry-After, capped at 65 s', async () => {
+    vi.useFakeTimers();
+    recordRateLimit(h({ 'retry-after': '600' }), 429);
+    let released = false;
+    void throttle().then(() => (released = true));
+    await vi.advanceTimersByTimeAsync(64_000);
+    expect(released).toBe(false);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(released).toBe(true);
+  });
+});

@@ -148,8 +148,16 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
       );
       return updateActiveProfile(opened, (p) => startGuide(p, intent.guideId, now));
     }
-    case 'guide/forget':
-      return updateActiveProfile(state, (p) => removeGuide(p, intent.guideId));
+    case 'guide/forget': {
+      const ids = [...state.tabs.tabs, ...state.tabs.detached]
+        .filter((t) => t.guideId === intent.guideId)
+        .map((t) => t.id);
+      const closed = withTabs(
+        state,
+        ids.reduce((tabs, id) => closeTab(tabs, id), state.tabs),
+      );
+      return updateActiveProfile(closed, (p) => removeGuide(p, intent.guideId));
+    }
     case 'tab/activate':
       return withTabs(state, activateTab(state.tabs, intent.tabId));
     case 'tab/close':

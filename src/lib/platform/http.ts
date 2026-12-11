@@ -18,13 +18,27 @@ export class HttpError extends Error {
   }
 }
 
+// Une requête à la fois vers l'API limitée : pas de rafale à la reprise après une pause.
+let queue: Promise<unknown> = Promise.resolve();
+const serialized = <T>(run: () => Promise<T>): Promise<T> => {
+  const result = queue.then(run, run);
+  queue = result.catch(() => undefined);
+  return result;
+};
+
 /** GET + JSON. Lève `HttpError` pour un statut hors 2xx, l'erreur du transport sinon. */
-export const httpGetJson: HttpGetJson = async (url) => {
+export const httpGetJson: HttpGetJson = (url) => {
   const doFetch = isTauri() ? tauriFetch : fetch;
   const limited = new URL(url).hostname === 'ganymede-app.com';
-  if (limited) await throttle();
-  const response = await doFetch(url, { method: 'GET', headers: { Accept: 'application/json' } });
-  if (limited) recordRateLimit(response.headers);
-  if (!response.ok) throw new HttpError(response.status, response.headers);
-  return response.json();
+  const get = async (): Promise<unknown> => {
+    if (limited) await throttle();
+    const response = await doFetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (limited) recordRateLimit(response.headers, response.status);
+    if (!response.ok) throw new HttpError(response.status, response.headers);
+    return response.json();
+  };
+  return limited ? serialized(get) : get();
 };
