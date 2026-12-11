@@ -1,7 +1,246 @@
-<script lang="ts">
-  import BookOpen from '@lucide/svelte/icons/book-open';
-  import ViewPlaceholder from '../components/ViewPlaceholder.svelte';
-  import { t } from '../lib/i18n';
+<script module lang="ts">
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import { fetchGuides } from '../lib/api';
+  import type { GuideStatus, GuideSummary } from '../lib/types';
+
+  type RemoteStatus = Exclude<GuideStatus, 'draft'>;
+
+  // Listes distantes : chargées à la première demande de chaque catégorie, gardées en mémoire
+  // pour la session (elles survivent au changement d'onglet). Un échec n'est jamais rejoué tout
+  // seul : seul le bouton « Réessayer » relance.
+  const remote = new SvelteMap<RemoteStatus, GuideSummary[]>();
+  const loading = new SvelteSet<RemoteStatus>();
+  const failed = new SvelteSet<RemoteStatus>();
+
+  function loadStatus(status: RemoteStatus, force = false): void {
+    if (loading.has(status) || (!force && (remote.has(status) || failed.has(status)))) return;
+    loading.add(status);
+    failed.delete(status);
+    fetchGuides(status)
+      .then((list) => remote.set(status, list))
+      .catch(() => failed.add(status))
+      .finally(() => loading.delete(status));
+  }
 </script>
 
-<ViewPlaceholder icon={BookOpen} title={t('nav.guides')} hint={t('view.guides.hint')} />
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import Search from '@lucide/svelte/icons/search';
+  import WifiOff from '@lucide/svelte/icons/wifi-off';
+  import Play from '@lucide/svelte/icons/play';
+  import BookOpen from '@lucide/svelte/icons/book-open';
+  import GuideRow, { type GuideRowModel } from '../components/GuideRow.svelte';
+  import { t } from '../lib/i18n';
+  import { avatarGradient, continueEntry, filterGuides, stepProgress } from '../lib/library';
+  import {
+    activeProfile,
+    deleteGuide,
+    downloadGuide,
+    guides,
+    hasUpdate,
+    openGuide,
+    progressOf,
+    refreshCachedGuides,
+    settings,
+    showToast,
+    updateGuide,
+  } from '../lib/state';
+
+  type Chip = 'mine' | RemoteStatus;
+  type Entry = GuideRowModel & { lang: string };
+
+  const CHIPS: readonly Chip[] = ['mine', 'gp', 'certified', 'public'];
+
+  let chip = $state<Chip>('mine');
+  let query = $state('');
+
+  const cachedIds = $derived(new Set(guides.cached.map((g) => g.id)));
+  const stepCounts = $derived(new Map(guides.cached.map((g) => [g.id, g.stepCount])));
+
+  // Catégories à interroger : celle affichée, et celles des guides téléchargés (pour repérer
+  // les mises à jour sans que l'utilisateur ait à les visiter).
+  const needed = $derived.by(() => {
+    const statuses = new Set<RemoteStatus>();
+    if (chip !== 'mine') statuses.add(chip);
+    for (const g of guides.cached) if (g.status !== 'draft') statuses.add(g.status);
+    return [...statuses];
+  });
+
+  $effect(() => {
+    for (const status of needed) loadStatus(status);
+  });
+
+  onMount(() => {
+    void refreshCachedGuides().catch((error: unknown) => console.error(error));
+  });
+
+  const remoteUpdatedAt = $derived.by(() => {
+    const dates = new Map<number, string>();
+    for (const list of remote.values()) for (const g of list) dates.set(g.id, g.updatedAt);
+    return dates;
+  });
+
+  const source = $derived<Entry[]>(chip === 'mine' ? guides.cached : (remote.get(chip) ?? []));
+  // Les guides déjà téléchargés restent affichés quelle que soit leur langue.
+  const entries = $derived(
+    filterGuides(source, { query, lang: chip === 'mine' ? '' : settings().guideLang }),
+  );
+
+  const resume = $derived(
+    query.trim() === '' ? continueEntry(activeProfile(), guides.cached) : null,
+  );
+
+  const chipLoading = $derived(chip !== 'mine' && loading.has(chip) && !remote.has(chip));
+  const offline = $derived(needed.some((status) => failed.has(status)));
+  const failedStatuses = $derived(needed.filter((status) => failed.has(status)));
+
+  function retry() {
+    for (const status of failedStatuses) loadStatus(status, true);
+  }
+
+  async function run(action: () => Promise<unknown>, failure: string) {
+    try {
+      await action();
+    } catch (error) {
+      console.error(error);
+      showToast(failure);
+    }
+  }
+
+  const rowUpdate = (id: number) => {
+    const remoteDate = remoteUpdatedAt.get(id);
+    return remoteDate !== undefined && cachedIds.has(id) && hasUpdate(id, remoteDate);
+  };
+
+  const chipClass = (on: boolean) =>
+    `rounded-full px-2.5 py-0.5 text-[11px] focus-visible:outline-2 focus-visible:outline-accent ${
+      on ? 'bg-accent/20 text-[#5eead4]' : 'bg-white/[0.06] text-text/80 hover:bg-white/10'
+    }`;
+</script>
+
+<section class="flex flex-col gap-2 p-2.5">
+  <label class="flex items-center gap-2 rounded-lg bg-white/[0.06] px-2.5 py-1.5 text-[12px]">
+    <Search size={14} class="shrink-0 text-text/50" />
+    <input
+      type="search"
+      bind:value={query}
+      placeholder={t('library.search')}
+      aria-label={t('library.search')}
+      class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-text/50 select-text"
+    />
+  </label>
+
+  <div class="flex flex-wrap gap-1.5" role="group" aria-label={t('library.filters')}>
+    {#each CHIPS as c (c)}
+      <button
+        type="button"
+        class={chipClass(chip === c)}
+        aria-pressed={chip === c}
+        onclick={() => (chip = c)}
+      >
+        {t(`library.chip.${c}`)}
+      </button>
+    {/each}
+  </div>
+
+  {#if offline}
+    <div
+      class="flex items-center gap-2 rounded-lg border border-white/10 bg-tag/10 p-2 text-[11.5px]"
+      role="alert"
+    >
+      <WifiOff size={15} class="shrink-0 text-tag" />
+      <span class="min-w-0 flex-1">{t('library.offline')}</span>
+      <button
+        type="button"
+        class="shrink-0 rounded-md bg-accent px-2 py-1 text-[11px] font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        onclick={retry}
+      >
+        {t('library.retry')}
+      </button>
+    </div>
+  {/if}
+
+  {#if resume}
+    {@const total = resume.guide.stepCount}
+    {@const progress = stepProgress(resume.progress.currentStep, total)}
+    <h2 class="mt-1 px-0.5 text-[10px] tracking-wider text-text/50 uppercase">
+      {t('library.continue')}
+    </h2>
+    <div class="flex items-center gap-2 rounded-[9px] bg-accent/10 p-2">
+      <div
+        class="size-[30px] shrink-0 overflow-hidden rounded-[7px]"
+        style:background={resume.guide.nodeImage ? undefined : avatarGradient(resume.guide.id)}
+      >
+        {#if resume.guide.nodeImage}
+          <img src={resume.guide.nodeImage} alt="" class="size-full object-cover" />
+        {/if}
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-[12.5px] font-semibold">{resume.guide.name}</div>
+        {#if progress}
+          <div class="text-[10.5px] text-text/60">
+            {t('library.step', { n: progress.step, m: total })}
+          </div>
+          <div class="mt-1 h-[3px] rounded-sm bg-white/10">
+            <div class="h-full rounded-sm bg-accent" style:width="{progress.percent}%"></div>
+          </div>
+        {/if}
+      </div>
+      <button
+        type="button"
+        class="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 text-[11px] font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        onclick={() => openGuide(resume.guide.id)}
+      >
+        <Play size={12} />
+        {t('library.resume')}
+      </button>
+    </div>
+  {/if}
+
+  {#if chipLoading}
+    <ul class="flex animate-pulse flex-col gap-1.5" role="status" aria-label={t('library.loading')}>
+      {#each [0, 1, 2, 3] as n (n)}
+        <li class="h-[46px] rounded-[9px] bg-white/[0.05]"></li>
+      {/each}
+    </ul>
+  {:else if entries.length > 0}
+    <!-- Une liste par catégorie : un menu ouvert ne survit pas au changement de catégorie. -->
+    {#key chip}
+      <ul class="flex flex-col gap-1.5">
+        {#each entries as guide (guide.id)}
+          {@const cached = cachedIds.has(guide.id)}
+          {@const progress = progressOf(guide.id)}
+          <GuideRow
+            {guide}
+            {cached}
+            stepCount={stepCounts.get(guide.id) ?? null}
+            currentStep={progress?.currentStep ?? null}
+            hasUpdate={rowUpdate(guide.id)}
+            busy={guides.downloading.has(guide.id)}
+            onOpen={() => openGuide(guide.id)}
+            onDownload={() => run(() => downloadGuide(guide.id), t('library.downloadFailed'))}
+            onUpdate={() => run(() => updateGuide(guide.id), t('library.updateFailed'))}
+            onDelete={() => run(() => deleteGuide(guide.id), t('library.deleteFailed'))}
+          />
+        {/each}
+      </ul>
+    {/key}
+  {:else if query.trim() !== ''}
+    <p class="p-4 text-center text-[12px] text-text/60">{t('library.noResults')}</p>
+  {:else if chip === 'mine'}
+    <div class="flex flex-col items-center gap-2 p-4 text-center">
+      <span class="text-accent"><BookOpen size={28} /></span>
+      <p class="text-[13px] font-semibold">{t('library.emptyMine')}</p>
+      <p class="text-[12px] text-text/60">{t('library.emptyMineHint')}</p>
+      <button
+        type="button"
+        class="rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        onclick={() => (chip = 'gp')}
+      >
+        {t('library.browse')}
+      </button>
+    </div>
+  {:else if !failed.has(chip)}
+    <p class="p-4 text-center text-[12px] text-text/60">{t('library.emptyRemote')}</p>
+  {/if}
+</section>
