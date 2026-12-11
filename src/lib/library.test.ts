@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { continueEntry, filterGuides, profileGuides } from './library';
+import { continueEntry, filterByStatus, filterGuides, guideStatus, profileGuides } from './library';
 import type { GuideProgress } from './types';
 
 const guide = (name: string, lang = 'fr', author: string | null = null) => ({ name, lang, author });
@@ -72,5 +72,44 @@ describe('profileGuides', () => {
 
   it('is empty for a profile that opened nothing', () => {
     expect(profileGuides(cached, { progress: {} })).toEqual([]);
+  });
+});
+
+describe('guideStatus', () => {
+  it.each([
+    [undefined, 10, 'not_started'],
+    [{ currentStep: 0 }, 10, 'in_progress'],
+    [{ currentStep: 8 }, 10, 'in_progress'],
+    [{ currentStep: 9 }, 10, 'done'],
+    [{ currentStep: 25 }, 10, 'done'],
+    [{ currentStep: 0 }, 1, 'done'],
+  ] as const)('progress %j on %i steps is %s', (progress, stepCount, expected) => {
+    expect(guideStatus(progress, stepCount)).toBe(expected);
+  });
+});
+
+describe('filterByStatus', () => {
+  const entry = (currentStep: number): GuideProgress => ({
+    currentStep,
+    checked: {},
+    updatedAt: '2026-12-01T10:00:00.000Z',
+  });
+  const list = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const profile = { progress: { 1: entry(2), 2: entry(0) } };
+  const stepCounts = new Map([
+    [1, 3],
+    [2, 3],
+    [3, 3],
+  ]);
+  const ids = (filter: 'all' | 'in_progress' | 'done') =>
+    filterByStatus(list, filter, profile, stepCounts).map((g) => g.id);
+
+  it('keeps every guide for "all", including those never started', () => {
+    expect(ids('all')).toEqual([1, 2, 3]);
+  });
+
+  it('splits started guides into in progress and done, leaving out the unstarted', () => {
+    expect(ids('in_progress')).toEqual([2]);
+    expect(ids('done')).toEqual([1]);
   });
 });

@@ -52,6 +52,34 @@ export function profileGuides<G extends { id: number }>(
   return cached.filter((guide) => profile.progress[guide.id] !== undefined);
 }
 
+export type GuideStatus = 'not_started' | 'in_progress' | 'done';
+export type StatusFilter = 'all' | 'in_progress' | 'done';
+
+/**
+ * Avancement d'un guide de `stepCount` étapes : terminé quand la dernière étape est atteinte,
+ * en cours dès qu'une progression existe, pas commencé sinon.
+ */
+export function guideStatus(
+  progress: Pick<GuideProgress, 'currentStep'> | undefined,
+  stepCount: number,
+): GuideStatus {
+  if (!progress) return 'not_started';
+  return stepCount > 0 && progress.currentStep >= stepCount - 1 ? 'done' : 'in_progress';
+}
+
+/** Garde les guides dont l'avancement correspond au filtre (`all` : tous). */
+export function filterByStatus<G extends { id: number }>(
+  list: readonly G[],
+  filter: StatusFilter,
+  profile: Pick<Profile, 'progress'>,
+  stepCounts: ReadonlyMap<number, number>,
+): G[] {
+  if (filter === 'all') return [...list];
+  return list.filter(
+    (guide) => guideStatus(profile.progress[guide.id], stepCounts.get(guide.id) ?? 0) === filter,
+  );
+}
+
 /** Dégradé stable dérivé de l'identifiant, pour les guides sans image. */
 export function avatarGradient(id: number): string {
   const hue = Math.abs(Math.trunc(id) * 47) % 360;

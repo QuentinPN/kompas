@@ -1,9 +1,13 @@
 <script module lang="ts">
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { fetchGuides } from '../lib/api';
+  import type { StatusFilter } from '../lib/library';
   import type { GuideStatus, GuideSummary } from '../lib/types';
 
   type RemoteStatus = Exclude<GuideStatus, 'draft'>;
+
+  // Filtre d'avancement de « Mes guides » : gardé en mémoire pour la session, jamais persisté.
+  let statusFilter = $state<StatusFilter>('all');
 
   // Listes distantes : chargées à la première demande de chaque catégorie, gardées en mémoire
   // pour la session (elles survivent au changement d'onglet). Un échec n'est jamais rejoué tout
@@ -34,6 +38,7 @@
   import {
     avatarGradient,
     continueEntry,
+    filterByStatus,
     filterGuides,
     profileGuides,
     stepProgress,
@@ -57,6 +62,7 @@
   type Entry = GuideRowModel & { lang: string };
 
   const CHIPS: readonly Chip[] = ['mine', 'gp', 'certified', 'public'];
+  const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'in_progress', 'done'];
 
   let chip = $state<Chip>('mine');
   let query = $state('');
@@ -100,11 +106,27 @@
 
   // Les guides déjà téléchargés restent affichés quelle que soit leur langue.
   // Dans « Mes guides », le guide à reprendre n'est pas répété sous la carte « Continuer ».
-  const entries = $derived(
-    filterGuides(source, { query, lang: chip === 'mine' ? '' : settings().guideLang }).filter(
-      (guide) => chip !== 'mine' || guide.id !== resume?.guide.id,
-    ),
+  const searched = $derived(
+    filterGuides(source, { query, lang: chip === 'mine' ? '' : settings().guideLang }),
   );
+  // Le filtre d'avancement ne vaut que pour « Mes guides » ; ses effectifs suivent la recherche.
+  const byStatus = $derived(
+    chip === 'mine'
+      ? filterByStatus(searched, statusFilter, activeProfile(), stepCounts)
+      : searched,
+  );
+  const entries = $derived(
+    byStatus.filter((guide) => chip !== 'mine' || guide.id !== resume?.guide.id),
+  );
+  const statusCounts = $derived(
+    Object.fromEntries(
+      STATUS_FILTERS.map((f) => [
+        f,
+        filterByStatus(searched, f, activeProfile(), stepCounts).length,
+      ]),
+    ) as Record<StatusFilter, number>,
+  );
+  const statusEmpty = $derived(chip === 'mine' && statusFilter !== 'all' && byStatus.length === 0);
   const linkClass =
     'self-center rounded-md px-1.5 py-1 text-[11px] text-text/60 underline-offset-2 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-accent';
 
@@ -163,6 +185,28 @@
       </button>
     {/each}
   </div>
+
+  {#if chip === 'mine' && source.length > 0}
+    <div
+      class="flex gap-0.5 rounded-lg border border-white/10 bg-white/[0.04] p-0.5"
+      role="group"
+      aria-label={t('library.status.label')}
+    >
+      {#each STATUS_FILTERS as f (f)}
+        <button
+          type="button"
+          class="min-w-0 flex-1 rounded-md px-2 py-1 text-[11px] focus-visible:outline-2 focus-visible:outline-accent {statusFilter ===
+          f
+            ? 'bg-accent/20 text-[#5eead4]'
+            : 'text-text/70 hover:bg-white/10'}"
+          aria-pressed={statusFilter === f}
+          onclick={() => (statusFilter = f)}
+        >
+          {t(`library.status.${f}`, { n: statusCounts[f] })}
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   {#if offline}
     <div
@@ -258,6 +302,10 @@
     {/key}
   {:else if query.trim() !== ''}
     <p class="p-4 text-center text-[12px] text-text/60">{t('library.noResults')}</p>
+  {:else if statusEmpty}
+    <p class="p-4 text-center text-[12px] text-text/60">
+      {t(`library.status.empty.${statusFilter}`)}
+    </p>
   {:else if chip === 'mine' && resume}
     <!-- Seul guide du profil : déjà affiché dans « Continuer ». -->
   {:else if chip === 'mine' && !allView}

@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
   import CircleMinus from '@lucide/svelte/icons/circle-minus';
   import Download from '@lucide/svelte/icons/download';
   import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
@@ -16,7 +17,7 @@
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { t } from '../lib/i18n';
-  import { avatarGradient, stepProgress } from '../lib/library';
+  import { avatarGradient, guideStatus, stepProgress } from '../lib/library';
 
   // Une ligne de la bibliothèque : avatar, nom, auteur, progression, puis télécharger / ouvrir,
   // badge de mise à jour et menu (mettre à jour, supprimer) pour un guide déjà téléchargé.
@@ -54,6 +55,12 @@
     cached && currentStep !== null && stepCount !== null
       ? stepProgress(currentStep, stepCount)
       : null,
+  );
+
+  const done = $derived(
+    progress !== null &&
+      currentStep !== null &&
+      guideStatus({ currentStep }, stepCount ?? 0) === 'done',
   );
 
   let imageFailed = $state(false);
@@ -158,6 +165,15 @@
     </button>
   {:else}
     <div class="min-w-0 flex-1">{@render info()}</div>
+  {/if}
+
+  {#if done}
+    <span
+      class="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent"
+    >
+      <CircleCheck size={11} />
+      {t('library.status.badge')}
+    </span>
   {/if}
 
   {#if hasUpdate}
