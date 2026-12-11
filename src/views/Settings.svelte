@@ -9,6 +9,8 @@
   import X from '@lucide/svelte/icons/x';
   import ShortcutInput from '../components/ShortcutInput.svelte';
   import { t } from '../lib/i18n';
+  import { conflictingAction } from '../lib/shortcut_format';
+  import { LANGS, MIN_OPACITY } from '../lib/storage/settings';
   import {
     addProfile,
     app,
@@ -24,8 +26,15 @@
   const failures = $derived(app.shortcutFailures);
 
   const FONT_SIZES: FontSize[] = ['s', 'm', 'l'];
-  const LANGS = ['fr', 'en', 'es', 'pt'];
   const SHORTCUTS: (keyof Settings['shortcuts'])[] = ['previous', 'next', 'copyPosition'];
+
+  let shortcutConflict = $state<string | null>(null);
+
+  function changeShortcut(action: keyof Settings['shortcuts'], next: string | null) {
+    const other = next === null ? null : conflictingAction(s.shortcuts, action, next);
+    shortcutConflict = other && t(`settings.shortcut.${other}`);
+    if (other === null) updateSettings({ shortcuts: { ...s.shortcuts, [action]: next } });
+  }
 
   // --- Profils ---
   let renamingId = $state<string | null>(null);
@@ -218,7 +227,7 @@
         <span class="flex items-center gap-2">
           <input
             type="range"
-            min="30"
+            min={Math.round(MIN_OPACITY * 100)}
             max="100"
             step="1"
             class="w-28 accent-accent"
@@ -272,11 +281,16 @@
             {label}
             value={combo}
             failed={combo !== null && failures.includes(combo)}
-            onChange={(next) => updateSettings({ shortcuts: { ...s.shortcuts, [action]: next } })}
+            onChange={(next) => changeShortcut(action, next)}
           />
         </div>
       {/each}
       <p class="text-[11px] text-text/50">{t('settings.shortcut.hint')}</p>
+      {#if shortcutConflict}
+        <p role="alert" class="text-[11px] text-red-300">
+          {t('settings.shortcut.conflict', { action: shortcutConflict })}
+        </p>
+      {/if}
       {#if failures.length > 0}
         <p role="alert" class="text-[11px] text-red-300">
           {t('settings.shortcut.failed', { combos: failures.join(', ') })}

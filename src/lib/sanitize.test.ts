@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXTERNAL_LINK_HTML, IMAGES_HTML, QUEST_STEP_HTML } from './__fixtures__/step_samples';
 import { sanitizeStepHtml } from './sanitize';
+import { addQuestTitles } from './step_dom';
 
 function parse(html: string): HTMLElement {
   const root = document.createElement('div');
@@ -110,6 +111,18 @@ describe('sanitizeStepHtml : titre des blocs de quête', () => {
     const block = parse(sanitizeStepHtml(QUEST_STEP_HTML)).querySelector('.quest-block');
     expect(block?.getAttribute('data-quest-name')).toBe('Quête de test');
     expect(block?.getAttribute('data-quest-status')).toBe('in_progress');
+  });
+
+  it('rend un nom de quête hostile comme du texte', () => {
+    const name = '<img src=x onerror=window.pwn=1><b>x</b>';
+    const block = document.createElement('div');
+    block.innerHTML = sanitizeStepHtml(
+      `<div class="quest-block" questname="${name.replaceAll('"', '&quot;')}"><p>ok</p></div>`,
+    );
+    addQuestTitles(block, (status) => status);
+    expect(block.querySelector('.quest-title')?.textContent).toBe(name);
+    expect(block.querySelector('.quest-title')?.children).toHaveLength(1);
+    expect(block.querySelector('img, b')).toBeNull();
   });
 
   it('ignore un statut inconnu et ces attributs hors bloc de quête', () => {

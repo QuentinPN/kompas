@@ -27,7 +27,7 @@ function keyName(code: string): string | null {
 /**
  * Combinaison au format accélérateur Tauri (`Ctrl+Alt+Right`) pour un événement `keydown`, ou
  * `null` si la touche seule n'est pas utilisable : modificateur pressé seul, touche inconnue, ou
- * touche sans modificateur (hors F1–F24) qui volerait la frappe de toutes les applications.
+ * touche sans Ctrl/Alt/Super (Maj seule ne compte pas ; hors F1–F24) qui volerait la frappe de toutes les applications.
  * La touche vient de `code` (position physique), comme l'enregistrement global côté système.
  */
 export function comboFromKeyboardEvent(e: KeyEventLike): string | null {
@@ -40,6 +40,16 @@ export function comboFromKeyboardEvent(e: KeyEventLike): string | null {
     e.shiftKey && 'Shift',
     e.metaKey && 'Super',
   ].filter((m): m is string => m !== false);
-  if (modifiers.length === 0 && !/^F\d+$/.test(key)) return null;
+  const isFKey = /^F\d+$/.test(key);
+  if (!isFKey && modifiers.every((m) => m === 'Shift')) return null;
   return [...modifiers, key].join('+');
+}
+
+/** Action (autre que `action`) qui utilise déjà `combo`, ou `null`. */
+export function conflictingAction(
+  shortcuts: Record<string, string | null>,
+  action: string,
+  combo: string,
+): string | null {
+  return Object.keys(shortcuts).find((a) => a !== action && shortcuts[a] === combo) ?? null;
 }

@@ -1,5 +1,6 @@
 import { isTauri } from '@tauri-apps/api/core';
 import { emit, emitTo, listen } from '@tauri-apps/api/event';
+import { report } from '../report';
 import type { Intent, StateMessage, SyncTransport } from '../sync';
 import { MAIN_WINDOW } from '../tabs';
 
@@ -21,8 +22,6 @@ function subscribe<T>(event: string, cb: (payload: T) => void): () => void {
     void pending.then((un) => un()).catch(() => {});
   };
 }
-
-const report = (what: string) => (error: unknown) => console.error(what, error);
 
 export const tauriTransport: SyncTransport = {
   sendIntent(intent: Intent) {

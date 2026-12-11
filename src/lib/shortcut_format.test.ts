@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comboFromKeyboardEvent, type KeyEventLike } from './shortcut_format';
+import { comboFromKeyboardEvent, conflictingAction, type KeyEventLike } from './shortcut_format';
 
 const press = (code: string, mods: Partial<KeyEventLike> = {}): KeyEventLike => ({
   code,
@@ -28,8 +28,23 @@ describe('comboFromKeyboardEvent', () => {
   it.each([
     ['a modifier pressed alone', press('ControlLeft', { ctrlKey: true })],
     ['a plain letter that would hijack typing everywhere', press('KeyA')],
+    ['Shift plus a letter without Ctrl/Alt/Super', press('KeyA', { shiftKey: true })],
+    ['Shift plus a digit without Ctrl/Alt/Super', press('Digit1', { shiftKey: true })],
     ['an unknown key', press('MediaPlayPause', { ctrlKey: true })],
   ])('rejects %s', (_name, event) => {
     expect(comboFromKeyboardEvent(event)).toBeNull();
+  });
+});
+
+describe('conflictingAction', () => {
+  const shortcuts = { previous: 'Ctrl+Alt+Left', next: 'Ctrl+Alt+Right', copyPosition: null };
+
+  it('finds another action already using the combo', () => {
+    expect(conflictingAction(shortcuts, 'copyPosition', 'Ctrl+Alt+Left')).toBe('previous');
+  });
+
+  it('ignores the action being edited and unused combos', () => {
+    expect(conflictingAction(shortcuts, 'previous', 'Ctrl+Alt+Left')).toBeNull();
+    expect(conflictingAction(shortcuts, 'next', 'Ctrl+Alt+X')).toBeNull();
   });
 });

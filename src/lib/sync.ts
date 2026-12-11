@@ -59,7 +59,17 @@ export type Intent =
 /** Étape changée par une entrée globale : la fenêtre du guide affiche « Étape N / M ». */
 export type StepToast = { windowLabel: string; tabId: string; step: number; stepCount: number };
 
-export type StateMessage = { state: AppState; toast?: StepToast };
+/**
+ * `rev` croît à chaque diffusion : les événements peuvent arriver dans le désordre, un récepteur
+ * ignore tout message de `rev` inférieur ou égal au dernier appliqué. `guidesVersion` change
+ * quand le cache des guides change : les fenêtres détachées relisent alors le store.
+ */
+export type StateMessage = {
+  state: AppState;
+  toast?: StepToast;
+  rev: number;
+  guidesVersion?: number;
+};
 
 const MAX_PROFILE_NAME = 40;
 
@@ -82,7 +92,8 @@ function moveStep(
 ): AppState {
   if (stepCount <= 0) return state;
   return updateActiveProfile(state, (p) => {
-    const from = getProgress(p, guideId)?.currentStep ?? 0;
+    // Une étape enregistrée au-delà du guide (guide mis à jour, raccourci) est ramenée dans ses bornes.
+    const from = Math.min(getProgress(p, guideId)?.currentStep ?? 0, stepCount - 1);
     return setCurrentStep(p, guideId, from + delta, stepCount, now);
   });
 }
@@ -225,8 +236,17 @@ export function createMainSync(opts: {
   persist: Persist;
   onChange: (msg: StateMessage, prev: AppState, cause: ChangeCause) => void;
   now?: () => Date;
+  /** Version du cache des guides, jointe à chaque diffusion. */
+  guidesVersion?: () => number;
 }): MainSync {
   let state = opts.initial;
+  // Seeded from the clock so a reloaded main window keeps outranking what detached windows saw.
+  let rev = (opts.now?.() ?? new Date()).getTime();
+  const stamp = (msg: Pick<StateMessage, 'state' | 'toast'>): StateMessage => ({
+    ...msg,
+    rev: ++rev,
+    guidesVersion: opts.guidesVersion?.(),
+  });
   const dirty = new Set<keyof AppState>();
   let writing: Promise<void> = Promise.resolve();
   let scheduled = false;
@@ -254,7 +274,7 @@ export function createMainSync(opts: {
     const prev = state;
     const next = applyIntent(prev, intent, opts.now?.() ?? new Date());
     if (next === prev) {
-      if (intent.type === 'sync/hello') opts.transport.broadcast({ state });
+      if (intent.type === 'sync/hello') opts.transport.broadcast(stamp({ state }));
       return;
     }
     state = next;
@@ -262,7 +282,7 @@ export function createMainSync(opts: {
       if (next[key] !== prev[key]) dirty.add(key);
     }
     schedulePersist();
-    const msg: StateMessage = { state, toast: toastFor(prev, next, intent) };
+    const msg = stamp({ state, toast: toastFor(prev, next, intent) });
     opts.transport.broadcast(msg);
     opts.onChange(msg, prev, { intent, remote });
   }
@@ -290,8 +310,11 @@ export function createDetachedSync(opts: {
   helloRetryMs?: number;
 }): DetachedSync {
   let received = false;
+  let lastRev = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   const unlisten = opts.transport.onState((msg) => {
+    if (msg.rev <= lastRev) return;
+    lastRev = msg.rev;
     received = true;
     clearTimeout(retry);
     opts.onChange(msg);

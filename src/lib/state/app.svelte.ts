@@ -17,6 +17,7 @@ import {
 } from '../sync';
 import { EMPTY_TABS, MAIN_WINDOW, normalizeTabs, refOf, type TabsState } from '../tabs';
 import type { GuideProgress, Profile, Settings, TabRef } from '../types';
+import { applyGuidesVersion, guides } from './guides.svelte';
 import { showToast } from './toast.svelte';
 
 // Cœur de l'état applicatif, partagé par toutes les vues. Voir index.ts pour l'API publique.
@@ -97,6 +98,7 @@ function applyAppearance(s: Settings): void {
 
 function receive(msg: StateMessage, prev: AppState | null): void {
   app.state = msg.state;
+  if (msg.guidesVersion !== undefined) applyGuidesVersion(msg.guidesVersion);
   if (!prev || prev.settings !== msg.state.settings) applyAppearance(msg.state.settings);
   const toast = msg.toast;
   if (toast && toast.windowLabel === app.windowLabel) {
@@ -133,6 +135,7 @@ export async function initMainState(effects: MainEffects): Promise<MainSync> {
   const main = createMainSync({
     initial,
     transport: tauriTransport,
+    guidesVersion: () => guides.version,
     persist: {
       settings: (s) => saveSettings(settingsStore, s),
       profiles: (p) => saveProfiles(profilesStore, p),
@@ -144,7 +147,7 @@ export async function initMainState(effects: MainEffects): Promise<MainSync> {
     },
   });
   sync = main;
-  receive({ state: initial }, null);
+  receive({ state: initial, rev: 0 }, null);
   effects(initial, null);
   app.ready = true;
   return main;

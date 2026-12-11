@@ -12,19 +12,18 @@ import {
   onFocused,
   setAlwaysOnTop,
 } from '../platform/window';
+import { report } from '../report';
 import { navigate } from '../router.svelte';
 import type { AppState } from '../sync';
 import { detachedLabel, MAIN_WINDOW } from '../tabs';
 import { copyControlledPosition, globalStep, takeDetachPosition } from './actions';
 import { app, dispatch, initDetachedState, initMainState } from './app.svelte';
-import { guideName, refreshCachedGuides } from './guides.svelte';
+import { guideName, onGuidesChange, refreshCachedGuides } from './guides.svelte';
 
 // Démarrage des fenêtres. La fenêtre principale est l'application (design §9) : elle seule
 // enregistre les raccourcis globaux, applique les réglages système, ouvre / ferme les fenêtres
 // détachées et, à sa fermeture, quitte l'application en gardant les onglets détachés pour le
 // prochain lancement.
-
-const report = (what: string) => (error: unknown) => console.error(what, error);
 
 /** Boutons latéraux : reçus par toutes les fenêtres, seule celle du guide contrôlé agit. */
 function listenSideButtons(): () => void {
@@ -105,6 +104,8 @@ export async function startMainWindow(): Promise<void> {
   });
 
   refreshCachedGuides().catch(report('Guides téléchargés'));
+  // Le cache des guides n'est pas dans l'état partagé : on rediffuse l'état pour annoncer sa version.
+  onGuidesChange(() => main.dispatch({ type: 'sync/hello' }));
   listenSideButtons();
   onCloseRequested(async () => {
     // Plus aucune intention : les onglets détachés restent enregistrés comme tels.

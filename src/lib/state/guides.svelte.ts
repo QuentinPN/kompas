@@ -1,5 +1,6 @@
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { fetchGuide } from '../api';
+import { report } from '../report';
 import { openStore, STORE_FILES } from '../platform/store';
 import {
   cacheGuide,
@@ -22,11 +23,36 @@ class GuidesState {
   readonly loaded = new SvelteMap<number, Guide>();
   /** Téléchargements en cours. */
   readonly downloading = new SvelteSet<number>();
+  /** Change à chaque téléchargement, mise à jour ou suppression (diffusé aux fenêtres détachées). */
+  version = $state(0);
 }
 
 export const guides = new GuidesState();
 
 const reading = new Map<number, Promise<Guide | null>>();
+const downloads = new Map<number, Promise<Guide>>();
+const changeListeners = new Set<() => void>();
+
+/** Appelle `cb` après chaque changement du cache local (fenêtre principale : pour le diffuser). */
+export function onGuidesChange(cb: () => void): void {
+  changeListeners.add(cb);
+}
+
+function changed(): void {
+  guides.version++;
+  changeListeners.forEach((cb) => cb());
+}
+
+/**
+ * Version du cache reçue de la fenêtre principale : si elle diffère de la nôtre, les guides lus
+ * sont écartés et la liste est relue depuis le store.
+ */
+export function applyGuidesVersion(version: number): void {
+  if (version === guides.version) return;
+  guides.version = version;
+  guides.loaded.clear();
+  refreshCachedGuides().catch(report('Guides téléchargés'));
+}
 
 const guideStore = () => openStore(STORE_FILES.guides);
 
@@ -40,6 +66,7 @@ function remember(guide: Guide): void {
   guides.loaded.set(guide.id, guide);
   const meta = toMeta(guide);
   guides.cached = [...guides.cached.filter((g) => g.id !== guide.id), meta].sort(byName);
+  changed();
 }
 
 /** Relit la liste des guides téléchargés. */
@@ -71,16 +98,22 @@ export function loadGuide(id: number): Promise<Guide | null> {
 }
 
 /** Télécharge (ou met à jour) un guide et le garde dans le cache local. */
-export async function downloadGuide(id: number): Promise<Guide> {
+export function downloadGuide(id: number): Promise<Guide> {
+  // Un second appel pour le même guide partage le téléchargement en cours.
+  const running = downloads.get(id);
+  if (running) return running;
   guides.downloading.add(id);
-  try {
+  const download = (async () => {
     const guide = await fetchGuide(id);
     await cacheGuide(await guideStore(), guide);
     remember(guide);
     return guide;
-  } finally {
+  })().finally(() => {
+    downloads.delete(id);
     guides.downloading.delete(id);
-  }
+  });
+  downloads.set(id, download);
+  return download;
 }
 
 /** Re-télécharge un guide déjà présent (son `updatedAt` distant est plus récent). */
@@ -98,6 +131,7 @@ export async function deleteGuide(id: number): Promise<void> {
   await deleteCachedGuide(await guideStore(), id);
   guides.loaded.delete(id);
   guides.cached = guides.cached.filter((g) => g.id !== id);
+  changed();
 }
 
 /** Nom affichable d'un guide, même non chargé. */

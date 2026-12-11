@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryStore } from './platform/store';
-import { DEFAULT_SETTINGS } from './storage/settings';
+import { DEFAULT_SETTINGS, MIN_OPACITY } from './storage/settings';
 import { loadProfiles, saveProfiles } from './storage/profiles';
 import {
   applyIntent,
@@ -61,6 +61,29 @@ describe('applyIntent : entrées globales', () => {
     const state = initial({ tabs });
     const next = applyIntent(state, global({ windowLabel: 'guide-d', tabId: 'd' }), NOW);
     expect(next).toBe(state);
+  });
+});
+
+describe('applyIntent : bornes', () => {
+  it('moves back from the last step when the saved step is beyond the guide', () => {
+    const state = initial();
+    const saved = applyIntent(
+      state,
+      { type: 'step/set', guideId: 7, step: 10, stepCount: 11 },
+      NOW,
+    );
+    expect(stepOf(saved, 7)).toBe(10);
+    const next = applyIntent(
+      saved,
+      { type: 'step/move', guideId: 7, delta: -1, stepCount: 5 },
+      NOW,
+    );
+    expect(stepOf(next, 7)).toBe(3);
+  });
+
+  it('keeps the opacity at or above the minimum when patching settings', () => {
+    const next = applyIntent(initial(), { type: 'settings/patch', patch: { opacity: 0 } }, NOW);
+    expect(next.settings.opacity).toBe(MIN_OPACITY);
   });
 });
 
@@ -129,5 +152,54 @@ describe('createMainSync : un seul écrivain', () => {
     expect(saved?.checked[0]).toEqual([0, 2]);
     expect(saved?.currentStep).toBe(2);
     expect(seenByDetached).toEqual(main.state());
+  });
+});
+
+describe('rev des diffusions', () => {
+  it('stamps each broadcast with a larger rev', () => {
+    const revs: number[] = [];
+    const main = createMainSync({
+      initial: initial(),
+      transport: { ...createBus(), broadcast: (m) => revs.push(m.rev) },
+      persist: {},
+      onChange: () => {},
+      now: () => NOW,
+    });
+    main.dispatch({ type: 'step/set', guideId: 7, step: 1, stepCount: 10 });
+    main.dispatch({ type: 'step/set', guideId: 7, step: 2, stepCount: 10 });
+    main.dispatch({ type: 'sync/hello' });
+    const base = NOW.getTime();
+    expect(revs).toEqual([base + 1, base + 2, base + 3]);
+  });
+
+  it('a reloaded main window outranks the revs sent before the reload', () => {
+    const revs: number[] = [];
+    const make = (at: Date) =>
+      createMainSync({
+        initial: initial(),
+        transport: { ...createBus(), broadcast: (m) => revs.push(m.rev) },
+        persist: {},
+        onChange: () => {},
+        now: () => at,
+      });
+    make(NOW).dispatch({ type: 'sync/hello' });
+    make(new Date(NOW.getTime() + 1000)).dispatch({ type: 'sync/hello' });
+    expect(revs[1]).toBeGreaterThan(revs[0]);
+  });
+
+  it('ignores a message that is not newer than the last applied one', () => {
+    let deliver: (m: StateMessage) => void = () => {};
+    const applied: number[] = [];
+    createDetachedSync({
+      transport: {
+        ...createBus(),
+        onState: (cb) => ((deliver = cb), () => {}),
+        sendIntent: () => {},
+      },
+      onChange: (m) => applied.push(m.rev),
+    });
+    const msg = (rev: number): StateMessage => ({ state: initial(), rev });
+    for (const rev of [2, 1, 2, 3]) deliver(msg(rev));
+    expect(applied).toEqual([2, 3]);
   });
 });

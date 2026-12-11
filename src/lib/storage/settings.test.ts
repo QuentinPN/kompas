@@ -40,6 +40,11 @@ describe('migrate', () => {
     expect(migrate({ opacity: 'x' }).opacity).toBe(DEFAULT_SETTINGS.opacity);
   });
 
+  it('falls back to the default for an unsupported guide language', () => {
+    expect(migrate({ guideLang: 'de' }).guideLang).toBe('fr');
+    expect(migrate({ guideLang: 'pt' }).guideLang).toBe('pt');
+  });
+
   it('discards values of the wrong type', () => {
     const s = migrate({ alwaysOnTop: 'yes', fontSize: 'xl', guideLang: 3 });
     expect(s).toEqual(DEFAULT_SETTINGS);

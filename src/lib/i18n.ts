@@ -131,6 +131,7 @@ const fr = {
   'settings.shortcut.clear': 'Effacer le raccourci : {label}',
   'settings.shortcut.hint': 'Échap annule. Une touche seule n’est acceptée que pour F1–F24.',
   'settings.shortcut.failed': 'Raccourci refusé par le système (déjà utilisé ?) : {combos}',
+  'settings.shortcut.conflict': 'Combinaison déjà utilisée par « {action} ».',
   'settings.guides': 'Guides',
   'settings.copyAsTravel': 'Copier en commande /travel',
   'settings.copyAsTravel.hint': 'Sinon, la position est copiée sous la forme [x,y].',

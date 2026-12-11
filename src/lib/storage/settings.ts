@@ -1,8 +1,9 @@
 import type { FontSize, Settings } from '../types';
 import type { KvStore } from '../platform/store';
 
-const MIN_OPACITY = 0.3;
+export const MIN_OPACITY = 0.3;
 const KEY = 'settings';
+export const LANGS: readonly string[] = ['fr', 'en', 'es', 'pt'];
 const FONT_SIZES: readonly FontSize[] = ['s', 'm', 'l'];
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -42,7 +43,7 @@ export function migrate(raw: unknown): Settings {
     copyAsTravel: bool(r.copyAsTravel, d.copyAsTravel),
     opacity,
     fontSize: FONT_SIZES.find((f) => f === r.fontSize) ?? d.fontSize,
-    guideLang: nonEmptyString(r.guideLang, d.guideLang),
+    guideLang: LANGS.find((l) => l === r.guideLang) ?? d.guideLang,
     shortcuts: {
       previous: shortcut(sc.previous, d.shortcuts.previous),
       next: shortcut(sc.next, d.shortcuts.next),
