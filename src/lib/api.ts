@@ -1,4 +1,5 @@
 import { HttpError, httpGetJson, type HttpGetJson } from './platform/http';
+import { retryDelayMs, waitRateLimit } from './rate_limit';
 import type { AlmanaxDay, Guide, GuideStatus, GuideStep, GuideSummary } from './types';
 
 const GUIDES_API = 'https://ganymede-app.com/api/v2';
@@ -126,12 +127,23 @@ export function toParisDate(date: Date): string {
   }).format(date);
 }
 
-/** 2 tentatives au plus ; seules les erreurs réseau et 5xx sont rejouées (pas les 4xx). */
+/**
+ * 2 tentatives au plus pour les erreurs réseau et 5xx ; un 429 attend puis rejoue (3 tentatives
+ * au plus, décompte séparé) ; les autres 4xx ne sont pas rejoués.
+ */
 async function getWithRetry(getJson: HttpGetJson, url: string): Promise<unknown> {
+  let rateLimited = 0;
   for (let attempt = 1; ; attempt++) {
     try {
       return await getJson(url);
     } catch (error) {
+      if (error instanceof HttpError && error.status === 429) {
+        const delay = retryDelayMs(429, error.headers, ++rateLimited);
+        if (delay === null) throw error;
+        await waitRateLimit(delay);
+        attempt--;
+        continue;
+      }
       const permanent = error instanceof HttpError && error.status < 500;
       if (permanent || attempt >= MAX_ATTEMPTS) throw error;
     }

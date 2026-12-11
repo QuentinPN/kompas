@@ -7,6 +7,7 @@
     type ImportSummaryEntry,
   } from '../lib/ganymede_import';
   import { t } from '../lib/i18n';
+  import { onRateLimitWait } from '../lib/rate_limit';
   import {
     findGanymedeConf,
     pickGanymedeConf,
@@ -32,6 +33,9 @@
     | { step: 'done'; created: number; merged: number; downloaded: number; failed: number[] };
 
   let phase = $state<Phase>({ step: 'closed' });
+  let waitLeft = $state(0);
+
+  $effect(() => onRateLimitWait((n) => (waitLeft = n)));
 
   async function start() {
     phase = { step: 'searching' };
@@ -67,14 +71,11 @@
     }
   }
 
-  async function confirm(preview: Extract<Phase, { step: 'preview' }>) {
-    importProfiles(preview.imported);
-    const created = preview.entries.filter((e) => e.status === 'new').length;
-    const merged = preview.entries.length - created;
+  async function download(ids: number[], created: number, merged: number, already = 0) {
     const failed: number[] = [];
-    const total = preview.toDownload.length;
+    const total = ids.length;
     let done = 0;
-    for (const id of preview.toDownload) {
+    for (const id of ids) {
       phase = { step: 'running', done: done + 1, total };
       try {
         await downloadGuide(id);
@@ -84,8 +85,17 @@
       }
       done++;
     }
-    phase = { step: 'done', created, merged, downloaded: total - failed.length, failed };
+    phase = { step: 'done', created, merged, downloaded: already + total - failed.length, failed };
   }
+
+  function confirm(preview: Extract<Phase, { step: 'preview' }>) {
+    importProfiles(preview.imported);
+    const created = preview.entries.filter((e) => e.status === 'new').length;
+    return download(preview.toDownload, created, preview.entries.length - created);
+  }
+
+  const retry = (done: Extract<Phase, { step: 'done' }>) =>
+    download(done.failed, done.created, done.merged, done.downloaded);
 
   const close = () => (phase = { step: 'closed' });
 
@@ -175,7 +185,11 @@
           {t('settings.import.downloading', { n: phase.done, m: phase.total })}
         </p>
         <progress class="w-full accent-accent" max={phase.total} value={phase.done - 1}></progress>
+        {#if waitLeft > 0}
+          <p class="text-amber-300">{t('settings.import.rateLimitWait', { n: waitLeft })}</p>
+        {/if}
       {:else if phase.step === 'done'}
+        {@const result = phase}
         <p role="status">
           {t('settings.import.done', { created: phase.created, merged: phase.merged })}
         </p>
@@ -192,7 +206,12 @@
             </ul>
           </div>
         {/if}
-        <div class="flex justify-end">
+        <div class="flex justify-end gap-2">
+          {#if result.failed.length > 0}
+            <button type="button" class={secondary} onclick={() => retry(result)}>
+              {t('settings.import.retryFailed')}
+            </button>
+          {/if}
           <button type="button" class={primary} onclick={close}>
             {t('settings.import.close')}
           </button>

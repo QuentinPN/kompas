@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import almanaxRaw from './__fixtures__/almanax_sample.json';
 import guideSample from './__fixtures__/guide_sample.json';
 import guideMapped from './__fixtures__/guide_sample_mapped.json';
@@ -182,5 +182,31 @@ describe('fetch functions', () => {
     const { getJson, urls } = scripted(new HttpError(404));
     await expect(fetchGuide(1, getJson)).rejects.toMatchObject({ status: 404 });
     expect(urls).toHaveLength(1);
+  });
+});
+
+describe('rate limit (429)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('waits Retry-After then retries, at most 3 attempts', async () => {
+    vi.useFakeTimers();
+    const limited = () => new HttpError(429, new Headers({ 'retry-after': '5' }));
+    const { getJson, urls } = scripted(limited(), limited(), guideSample);
+    const promise = fetchGuide(1001, getJson);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(urls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(urls).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect((await promise).id).toBe(1001);
+  });
+
+  it('gives up after 3 rate-limited attempts', async () => {
+    vi.useFakeTimers();
+    const { getJson, urls } = scripted(...Array.from({ length: 3 }, () => new HttpError(429)));
+    const promise = expect(fetchGuide(1, getJson)).rejects.toMatchObject({ status: 429 });
+    await vi.advanceTimersByTimeAsync(180_000);
+    await promise;
+    expect(urls).toHaveLength(3);
   });
 });

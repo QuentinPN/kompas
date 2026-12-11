@@ -138,6 +138,8 @@ const fr = {
   'settings.import.done': 'Import terminé : {created} profil(s) créé(s), {merged} fusionné(s).',
   'settings.import.downloaded': '{n} guide(s) téléchargé(s).',
   'settings.import.failed': 'Téléchargement impossible pour {n} guide(s) :',
+  'settings.import.rateLimitWait': "Pause : limite de l'API, reprise dans {n}s…",
+  'settings.import.retryFailed': 'Réessayer les échecs',
   'settings.import.guide': 'Guide n° {id}',
   'settings.window': 'Fenêtre',
   'settings.alwaysOnTop': 'Toujours au premier plan',
