@@ -33,7 +33,20 @@ export type ImportSummary = { profiles: ImportSummaryEntry[] };
  */
 const UNDATED = new Date(0).toISOString();
 
+// Bornes de lecture d'un `conf.json` non fiable : hors bornes, l'élément est ignoré (jamais ramené).
+const MAX_STEP = 9999;
+const MAX_CHECKBOX = 999;
+const MAX_CHECKBOXES_PER_STEP = 200;
+const MAX_GUIDES_PER_PROFILE = 2000;
+const MAX_PROFILES = 50;
+
 const isIndex = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
+const isBoundedIndex =
+  (max: number) =>
+  (v: unknown): v is number =>
+    isIndex(v) && v <= max;
+const isStep = isBoundedIndex(MAX_STEP);
+const isCheckbox = isBoundedIndex(MAX_CHECKBOX);
 const isGuideId = (v: unknown): v is number => isIndex(v) && v > 0;
 
 function parseDate(v: unknown): string | null {
@@ -47,8 +60,11 @@ function parseSteps(raw: unknown): Record<number, number[]> {
   const checked: Record<number, number[]> = {};
   if (!isRecord(raw)) return checked;
   for (const [key, step] of Object.entries(raw)) {
-    if (!/^\d+$/.test(key) || !isRecord(step) || !Array.isArray(step.checkboxes)) continue;
-    const boxes = [...new Set(step.checkboxes.filter(isIndex))].sort((a, b) => a - b);
+    if (!/^\d+$/.test(key) || !isStep(Number(key))) continue;
+    if (!isRecord(step) || !Array.isArray(step.checkboxes)) continue;
+    const boxes = [...new Set(step.checkboxes.filter(isCheckbox))]
+      .sort((a, b) => a - b)
+      .slice(0, MAX_CHECKBOXES_PER_STEP);
     if (boxes.length > 0) checked[Number(key)] = boxes;
   }
   return checked;
@@ -60,8 +76,8 @@ const timeOf = (updatedAt: string | null) =>
 function parseProgresses(raw: unknown): Record<number, ImportedProgress> {
   const progress: Record<number, ImportedProgress> = {};
   if (!Array.isArray(raw)) return progress;
-  for (const item of raw) {
-    if (!isRecord(item) || !isGuideId(item.id) || !isIndex(item.currentStep)) continue;
+  for (const item of raw.slice(0, MAX_GUIDES_PER_PROFILE)) {
+    if (!isRecord(item) || !isGuideId(item.id) || !isStep(item.currentStep)) continue;
     const entry: ImportedProgress = {
       currentStep: item.currentStep,
       checked: parseSteps(item.steps),
@@ -78,7 +94,7 @@ function parseProgresses(raw: unknown): Record<number, ImportedProgress> {
 export function parseGanymedeConf(raw: unknown): ImportedProfile[] {
   if (!isRecord(raw) || !Array.isArray(raw.profiles)) return [];
   const profiles: ImportedProfile[] = [];
-  for (const item of raw.profiles) {
+  for (const item of raw.profiles.slice(0, MAX_PROFILES)) {
     if (!isRecord(item) || typeof item.name !== 'string') continue;
     const name = cleanProfileName(item.name);
     if (name) profiles.push({ name, progress: parseProgresses(item.progresses) });

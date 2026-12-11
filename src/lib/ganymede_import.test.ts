@@ -91,6 +91,49 @@ describe('parseGanymedeConf', () => {
     expect(profile?.progress[7]?.checked).toEqual({ 2: [0, 3] });
   });
 
+  it('ignores prototype and non-numeric step keys without polluting Object.prototype', () => {
+    const steps = JSON.parse(
+      '{"__proto__":{"checkboxes":[1]},"constructor":{"checkboxes":[1]},"1":{"checkboxes":[2]}}',
+    );
+    const [profile] = parseGanymedeConf({
+      profiles: [{ name: 'Cra', progresses: [{ id: 7, currentStep: 0, steps }] }],
+    });
+    expect(profile?.progress[7]?.checked).toEqual({ 1: [2] });
+    expect(Object.getPrototypeOf(profile?.progress[7]?.checked)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>).checkboxes).toBeUndefined();
+  });
+
+  it('skips out-of-range steps and checkbox indexes instead of clamping them', () => {
+    const steps = {
+      '9999': { checkboxes: [999, 1000, 1e9] },
+      '10000': { checkboxes: [1] },
+      '99999999999999999999': { checkboxes: [1] },
+    };
+    const progresses = [
+      { id: 1, currentStep: 9999, steps },
+      { id: 2, currentStep: 10000 },
+      { id: 3, currentStep: NaN },
+      { id: 4, currentStep: -1 },
+    ];
+    const [profile] = parseGanymedeConf({ profiles: [{ name: 'Cra', progresses }] });
+    expect(Object.keys(profile?.progress ?? {})).toEqual(['1']);
+    expect(profile?.progress[1]?.checked).toEqual({ 9999: [999] });
+  });
+
+  it('truncates oversized checkbox lists, guide lists and profile lists', () => {
+    const checkboxes = Array.from({ length: 500 }, (_, i) => i);
+    const progresses = Array.from({ length: 2500 }, (_, i) => ({
+      id: i + 1,
+      currentStep: 0,
+      steps: { '0': { checkboxes } },
+    }));
+    const profiles = Array.from({ length: 80 }, (_, i) => ({ name: `P${i}`, progresses }));
+    const parsed = parseGanymedeConf({ profiles });
+    expect(parsed).toHaveLength(50);
+    expect(Object.keys(parsed[0]?.progress ?? {})).toHaveLength(2000);
+    expect(parsed[0]?.progress[1]?.checked[0]).toHaveLength(200);
+  });
+
   it.each([undefined, null, 'hier', 12])('treats updatedAt %j as undated', (updatedAt) => {
     const [profile] = parseGanymedeConf({
       profiles: [{ name: 'Cra', progresses: [{ id: 7, currentStep: 0, updatedAt }] }],
