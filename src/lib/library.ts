@@ -3,7 +3,8 @@ import type { GuideProgress, Profile } from './types';
 // Logique pure de la bibliothèque : filtre de la liste et guide à reprendre.
 
 /** Minuscules sans accents : « Émeraude » et « emeraude » se valent. */
-const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const fold = (text: string): string =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 type Filterable = { name: string; lang: string; author?: string | null };
 

@@ -7,6 +7,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
+  import GanymedeImport from '../components/GanymedeImport.svelte';
   import ShortcutInput from '../components/ShortcutInput.svelte';
   import { t } from '../lib/i18n';
   import { conflictingAction } from '../lib/shortcut_format';
@@ -213,6 +214,8 @@
           <Plus size={15} />
         </button>
       </form>
+      <div class="h-px bg-white/10"></div>
+      <GanymedeImport />
     </div>
   </div>
 

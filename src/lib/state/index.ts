@@ -16,7 +16,8 @@
  *   chaque fenêtre ; premier plan, boutons latéraux et raccourcis globaux sont appliqués par la
  *   fenêtre principale seulement.
  * - Profils : `addProfile(name)` → id, `renameProfile(id, name)`, `deleteProfile(id)` (jamais le
- *   dernier ; le profil actif supprimé passe au premier restant), `switchProfile(id)`.
+ *   dernier ; le profil actif supprimé passe au premier restant), `switchProfile(id)`,
+ *   `importProfiles(imported)` (profils Ganymède fusionnés par nom).
  * - Guides (fenêtre principale) : `downloadGuide(id)`, `updateGuide(id)`, `deleteGuide(id)`
  *   (onglets et progression conservés), `loadGuide(id)` (cache local, `null` si absent),
  *   `refreshCachedGuides()`.
@@ -51,6 +52,7 @@ export {
   detachTab,
   duplicateTab,
   globalStep,
+  importProfiles,
   interact,
   moveStep,
   moveTab,

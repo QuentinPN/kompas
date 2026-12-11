@@ -153,6 +153,35 @@ describe('createMainSync : un seul écrivain', () => {
     expect(saved?.currentStep).toBe(2);
     expect(seenByDetached).toEqual(main.state());
   });
+
+  it('persists an import and shows it to detached windows', async () => {
+    const bus = createBus();
+    const store = createMemoryStore();
+    const main = createMainSync({
+      initial: initial(),
+      transport: bus,
+      persist: { profiles: (p) => saveProfiles(store, p) },
+      onChange: () => {},
+      now: () => NOW,
+    });
+    let seenByDetached: AppState | null = null;
+    createDetachedSync({ transport: bus, onChange: (m) => (seenByDetached = m.state) });
+
+    main.dispatch({
+      type: 'profile/import',
+      profiles: [
+        { name: 'alt', progress: { 8: { currentStep: 5, checked: {}, updatedAt: null } } },
+        { name: 'Cra', progress: {} },
+      ],
+    });
+    await settle();
+    await main.flush();
+
+    const saved = await loadProfiles(store);
+    expect(saved.find((p) => p.id === 'alt')?.progress[8]?.currentStep).toBe(5);
+    expect(saved.map((p) => p.name)).toEqual(['Principal', 'Alt', 'Cra']);
+    expect(seenByDetached).toEqual(main.state());
+  });
 });
 
 describe('rev des diffusions', () => {

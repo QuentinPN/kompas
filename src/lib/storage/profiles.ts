@@ -7,7 +7,12 @@ export const DEFAULT_PROFILE_ID = 'default';
 
 const defaultProfile = (): Profile => ({ id: DEFAULT_PROFILE_ID, name: 'Principal', progress: {} });
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
+const MAX_PROFILE_NAME = 40;
+
+/** Nom de profil tel qu'il est enregistré : sans espaces autour, 40 caractères au plus. */
+export const cleanProfileName = (name: string) => name.trim().slice(0, MAX_PROFILE_NAME);
+
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 const isProfile = (v: unknown): v is Profile =>

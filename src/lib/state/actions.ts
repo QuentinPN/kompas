@@ -1,3 +1,4 @@
+import type { ImportedProfile } from '../ganymede_import';
 import { t } from '../i18n';
 import { copyToClipboard } from '../platform/clipboard';
 import { focusWindow } from '../platform/window';
@@ -138,3 +139,6 @@ export const renameProfile = (id: string, name: string) =>
 /** Sans effet sur le dernier profil restant. */
 export const deleteProfile = (id: string) => dispatch({ type: 'profile/delete', id });
 export const switchProfile = (id: string) => dispatch({ type: 'profile/switch', id });
+/** Fusionne des profils lus dans Ganymède (voir `mergeProfiles`). */
+export const importProfiles = (profiles: ImportedProfile[]) =>
+  dispatch({ type: 'profile/import', profiles });

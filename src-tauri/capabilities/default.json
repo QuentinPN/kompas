@@ -49,6 +49,40 @@
         }
       ]
     },
-    "core:app:allow-version"
+    "core:app:allow-version",
+    "dialog:allow-open",
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [
+        {
+          "path": "$DATA/com.ganymede.ganymede-app"
+        },
+        {
+          "path": "$DATA/com.ganymede.ganymede-app/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-text-file",
+      "allow": [
+        {
+          "path": "$DATA/com.ganymede.ganymede-app"
+        },
+        {
+          "path": "$DATA/com.ganymede.ganymede-app/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-dir",
+      "allow": [
+        {
+          "path": "$DATA/com.ganymede.ganymede-app"
+        },
+        {
+          "path": "$DATA/com.ganymede.ganymede-app/**"
+        }
+      ]
+    }
   ]
 }

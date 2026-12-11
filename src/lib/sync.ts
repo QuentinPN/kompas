@@ -1,5 +1,6 @@
 import { sameTab } from './controlled';
-import { getProgress, setChecked, setCurrentStep } from './storage/profiles';
+import { mergeProfiles, type ImportedProfile } from './ganymede_import';
+import { cleanProfileName, getProgress, setChecked, setCurrentStep } from './storage/profiles';
 import { migrate } from './storage/settings';
 import {
   activateTab,
@@ -53,6 +54,8 @@ export type Intent =
   | { type: 'profile/rename'; id: string; name: string }
   | { type: 'profile/delete'; id: string }
   | { type: 'profile/switch'; id: string }
+  /** Profils lus dans Ganymède, fusionnés par nom (voir `mergeProfiles`). */
+  | { type: 'profile/import'; profiles: ImportedProfile[] }
   /** Une fenêtre détachée qui démarre demande l'état courant. */
   | { type: 'sync/hello' };
 
@@ -70,8 +73,6 @@ export type StateMessage = {
   rev: number;
   guidesVersion?: number;
 };
-
-const MAX_PROFILE_NAME = 40;
 
 function activeProfile(state: AppState): Profile | undefined {
   return state.profiles.find((p) => p.id === state.settings.activeProfileId) ?? state.profiles[0];
@@ -97,8 +98,6 @@ function moveStep(
     return setCurrentStep(p, guideId, from + delta, stepCount, now);
   });
 }
-
-const cleanName = (name: string) => name.trim().slice(0, MAX_PROFILE_NAME);
 
 function withTabs(state: AppState, tabs: TabsState): AppState {
   return tabs === state.tabs ? state : { ...state, tabs };
@@ -161,12 +160,12 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
         : { ...state, settings };
     }
     case 'profile/add': {
-      const name = cleanName(intent.name);
+      const name = cleanProfileName(intent.name);
       if (!name || state.profiles.some((p) => p.id === intent.id)) return state;
       return { ...state, profiles: [...state.profiles, { id: intent.id, name, progress: {} }] };
     }
     case 'profile/rename': {
-      const name = cleanName(intent.name);
+      const name = cleanProfileName(intent.name);
       if (!name || !state.profiles.some((p) => p.id === intent.id)) return state;
       return {
         ...state,
@@ -185,6 +184,10 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
       if (!state.profiles.some((p) => p.id === intent.id)) return state;
       if (state.settings.activeProfileId === intent.id) return state;
       return { ...state, settings: { ...state.settings, activeProfileId: intent.id } };
+    case 'profile/import': {
+      const { profiles } = mergeProfiles(state.profiles, intent.profiles, now);
+      return profiles === state.profiles ? state : { ...state, profiles };
+    }
     case 'sync/hello':
       return state;
   }
