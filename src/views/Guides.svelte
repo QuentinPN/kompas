@@ -230,6 +230,8 @@
     {/key}
   {:else if query.trim() !== ''}
     <p class="p-4 text-center text-[12px] text-text/60">{t('library.noResults')}</p>
+  {:else if chip === 'mine' && resume}
+    <!-- Seul guide téléchargé : déjà affiché dans « Continuer ». -->
   {:else if chip === 'mine'}
     <div class="flex flex-col items-center gap-2 p-4 text-center">
       <span class="text-accent"><BookOpen size={28} /></span>
