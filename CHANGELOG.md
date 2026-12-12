@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.1 — 2026-12-12
+
+### Corrections
+
+- les guides suggèrent les donjons au lieu de les cocher (tour-du-monde)
+- un lien vers un autre guide ne le fait plus reculer (guides)
+
 ## 0.12.0 — 2026-12-12
 
 ### Nouveautés
