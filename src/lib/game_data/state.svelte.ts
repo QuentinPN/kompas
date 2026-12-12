@@ -10,6 +10,8 @@ import { parseTarIndex, type TarEntry } from './tar';
 
 const RELEASE_URL = 'https://github.com/QuentinPN/kompas/releases/download/data/';
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+/** Délais avant les reprises successives d'une synchronisation en échec, puis plus rien jusqu'au prochain contrôle. */
+const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 30 * 60_000];
 
 /**
  * Dossier des fichiers. En développement seulement, `VITE_KOMPAS_DATA_URL` le remplace (par
@@ -38,8 +40,11 @@ export const gameData = $state<{
 
 let running: Promise<void> | null = null;
 let started = false;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let failures = 0;
 
 async function check(): Promise<void> {
+  clearTimeout(retryTimer);
   if (gameData.status !== 'ready') {
     gameData.status = 'downloading';
     gameData.progress = 0;
@@ -61,18 +66,27 @@ async function check(): Promise<void> {
     }
     gameData.gameVersion = manifest.gameVersion;
     gameData.status = 'ready';
+    failures = 0;
   } catch (error) {
     console.error('Données du jeu', error);
+    if (failures < RETRY_DELAYS_MS.length) {
+      retryTimer = setTimeout(() => void run(), RETRY_DELAYS_MS[failures++]);
+    }
     if (gameData.status !== 'ready') gameData.status = 'error';
   } finally {
     gameData.progress = null;
   }
 }
 
-/** Vérifie la release et télécharge ce qui a changé ; un appel en cours est partagé. */
-export function refreshGameData(): Promise<void> {
+function run(): Promise<void> {
   running ??= check().finally(() => (running = null));
   return running;
+}
+
+/** Vérifie la release et télécharge ce qui a changé ; un appel en cours est partagé. */
+export function refreshGameData(): Promise<void> {
+  failures = 0;
+  return run();
 }
 
 /** Fenêtre principale : version locale, vérification immédiate puis toutes les 24 h. */

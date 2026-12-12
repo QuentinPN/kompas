@@ -9,6 +9,7 @@ import { changedFiles, DATASET_SCHEMA, parseManifest, type Manifest } from './ma
 
 export const MANIFEST = 'manifest.json';
 const PART = '.part';
+const MAX_MANIFEST_BYTES = 1024 * 1024;
 
 const decoder = new TextDecoder();
 
@@ -59,7 +60,11 @@ export async function syncDataset({
   baseUrl,
   onProgress,
 }: SyncOptions): Promise<SyncResult> {
-  const remoteBytes = await getBytes(new URL(MANIFEST, baseUrl).href);
+  const remoteBytes = await getBytes(
+    new URL(MANIFEST, baseUrl).href,
+    undefined,
+    MAX_MANIFEST_BYTES,
+  );
   const remote = parseManifest(JSON.parse(decoder.decode(remoteBytes)));
   if (remote.schema !== DATASET_SCHEMA) throw new UnsupportedSchemaError(remote.schema);
 
@@ -80,10 +85,14 @@ export async function syncDataset({
   try {
     for (const file of todo) {
       const before = received;
-      const data = await getBytes(new URL(file.name, baseUrl).href, (n) => {
-        received += n;
-        onProgress?.(Math.min(received, total), total);
-      });
+      const data = await getBytes(
+        new URL(file.name, baseUrl).href,
+        (n) => {
+          received += n;
+          onProgress?.(Math.min(received, total), total);
+        },
+        file.bytes,
+      );
       received = before + file.bytes;
       // Fenêtre de publication (fichier pas encore à jour derrière un manifeste neuf) comprise :
       // on garde l'ancienne version et on réessaiera plus tard.
