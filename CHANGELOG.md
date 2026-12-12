@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 — 2026-12-12
+
+### Nouveautés
+
+- add Forgemagie calculator based on Assistant Forge's model (tools)
+- add Tour du Monde, Ocre and Émeraude checklists with guide sync (tools)
+
 ## 0.11.0 — 2026-12-12
 
 ### Nouveautés
