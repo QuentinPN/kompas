@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 — 2026-12-12
+
+### Corrections
+
+- stop using the DofusDB API (data)
+
 ## 0.10.0 — 2026-12-12
 
 ### Nouveautés
