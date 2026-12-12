@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 — 2026-12-12
+
+### Nouveautés
+
+- use doduapi and drop the DofusDB client (almanax)
+- read Boss, Grimoire, Lexique and Compagnons from the dataset (tools)
+- download and verify the game dataset (data)
+- include world bosses and pin the Node toolchain (data)
+- build the game dataset from dofusdude dumps (data)
+
+### Corrections
+
+- cap downloads and retry failed syncs (data)
+- read a same-origin dataset with fetch under tauri dev (data)
+
 ## 0.10.1 — 2026-12-12
 
 ### Corrections
