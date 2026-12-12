@@ -1,0 +1,48 @@
+[
+  {
+    "date": "2026-12-12",
+    "bonus": {
+      "description": "Une quête répétable spéciale est disponible aujourd'hui près des portes de Brâkmar. Réalisable à partir du niveau 20, elle est indépendante de la quête d'offrande.",
+      "type": {
+        "name": "Quête répétable",
+        "id": "repeatable-quest"
+      }
+    },
+    "reward_kamas": 5981,
+    "tribute": {
+      "item": {
+        "ankama_id": 6964,
+        "image_urls": {
+          "icon": "https://api.dofusdu.de/dofus3/v1/img/item/12145-64.png",
+          "sd": "https://api.dofusdu.de/dofus3/v1/img/item/12145-128.png"
+        },
+        "name": "Potion de cité : Brâkmar",
+        "subtype": "consumables"
+      },
+      "quantity": 3
+    }
+  },
+  {
+    "date": "2026-12-13",
+    "bonus": {
+      "description": "La vitesse d'apparition des minerais de tous types est augmentée de 100 %.",
+      "type": {
+        "name": "Apparition des ressources",
+        "id": "generation-of-resources"
+      }
+    },
+    "reward_kamas": 8993,
+    "tribute": {
+      "item": {
+        "ankama_id": 7033,
+        "image_urls": {
+          "icon": "https://api.dofusdu.de/dofus3/v1/img/item/39110-64.png",
+          "sd": "https://api.dofusdu.de/dofus3/v1/img/item/39110-128.png"
+        },
+        "name": "Dolomite",
+        "subtype": "resources"
+      },
+      "quantity": 30
+    }
+  }
+]

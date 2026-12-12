@@ -30,12 +30,12 @@ export type Guide = Omit<GuideSummary, 'downloads'> & { steps: GuideStep[] };
 
 export type AlmanaxOffering = { name: string; quantity: number; imageUrl: string | null };
 
+/** `bonusText` : texte brut. */
 export type AlmanaxDay = {
   date: string;
   bonusName: string;
-  bonusHtml: string;
+  bonusText: string;
   offering: AlmanaxOffering[];
-  npcName: string | null;
 };
 
 export type TabRef = { windowLabel: string; tabId: string };

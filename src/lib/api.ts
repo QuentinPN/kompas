@@ -1,10 +1,11 @@
-import { DataSourceDisabledError, DOFUSDB_DISABLED } from './data_source';
 import { HttpError, httpGetJson, type HttpGetJson } from './platform/http';
 import { retryDelayMs, waitRateLimit } from './rate_limit';
 import type { AlmanaxDay, Guide, GuideStatus, GuideStep, GuideSummary } from './types';
 
 const GUIDES_API = 'https://ganymede-app.com/api/v2';
-const ALMANAX_API = 'https://api.dofusdb.fr/almanax';
+const ALMANAX_API = 'https://api.dofusdu.de/dofus3/v1';
+/** Jours au plus par requête Almanax (limite de l'API). */
+export const ALMANAX_MAX_DAYS = 35;
 const STATUSES: readonly GuideStatus[] = ['gp', 'certified', 'public', 'draft'];
 const MAX_ATTEMPTS = 2;
 
@@ -80,41 +81,42 @@ function tryMap<T, R>(fn: (v: T) => R): (v: T) => R[] {
   };
 }
 
-/** Texte localisé (`{fr, en, …}`) ; à défaut de la langue demandée : fr, puis en. */
-function localized(v: unknown, lang: AlmanaxLang): string | null {
-  if (typeof v !== 'object' || v === null) return null;
-  const r = v as Raw;
-  for (const l of [lang, 'fr', 'en']) {
-    const text = r[l];
-    if (typeof text === 'string' && text !== '') return text;
+const recordOrNull = (v: unknown): Raw | null =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Raw) : null;
+
+/** Un jour de la réponse Almanax de doduapi (`[{ date, bonus, tribute }]`). */
+function toAlmanaxDay(raw: unknown): AlmanaxDay {
+  const r = asRecord(raw, 'almanax');
+  const bonus = recordOrNull(r.bonus);
+  const bonusName = strOrNull(recordOrNull(bonus?.type)?.name);
+  if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || bonusName === null) {
+    throw new Error('Invalid almanax');
   }
-  return null;
+  const tribute = recordOrNull(r.tribute);
+  const item = recordOrNull(tribute?.item);
+  const name = strOrNull(item?.name);
+  const images = recordOrNull(item?.image_urls);
+  return {
+    date: r.date,
+    bonusName,
+    bonusText: str(bonus?.description),
+    offering:
+      name === null
+        ? []
+        : [
+            {
+              name,
+              quantity: num(tribute?.quantity, 1),
+              imageUrl: strOrNull(images?.icon) ?? strOrNull(images?.sd),
+            },
+          ],
+  };
 }
 
-/** `date` : jour de Paris au format `YYYY-MM-DD` (voir `toParisDate`). */
-export function toAlmanaxDay(raw: unknown, lang: AlmanaxLang, date: string): AlmanaxDay {
-  const r = asRecord(raw, 'almanax');
-  const bonusName = localized(r.name, lang);
-  if (bonusName === null) throw new Error('Invalid almanax');
-  const items = Array.isArray(r.items) ? (r.items as unknown[]) : [];
-  const itemIds = Array.isArray(r.itemIds) ? (r.itemIds as unknown[]) : [];
-  const quantities = Array.isArray(r.quantities) ? (r.quantities as unknown[]) : [];
-  const offering = itemIds.flatMap((id, i) => {
-    const item = items.find(
-      (it): it is Raw => typeof it === 'object' && it !== null && (it as Raw).id === id,
-    );
-    const name = localized(item?.name, lang);
-    if (!item || name === null) return [];
-    return [{ name, quantity: num(quantities[i], 1), imageUrl: strOrNull(item.img) }];
-  });
-  const npc = typeof r.npc === 'object' && r.npc !== null ? (r.npc as Raw) : null;
-  return {
-    date,
-    bonusName,
-    bonusHtml: localized(r.desc, lang) ?? '',
-    offering,
-    npcName: localized(npc?.name, lang),
-  };
+/** Jours de la réponse Almanax ; un jour mal formé est écarté. */
+export function toAlmanaxDays(raw: unknown): AlmanaxDay[] {
+  if (!Array.isArray(raw)) throw new Error('Invalid almanax list');
+  return raw.flatMap(tryMap(toAlmanaxDay));
 }
 
 /** Jour calendaire à Paris (`YYYY-MM-DD`), quel que soit le fuseau de la machine. */
@@ -164,14 +166,15 @@ export async function fetchGuide(id: number, getJson: HttpGetJson = httpGetJson)
   return toGuide(await getWithRetry(getJson, `${GUIDES_API}/guides/${id}`));
 }
 
+/** Almanax des jours `from` à `to` (`YYYY-MM-DD`, jours de Paris), `ALMANAX_MAX_DAYS` au plus. */
 export async function fetchAlmanax(
-  date: Date,
-  lang: AlmanaxLang,
+  from: string,
+  to: string,
+  lang: AlmanaxLang = 'fr',
   getJson: HttpGetJson = httpGetJson,
-): Promise<AlmanaxDay> {
-  if (DOFUSDB_DISABLED) throw new DataSourceDisabledError();
-  const iso = toParisDate(date);
-  const [year, month, day] = iso.split('-');
-  const raw = await getWithRetry(getJson, `${ALMANAX_API}?date=${month}/${day}/${year}`);
-  return toAlmanaxDay(raw, lang, iso);
+): Promise<AlmanaxDay[]> {
+  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+  if (!(days >= 1 && days <= ALMANAX_MAX_DAYS)) throw new RangeError(`Almanax range: ${days} days`);
+  const query = `range%5Bfrom%5D=${from}&range%5Bto%5D=${to}`;
+  return toAlmanaxDays(await getWithRetry(getJson, `${ALMANAX_API}/${lang}/almanax?${query}`));
 }

@@ -19,7 +19,7 @@ export function nextParisDates(now: Date, count: number): string[] {
   );
 }
 
-/** Un instant qui tombe, à Paris, le jour `iso` (midi UTC = 13 h ou 14 h à Paris), pour `fetchAlmanax`. */
+/** Un instant qui tombe, à Paris, le jour `iso` (midi UTC = 13 h ou 14 h à Paris). */
 export function parisDateToInstant(iso: string): Date {
   return new Date(parseIso(iso) + DAY_MS / 2);
 }
