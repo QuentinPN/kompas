@@ -172,6 +172,7 @@ it('fingerprints pipeline sources and curated lists, not tests', async () => {
     await put('scripts/data/curated/ocre.json', '{}');
     await put('scripts/data/data.test.ts', 't');
     await put('src/lib/tools/boss_memos.json', '{}');
+    await put('src/lib/tools/forge_data.json', '{}');
     const base = await pipelineHash(root);
     await put('scripts/data/data.test.ts', 't2');
     expect(await pipelineHash(root)).toBe(base);

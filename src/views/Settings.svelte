@@ -7,6 +7,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
+  import assistantForgeLicense from '../../LICENSES/assistant-forge.txt?raw';
   import GanymedeImport from '../components/GanymedeImport.svelte';
   import ShortcutInput from '../components/ShortcutInput.svelte';
   import { gameData } from '../lib/game_data/state.svelte';
@@ -387,6 +388,15 @@
         </p>
       {/if}
       <p class="text-[11px] leading-snug text-text/60">{t('data.credits')}</p>
+      <details class="text-[11px] text-text/60">
+        <summary
+          class="cursor-pointer rounded hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {t('settings.thirdPartyLicenses')}
+        </summary>
+        <pre
+          class="mt-1.5 max-h-60 overflow-auto rounded-md bg-black/20 p-2 font-sans text-[10.5px] leading-snug whitespace-pre-wrap select-text">{assistantForgeLicense}</pre>
+      </details>
     </div>
   </div>
 </section>
