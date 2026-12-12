@@ -71,7 +71,7 @@ export {
   openGuide,
   renameProfile,
   setCheck,
-  setChecklistItem,
+  setChecklistItems,
   setStep,
   switchProfile,
   updatePlayerStats,

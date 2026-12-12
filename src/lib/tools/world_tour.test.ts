@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Guide, GuideProgress } from '../types';
-import {
-  indexGuide,
-  itemStatus,
-  toggledOverride,
-  type IndexedGuide,
-  type TourItem,
-} from './world_tour';
+import { indexGuide, itemStatus, type IndexedGuide, type TourItem } from './world_tour';
 
 // Markup of a Ganymède step: `data-id` is the game id, `id` an unrelated number.
 const dungeonTag = (id: number) =>
@@ -78,46 +72,42 @@ describe('indexGuide', () => {
 describe('itemStatus', () => {
   const g = guide(5, ['<p>départ</p>', `<ul data-type="taskList">${task(monsterTag(799))}</ul>`]);
 
-  it('is done once a step citing it is behind the current step', () => {
+  it('only suggests a row once a step citing it is behind the current step, never marking it done', () => {
     const status = itemStatus(item, [indexed(g, at(2))], undefined, true);
-    expect(status.done).toBe(true);
-    expect(status.auto).toMatchObject({ guideId: 5, step: 1 });
+    expect(status.done).toBe(false);
+    expect(status.suggested).toMatchObject({ guideId: 5, step: 1 });
   });
 
-  it('is done when the checkbox holding the citation is checked on the current step', () => {
-    expect(itemStatus(item, [indexed(g, at(1, { 1: [0] }))], undefined, true).done).toBe(true);
+  it('suggests a row when the checkbox holding the citation is checked on the current step', () => {
+    expect(
+      itemStatus(item, [indexed(g, at(1, { 1: [0] }))], undefined, true).suggested,
+    ).not.toBeNull();
     const pending = itemStatus(item, [indexed(g, at(1))], undefined, true);
-    expect(pending.done).toBe(false);
+    expect(pending.suggested).toBeNull();
     expect(pending.next).toMatchObject({ guideId: 5, step: 1, stepId: 101 });
   });
 
-  it('points to a downloaded guide the profile does not follow, never marking it done', () => {
+  it('points to a downloaded guide the profile does not follow, suggesting nothing', () => {
     const status = itemStatus(item, [indexed(g)], undefined, true);
-    expect(status.done).toBe(false);
+    expect(status.suggested).toBeNull();
     expect(status.next).toMatchObject({ guideId: 5, step: 1 });
   });
 
-  it('never ticks a capture list from guide progress, pointing past the passed steps instead', () => {
+  it('never suggests from a capture list, pointing past the passed steps instead', () => {
     const twice = guide(6, [`<p>${dungeonTag(8)}</p>`, '<p>…</p>', `<p>${dungeonTag(8)}</p>`]);
     const status = itemStatus(item, [indexed(twice, at(1))], undefined, false);
-    expect(status.done).toBe(false);
-    expect(status.auto).toBeNull();
+    expect(status.suggested).toBeNull();
     expect(status.next).toMatchObject({ guideId: 6, step: 2 });
   });
 
-  it('lets a manual value win over the guides', () => {
-    const status = itemStatus(item, [indexed(g, at(2))], false, true);
-    expect(status.done).toBe(false);
-    expect(status.auto).not.toBeNull();
+  it('is done only by a manual true, whatever the guides say', () => {
+    const passed = [indexed(g, at(2))];
+    expect(itemStatus(item, passed, true, true).done).toBe(true);
+    expect(itemStatus(item, [], true, true).done).toBe(true);
+    expect(itemStatus(item, passed, undefined, true).done).toBe(false);
   });
-});
 
-it('clicking a row flips what it shows, and hands it back to the guides when they agree', () => {
-  const g = guide(5, [`<p>${dungeonTag(8)}</p>`, '<p>fin</p>']);
-  const autoDone = itemStatus(item, [indexed(g, at(1))], undefined, true);
-  expect(toggledOverride(autoDone)).toBe(false);
-  const unchecked = itemStatus(item, [indexed(g, at(1))], false, true);
-  expect(toggledOverride(unchecked)).toBeNull();
-  const notCited = itemStatus(item, [], undefined, true);
-  expect(toggledOverride(notCited)).toBe(true);
+  it('reads a stored manual false as not done', () => {
+    expect(itemStatus(item, [indexed(g, at(2))], false, true).done).toBe(false);
+  });
 });

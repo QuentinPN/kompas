@@ -35,14 +35,13 @@
     guides,
     loadGuide,
     openGuide,
-    setChecklistItem,
+    setChecklistItems,
   } from '../../lib/state';
   import { checklistOverrides } from '../../lib/storage/profiles';
   import {
-    AUTO_TICKED,
+    SUGGESTING_LISTS,
     indexGuide,
     itemStatus,
-    toggledOverride,
     type GuideHit,
     type IndexedGuide,
     type ItemStatus,
@@ -84,16 +83,19 @@
   );
   const statuses = $derived.by(() => {
     const overrides = current ? checklistOverrides(profile, current.id) : {};
-    const autoTick = current ? AUTO_TICKED.has(current.id) : false;
+    const suggest = current ? SUGGESTING_LISTS.has(current.id) : false;
     return new Map<string, ItemStatus>(
       (current?.items ?? []).map((item) => [
         item.key,
-        itemStatus(item, indexed, overrides[item.key], autoTick),
+        itemStatus(item, indexed, overrides[item.key], suggest),
       ]),
     );
   });
   const doneCount = $derived([...statuses.values()].filter((s) => s.done).length);
   const total = $derived(current?.items.length ?? 0);
+  const suggestedKeys = $derived(
+    [...statuses].filter(([, s]) => !s.done && s.suggested).map(([key]) => key),
+  );
 
   const statusOf = (item: TourItem) => statuses.get(item.key) as ItemStatus;
   const shown = (item: TourItem) => filter === 'all' || (filter === 'done') === statusOf(item).done;
@@ -110,7 +112,11 @@
   });
 
   function toggle(item: TourItem): void {
-    if (current) setChecklistItem(current.id, item.key, toggledOverride(statusOf(item)));
+    if (current) setChecklistItems(current.id, [item.key], statusOf(item).done ? null : true);
+  }
+
+  function validateSuggested(): void {
+    if (current) setChecklistItems(current.id, suggestedKeys, true);
   }
 
   function copyTravel(pos: Pos): void {
@@ -169,7 +175,7 @@
     </div>
   </div>
 
-  <div class="flex flex-wrap gap-1" role="group" aria-label={t('worldTour.filters')}>
+  <div class="flex flex-wrap items-center gap-1" role="group" aria-label={t('worldTour.filters')}>
     {#each FILTERS as f (f)}
       <button
         type="button"
@@ -183,6 +189,15 @@
         {t(`worldTour.filter.${f}`)}
       </button>
     {/each}
+    {#if suggestedKeys.length > 0}
+      <button
+        type="button"
+        class="ml-auto rounded-full border border-dashed border-accent px-2 py-0.5 text-[10.5px] text-accent hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+        onclick={validateSuggested}
+      >
+        {t('worldTour.validateAll', { n: suggestedKeys.length })}
+      </button>
+    {/if}
   </div>
 
   {#if sections.length === 0}
@@ -207,10 +222,10 @@
             aria-checked={status.done}
             aria-label={item.name}
             class="grid size-4 shrink-0 place-items-center rounded border-[1.5px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent {status.done
-              ? status.manual === null
-                ? 'border-accent bg-accent/35 text-text'
-                : 'border-accent bg-accent text-accent-ink'
-              : 'border-white/35 hover:border-white/60'}"
+              ? 'border-accent bg-accent text-accent-ink'
+              : status.suggested
+                ? 'border-dashed border-accent/60 bg-accent/10 hover:border-accent'
+                : 'border-white/35 hover:border-white/60'}"
             onclick={() => toggle(item)}
           >
             {#if status.done}<Check size={11} strokeWidth={3} />{/if}
@@ -218,14 +233,12 @@
           <div class="min-w-0 flex-1">
             <p class="truncate text-[12px] font-semibold">{item.name}</p>
             <p class="truncate text-[10.5px] text-text/55">{details(item)}</p>
-            {#if status.manual !== null}
-              <p class="text-[10px] text-text/50">
-                {t(status.manual ? 'worldTour.manualOn' : 'worldTour.manualOff')}
-              </p>
-            {:else if status.auto}
-              {@render guideLink(status.auto, 'worldTour.auto')}
-            {:else if status.next}
-              {@render guideLink(status.next, 'worldTour.next')}
+            {#if !status.done}
+              {#if status.suggested}
+                {@render guideLink(status.suggested, 'worldTour.suggested')}
+              {:else if status.next}
+                {@render guideLink(status.next, 'worldTour.next')}
+              {/if}
             {/if}
           </div>
           {#if item.pos}
@@ -256,7 +269,7 @@
   <p class="px-0.5 text-center text-[10px] text-text/45">{t('worldTour.hint')}</p>
 {/if}
 
-{#snippet guideLink(hit: GuideHit, key: 'worldTour.auto' | 'worldTour.next')}
+{#snippet guideLink(hit: GuideHit, key: 'worldTour.suggested' | 'worldTour.next')}
   <button
     type="button"
     class="block max-w-full truncate text-left text-[10px] text-text/55 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-accent"

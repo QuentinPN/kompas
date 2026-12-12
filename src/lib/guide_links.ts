@@ -47,3 +47,17 @@ export function linkStepIndex(
   }
   return target.step === null ? null : Math.min(target.step, steps.length) - 1;
 }
+
+/**
+ * Index (0-based) où atterrit l'ouverture d'un lien vers un autre guide : le lien ne fait jamais
+ * reculer un guide déjà entamé, donc le plus avancé de l'étape courante et de l'étape visée. Sans
+ * progression (`current` à 0), l'étape visée l'emporte. `null` si le lien ne désigne aucune étape.
+ */
+export function linkLandingIndex(
+  steps: readonly { id: number }[],
+  target: Pick<GuideLink, 'stepId' | 'step'>,
+  current: number,
+): number | null {
+  const targetIndex = linkStepIndex(steps, target);
+  return targetIndex === null ? null : Math.max(current, targetIndex);
+}
