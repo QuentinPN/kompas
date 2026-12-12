@@ -43,9 +43,6 @@
       "allow": [
         {
           "url": "https://ganymede-app.com/*"
-        },
-        {
-          "url": "https://api.dofusdb.fr/*"
         }
       ]
     },

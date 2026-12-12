@@ -2,6 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { cachedQuery, dofusdbGetAll } from './dofusdb';
 import { createMemoryStore } from './platform/store';
 
+// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
+vi.mock('./data_source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./data_source')>()),
+  DOFUSDB_DISABLED: false,
+}));
+
 const DAY = 24 * 60 * 60 * 1000;
 const isNumbers = (v: unknown): v is number[] =>
   Array.isArray(v) && v.every((n) => typeof n === 'number');

@@ -14,6 +14,12 @@ import {
 } from './api';
 import { HttpError, type HttpGetJson } from './platform/http';
 
+// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
+vi.mock('./data_source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./data_source')>()),
+  DOFUSDB_DISABLED: false,
+}));
+
 /** Fake transport answering each call from a script of results or errors. */
 function scripted(...results: (unknown | Error)[]) {
   const urls: string[] = [];

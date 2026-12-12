@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createMemoryStore } from '../platform/store';
 import { filterPairs, loadClassSpells, searchSpells, type Spell, type SpellPair } from './grimoire';
+
+// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
+vi.mock('../data_source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../data_source')>()),
+  DOFUSDB_DISABLED: false,
+}));
 
 // Réponses DofusDB réduites aux champs lus, formes relevées sur l'API.
 const effect = (effectId: number, diceNum: number, diceSide = 0, value = 0, visible = true) => ({

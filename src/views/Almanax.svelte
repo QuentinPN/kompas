@@ -28,6 +28,7 @@
   import { onMount } from 'svelte';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import { nextParisDates } from '../lib/almanax_days';
+  import { DOFUSDB_DISABLED } from '../lib/data_source';
   import { toParisDate } from '../lib/api';
   import { t } from '../lib/i18n';
   import { openExternal } from '../lib/platform/opener';
@@ -55,6 +56,7 @@
 
   // Les jours suivants ne sont demandés que lorsque leur ligne devient visible.
   function whenVisible(node: HTMLElement, iso: string) {
+    if (DOFUSDB_DISABLED) return;
     if (typeof IntersectionObserver === 'undefined') {
       load(iso);
       return;
@@ -89,7 +91,9 @@
 
   const todayEntry = $derived(entries[todayIso]);
 
-  onMount(() => load(todayIso));
+  onMount(() => {
+    if (!DOFUSDB_DISABLED) load(todayIso);
+  });
 </script>
 
 {#snippet details(day: AlmanaxDay)}
@@ -151,48 +155,56 @@
   </div>
 {/snippet}
 
-<section class="flex flex-col gap-3 p-3">
-  <article class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-    <header class="mb-2 text-[10px] tracking-wider text-text/50 uppercase">
-      {t('almanax.today')} · {label(todayIso)}
-    </header>
-    {#if todayEntry?.status === 'ok'}
-      {@render details(todayEntry.day)}
-    {:else if todayEntry?.status === 'error'}
-      {@render retry(todayIso)}
-    {:else}
-      {@render skeleton()}
-    {/if}
-  </article>
+{#if DOFUSDB_DISABLED}
+  <section class="flex flex-col gap-3 p-3">
+    <article class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <p class="text-[12.5px] text-text/70" role="status">{t('data.unavailable')}</p>
+    </article>
+  </section>
+{:else}
+  <section class="flex flex-col gap-3 p-3">
+    <article class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <header class="mb-2 text-[10px] tracking-wider text-text/50 uppercase">
+        {t('almanax.today')} · {label(todayIso)}
+      </header>
+      {#if todayEntry?.status === 'ok'}
+        {@render details(todayEntry.day)}
+      {:else if todayEntry?.status === 'error'}
+        {@render retry(todayIso)}
+      {:else}
+        {@render skeleton()}
+      {/if}
+    </article>
 
-  <h2 class="mt-1 px-0.5 text-[10px] tracking-wider text-text/50 uppercase">
-    {t('almanax.upcoming')}
-  </h2>
-  <ul class="flex flex-col gap-1.5">
-    {#each upcomingIsos as iso (iso)}
-      {@const entry = entries[iso]}
-      <li
-        use:whenVisible={iso}
-        class="rounded-lg border border-white/5 bg-white/[0.035] px-2.5 py-2"
-      >
-        {#if entry?.status === 'ok'}
-          <details>
-            <summary
-              class="flex cursor-pointer items-baseline gap-2 text-[12.5px] focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <span class="shrink-0 text-[11px] text-text/60 capitalize">{label(iso)}</span>
-              <span class="min-w-0 flex-1 truncate font-medium">{entry.day.bonusName}</span>
-            </summary>
-            <div class="mt-2">{@render details(entry.day)}</div>
-          </details>
-        {:else if entry?.status === 'error'}
-          <div class="mb-1.5 text-[11px] text-text/60 capitalize">{label(iso)}</div>
-          {@render retry(iso)}
-        {:else}
-          <div class="mb-1.5 text-[11px] text-text/60 capitalize">{label(iso)}</div>
-          <div class="h-3.5 w-3/4 animate-pulse rounded bg-white/10"></div>
-        {/if}
-      </li>
-    {/each}
-  </ul>
-</section>
+    <h2 class="mt-1 px-0.5 text-[10px] tracking-wider text-text/50 uppercase">
+      {t('almanax.upcoming')}
+    </h2>
+    <ul class="flex flex-col gap-1.5">
+      {#each upcomingIsos as iso (iso)}
+        {@const entry = entries[iso]}
+        <li
+          use:whenVisible={iso}
+          class="rounded-lg border border-white/5 bg-white/[0.035] px-2.5 py-2"
+        >
+          {#if entry?.status === 'ok'}
+            <details>
+              <summary
+                class="flex cursor-pointer items-baseline gap-2 text-[12.5px] focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <span class="shrink-0 text-[11px] text-text/60 capitalize">{label(iso)}</span>
+                <span class="min-w-0 flex-1 truncate font-medium">{entry.day.bonusName}</span>
+              </summary>
+              <div class="mt-2">{@render details(entry.day)}</div>
+            </details>
+          {:else if entry?.status === 'error'}
+            <div class="mb-1.5 text-[11px] text-text/60 capitalize">{label(iso)}</div>
+            {@render retry(iso)}
+          {:else}
+            <div class="mb-1.5 text-[11px] text-text/60 capitalize">{label(iso)}</div>
+            <div class="h-3.5 w-3/4 animate-pulse rounded bg-white/10"></div>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
