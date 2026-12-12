@@ -1,0 +1,48 @@
+{
+  "id": 1,
+  "npcId": 1,
+  "dates": ["11/12/*"],
+  "name": {
+    "id": "1",
+    "de": "Bonus de test",
+    "en": "Test bonus",
+    "es": "Bonus de test",
+    "fr": "Bonus de test",
+    "pt": "Bonus de test"
+  },
+  "desc": {
+    "id": "2",
+    "de": "<b>Testeurs</b> gagnent un bonus.",
+    "en": "<b>Testers</b> get a bonus.",
+    "es": "Los <b>testeurs</b> ganan un bonus.",
+    "fr": "Les <b>Testeurs</b> gagnent un bonus.",
+    "pt": "Os <b>testadores</b> ganham um bonus."
+  },
+  "itemIds": [1],
+  "quantities": [2],
+  "npc": {
+    "id": 1,
+    "name": {
+      "id": "3",
+      "de": "PNJ Test",
+      "en": "PNJ Test",
+      "es": "PNJ Test",
+      "fr": "PNJ Test",
+      "pt": "PNJ Test"
+    }
+  },
+  "items": [
+    {
+      "id": 1,
+      "name": {
+        "id": "4",
+        "de": "Objet test",
+        "en": "Test item",
+        "es": "Objet test",
+        "fr": "Objet de test",
+        "pt": "Objet test"
+      },
+      "img": "https://example.com/images/item.png"
+    }
+  ]
+}

@@ -3,12 +3,14 @@
   import CalendarDays from '@lucide/svelte/icons/calendar-days';
   import MapPinned from '@lucide/svelte/icons/map-pinned';
   import Settings from '@lucide/svelte/icons/settings';
+  import Wrench from '@lucide/svelte/icons/wrench';
   import type { Component } from 'svelte';
   import { t } from '../lib/i18n';
   import { navigate, router, type View } from '../lib/router.svelte';
 
   const tabs: { view: View; label: string; icon: Component<{ size?: number }> }[] = [
     { view: 'guides', label: 'nav.guides', icon: BookOpen },
+    { view: 'tools', label: 'nav.tools', icon: Wrench },
     { view: 'almanax', label: 'nav.almanax', icon: CalendarDays },
     { view: 'hunt', label: 'nav.hunt', icon: MapPinned },
     { view: 'settings', label: 'nav.settings', icon: Settings },

@@ -1,0 +1,54 @@
+name: ushy release
+description: Next semver from Conventional Commits, version files, CHANGELOG.md, tag, GitHub or Gitea release and back-merge into dev. Checkout with fetch-depth 0 first.
+inputs:
+  version-files:
+    description: Version files, one per line (package.json, package-lock.json, tauri.conf.json, Cargo.toml, build.gradle(.kts) with versionName set and versionCode + 1...). The first one holds the reference version.
+    default: package.json
+  tag-prefix:
+    description: "Tag prefix: tags, releases and `previous` are <prefix>X.Y.Z (`android-v` for a second track). Blank: v."
+    default: v
+  paths:
+    description: "Paths of this track, one per line (globs, `!glob` to exclude, lines starting with `:` passed to git as raw pathspecs). Only commits touching them count. Empty: the whole repo."
+    default: ""
+  changelog:
+    description: Changelog file the entry is prepended to.
+    default: CHANGELOG.md
+  dev-branch:
+    description: Branch the release is merged back into; skipped when it does not exist on origin.
+    default: dev
+  mode:
+    description: "release (default), or check: compute and print the next version without writing anything."
+    default: release
+  token:
+    description: "Token for the release API (GitHub, or Gitea: secrets.GITEA_TOKEN or the job token). git push uses the checkout's credentials."
+    default: ${{ github.token }}
+outputs:
+  released:
+    description: true when a release was made.
+    value: ${{ steps.run.outputs.released }}
+  version:
+    description: Released (or, in check mode, next) version, without the prefix.
+    value: ${{ steps.run.outputs.version }}
+  previous:
+    description: Previous release tag, or empty.
+    value: ${{ steps.run.outputs.previous }}
+  release-id:
+    description: Numeric id of the created or reused release (for asset uploads), empty when none.
+    value: ${{ steps.run.outputs.release-id }}
+  release-url:
+    description: Web URL of the release, empty when none.
+    value: ${{ steps.run.outputs.release-url }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/release.mjs"
+      env:
+        INPUT_VERSION_FILES: ${{ inputs.version-files }}
+        INPUT_TAG_PREFIX: ${{ inputs.tag-prefix }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_CHANGELOG: ${{ inputs.changelog }}
+        INPUT_DEV_BRANCH: ${{ inputs.dev-branch }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_TOKEN: ${{ inputs.token }}
