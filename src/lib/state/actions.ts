@@ -6,7 +6,7 @@ import { copyText } from '../positions';
 import { navigate } from '../router.svelte';
 import type { SettingsPatch } from '../sync';
 import { detachedLabel, findTab, MAIN_WINDOW, type LinkTarget } from '../tabs';
-import type { Guide, Pos, TabRef } from '../types';
+import type { Guide, PlayerStats, Pos, TabRef } from '../types';
 import type { StepDirection } from '../step_keys';
 import { app, dispatch, isControlled, isMainWindow, progressOf, settings } from './app.svelte';
 import { loadGuide } from './guides.svelte';
@@ -142,6 +142,9 @@ export const renameProfile = (id: string, name: string) =>
 /** Sans effet sur le dernier profil restant. */
 export const deleteProfile = (id: string) => dispatch({ type: 'profile/delete', id });
 export const switchProfile = (id: string) => dispatch({ type: 'profile/switch', id });
+/** Stats du profil actif pour l'outil Boss (entiers ≥ 0). */
+export const updatePlayerStats = (stats: Partial<PlayerStats>) =>
+  dispatch({ type: 'profile/stats', stats });
 /** Fusionne des profils lus dans Ganymède (voir `mergeProfiles`). */
 export const importProfiles = (profiles: ImportedProfile[]) =>
   dispatch({ type: 'profile/import', profiles });

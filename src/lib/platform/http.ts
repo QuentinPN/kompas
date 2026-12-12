@@ -18,13 +18,18 @@ export class HttpError extends Error {
   }
 }
 
+/** File d'attente : chaque tâche démarre quand la précédente est finie, même en échec. */
+export function createSerialQueue(): <T>(run: () => Promise<T>) => Promise<T> {
+  let queue: Promise<unknown> = Promise.resolve();
+  return (run) => {
+    const result = queue.then(run, run);
+    queue = result.catch(() => undefined);
+    return result;
+  };
+}
+
 // Une requête à la fois vers l'API limitée : pas de rafale à la reprise après une pause.
-let queue: Promise<unknown> = Promise.resolve();
-const serialized = <T>(run: () => Promise<T>): Promise<T> => {
-  const result = queue.then(run, run);
-  queue = result.catch(() => undefined);
-  return result;
-};
+const serialized = createSerialQueue();
 
 /** GET + JSON. Lève `HttpError` pour un statut hors 2xx, l'erreur du transport sinon. */
 export const httpGetJson: HttpGetJson = (url) => {

@@ -101,6 +101,21 @@ describe('applyIntent : profils', () => {
     expect(s.settings.activeProfileId).toBe('alt');
   });
 
+  it('records boss stats on the active profile only, keeping the fields not patched', () => {
+    let s = applyIntent(
+      initial(),
+      { type: 'profile/stats', stats: { fuite: 40, retraitPA: 32 } },
+      NOW,
+    );
+    s = applyIntent(s, { type: 'profile/stats', stats: { retraitPA: -5, retraitPM: 20.7 } }, NOW);
+    expect(s.profiles.find((p) => p.id === 'default')?.stats).toEqual({
+      fuite: 40,
+      retraitPA: 0,
+      retraitPM: 20,
+    });
+    expect(s.profiles.find((p) => p.id === 'alt')?.stats).toBeUndefined();
+  });
+
   it('never deletes the last profile', () => {
     const state = initial({ profiles: [{ id: 'default', name: 'P', progress: {} }] });
     expect(applyIntent(state, { type: 'profile/delete', id: 'default' }, NOW)).toBe(state);

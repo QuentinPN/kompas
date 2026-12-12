@@ -131,7 +131,7 @@ export function toParisDate(date: Date): string {
  * 2 tentatives au plus pour les erreurs réseau et 5xx ; un 429 attend puis rejoue (3 tentatives
  * au plus, décompte séparé) ; les autres 4xx ne sont pas rejoués.
  */
-async function getWithRetry(getJson: HttpGetJson, url: string): Promise<unknown> {
+export async function getWithRetry(getJson: HttpGetJson, url: string): Promise<unknown> {
   let rateLimited = 0;
   for (let attempt = 1; ; attempt++) {
     try {

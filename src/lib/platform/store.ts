@@ -16,6 +16,8 @@ export const STORE_FILES = {
   profiles: 'profiles.json',
   tabs: 'tabs.json',
   guides: 'guides.json',
+  /** Réponses de DofusDB mises en cache (voir dofusdb.ts). */
+  dofusdb: 'dofusdb.json',
 } as const;
 
 /** Store en mémoire. Les valeurs sont copiées, comme après un aller-retour sur disque. */

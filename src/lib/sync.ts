@@ -7,6 +7,7 @@ import {
   removeGuide,
   setChecked,
   setCurrentStep,
+  setPlayerStats,
   startGuide,
 } from './storage/profiles';
 import { migrate } from './storage/settings';
@@ -25,7 +26,7 @@ import {
   type LinkTarget,
   type TabsState,
 } from './tabs';
-import type { GuideStep, Profile, Settings, TabRef } from './types';
+import type { GuideStep, PlayerStats, Profile, Settings, TabRef } from './types';
 
 // État partagé entre fenêtres (design §8). Un seul écrivain : la fenêtre principale applique
 // chaque intention dans l'ordre d'arrivée, persiste, puis diffuse l'état complet ; les fenêtres
@@ -74,6 +75,8 @@ export type Intent =
   | { type: 'profile/rename'; id: string; name: string }
   | { type: 'profile/delete'; id: string }
   | { type: 'profile/switch'; id: string }
+  /** Stats du profil actif pour l'outil Boss (voir `setPlayerStats`). */
+  | { type: 'profile/stats'; stats: Partial<PlayerStats> }
   /** Profils lus dans Ganymède, fusionnés par nom (voir `mergeProfiles`). */
   | { type: 'profile/import'; profiles: ImportedProfile[] }
   /** Une fenêtre détachée qui démarre demande l'état courant. */
@@ -229,6 +232,8 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
       if (!state.profiles.some((p) => p.id === intent.id)) return state;
       if (state.settings.activeProfileId === intent.id) return state;
       return { ...state, settings: { ...state.settings, activeProfileId: intent.id } };
+    case 'profile/stats':
+      return updateActiveProfile(state, (p) => setPlayerStats(p, intent.stats));
     case 'profile/import': {
       const { profiles } = mergeProfiles(state.profiles, intent.profiles, now);
       return profiles === state.profiles ? state : { ...state, profiles };

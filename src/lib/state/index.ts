@@ -20,7 +20,8 @@
  *   fenêtre principale seulement.
  * - Profils : `addProfile(name)` → id, `renameProfile(id, name)`, `deleteProfile(id)` (jamais le
  *   dernier ; le profil actif supprimé passe au premier restant), `switchProfile(id)`,
- *   `importProfiles(imported)` (profils Ganymède fusionnés par nom).
+ *   `importProfiles(imported)` (profils Ganymède fusionnés par nom), `updatePlayerStats(patch)`
+ *   (fuite et retraits du profil actif, lus avec `playerStats(profile)` de storage/profiles.ts).
  * - Guides (fenêtre principale) : `downloadGuide(id)`, `updateGuide(id)`, `deleteGuide(id)`
  *   (onglets et progression conservés), `loadGuide(id)` (cache local, `null` si absent),
  *   `refreshCachedGuides()`. Remplacer un guide déjà téléchargé recale la progression de chaque
@@ -69,6 +70,7 @@ export {
   setCheck,
   setStep,
   switchProfile,
+  updatePlayerStats,
   updateSettings,
 } from './actions';
 export {

@@ -5,6 +5,7 @@ import {
   DEFAULT_PROFILE_ID,
   getProgress,
   loadProfiles,
+  playerStats,
   saveProfiles,
   setChecked,
   setCurrentStep,
@@ -83,5 +84,13 @@ describe('profiles persistence', () => {
     const store = createMemoryStore();
     await store.set('profiles', [{ nope: true }, 'x']);
     expect((await loadProfiles(store)).map((p) => p.id)).toEqual([DEFAULT_PROFILE_ID]);
+  });
+});
+
+describe('playerStats', () => {
+  it('reads 0 for stats missing from an older profile or stored with an invalid value', () => {
+    expect(playerStats(empty())).toEqual({ fuite: 0, retraitPA: 0, retraitPM: 0 });
+    const corrupt = { ...empty(), stats: { fuite: 'x', retraitPA: 32 } } as unknown as Profile;
+    expect(playerStats(corrupt)).toEqual({ fuite: 0, retraitPA: 32, retraitPM: 0 });
   });
 });

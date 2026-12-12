@@ -1,4 +1,4 @@
-import type { GuideProgress, Profile } from '../types';
+import type { GuideProgress, PlayerStats, Profile } from '../types';
 import type { KvStore } from '../platform/store';
 
 const KEY = 'profiles';
@@ -81,6 +81,32 @@ export function setChecked(
     checked: { ...previous?.checked, [stepIndex]: next },
     updatedAt: now.toISOString(),
   });
+}
+
+const STAT_KEYS = ['fuite', 'retraitPA', 'retraitPM'] as const satisfies (keyof PlayerStats)[];
+
+/** Valeur de stat enregistrable : entier ≥ 0, ou `null` si `v` n'est pas un nombre fini. */
+const statValue = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.max(Math.trunc(v), 0) : null;
+
+/** Stats du profil ; un champ absent (profil d'avant l'outil Boss) ou invalide vaut 0. */
+export function playerStats(profile: Profile): PlayerStats {
+  const raw: Record<string, unknown> = isRecord(profile.stats) ? profile.stats : {};
+  const stats = { fuite: 0, retraitPA: 0, retraitPM: 0 };
+  for (const key of STAT_KEYS) stats[key] = statValue(raw[key]) ?? 0;
+  return stats;
+}
+
+/**
+ * Remplace les stats données par `patch` (entiers ≥ 0, valeurs non finies ignorées). Ne modifie
+ * pas `profile` et le renvoie lui-même si rien ne change.
+ */
+export function setPlayerStats(profile: Profile, patch: Partial<PlayerStats>): Profile {
+  const current = playerStats(profile);
+  const stats = { ...current };
+  for (const key of STAT_KEYS) stats[key] = statValue(patch[key]) ?? current[key];
+  const unchanged = profile.stats !== undefined && STAT_KEYS.every((k) => stats[k] === current[k]);
+  return unchanged ? profile : { ...profile, stats };
 }
 
 export async function loadProfiles(store: KvStore): Promise<Profile[]> {

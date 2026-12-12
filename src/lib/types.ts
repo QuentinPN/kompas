@@ -63,8 +63,13 @@ export type GuideProgress = {
   updatedAt: string;
 };
 
+/** Stats du personnage pour l'outil Boss, telles qu'affichées sur sa fiche (Dofus 3). */
+export type PlayerStats = { fuite: number; retraitPA: number; retraitPM: number };
+
 export type Profile = {
   id: string;
   name: string;
   progress: Record<number, GuideProgress>;
+  /** Absent des profils créés avant l'outil Boss : lire avec `playerStats(profile)`. */
+  stats?: PlayerStats;
 };

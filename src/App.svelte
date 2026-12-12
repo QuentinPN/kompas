@@ -10,6 +10,7 @@
   import Hunt from './views/Hunt.svelte';
   import Reader from './views/Reader.svelte';
   import Settings from './views/Settings.svelte';
+  import Tools from './views/Tools.svelte';
 
   const pinned = $derived(settings().alwaysOnTop);
 </script>
@@ -21,6 +22,8 @@
   <main class="min-h-0 flex-1 {router.view === 'reader' ? 'flex flex-col' : 'overflow-y-auto'}">
     {#if router.view === 'guides'}
       <Guides />
+    {:else if router.view === 'tools'}
+      <Tools />
     {:else if router.view === 'almanax'}
       <Almanax />
     {:else if router.view === 'hunt'}
