@@ -1,0 +1,1 @@
+Copied from QuentinPN/claude-boilerplate release@67b4986c08e7301c2e9fddfc67e75430ff0a8533

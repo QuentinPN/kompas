@@ -30,7 +30,7 @@ jobs:
       # Pas de checks ici : le workflow CI (check requis sur main) valide déjà chaque PR vers main,
       # et le merge apporte exactement l'arbre vérifié.
       - id: release
-        uses: QuentinPN/claude-boilerplate/release@v2
+        uses: ./.github/actions/release
         with:
           mode: ${{ github.event_name == 'pull_request' && 'check' || 'release' }}
           version-files: |
