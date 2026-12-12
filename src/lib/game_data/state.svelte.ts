@@ -104,6 +104,13 @@ export async function startGameData(): Promise<void> {
 
 // --- Lecture des fichiers ------------------------------------------------------------------
 
+/** Fichier absent du jeu de données téléchargé (publié par une version plus ancienne du pipeline). */
+export class MissingGameFileError extends Error {
+  constructor(name: string) {
+    super(`${name} is missing`);
+  }
+}
+
 const decoder = new TextDecoder();
 const parsed = new Map<string, Promise<unknown>>();
 
@@ -114,7 +121,7 @@ export function loadGameJson(name: string): Promise<unknown> {
     pending = openDataFiles()
       .read(name)
       .then((data) => {
-        if (!data) throw new Error(`${name} is missing`);
+        if (!data) throw new MissingGameFileError(name);
         return JSON.parse(decoder.decode(data)) as unknown;
       });
     parsed.set(name, pending);

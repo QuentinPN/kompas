@@ -30,7 +30,9 @@ type Category = {
   image?: (icon: number, id: number) => string | null;
 };
 
-const ITEM_ICON = (icon: number) => `https://api.dofusdu.de/dofus3/v1/img/item/${icon}-64.png`;
+/** Icône d'un objet (serveur d'images de dofusdude). */
+export const ITEM_ICON = (icon: number) =>
+  `https://api.dofusdu.de/dofus3/v1/img/item/${icon}-64.png`;
 
 /** Catégories, dans l'ordre d'affichage. */
 export const CATEGORIES: readonly Category[] = [

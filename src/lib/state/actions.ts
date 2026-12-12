@@ -156,6 +156,9 @@ export const switchProfile = (id: string) => dispatch({ type: 'profile/switch', 
 /** Stats du profil actif pour l'outil Boss (entiers ≥ 0). */
 export const updatePlayerStats = (stats: Partial<PlayerStats>) =>
   dispatch({ type: 'profile/stats', stats });
+/** Tour du Monde : fixe une ligne à la main sur le profil actif (`null` : suivre les guides). */
+export const setChecklistItem = (listId: string, key: string, value: boolean | null) =>
+  dispatch({ type: 'checklist/set', listId, key, value });
 /** Fusionne des profils lus dans Ganymède (voir `mergeProfiles`). */
 export const importProfiles = (profiles: ImportedProfile[]) =>
   dispatch({ type: 'profile/import', profiles });

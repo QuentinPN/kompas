@@ -7,21 +7,28 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { buildBosses, flaggedOutsideDungeons } from './bosses.ts';
+import { assertCounts, buildChecklists, parseCurated, SOUL_STONES } from './checklists.ts';
 import { buildCompanions } from './companions.ts';
 import { fetchAssets, findRelease, SOURCE_REPO } from './download.ts';
 import { buildDungeons } from './dungeons.ts';
+import type { ForgeTable } from '../../src/lib/tools/forge_types.ts';
+import { buildForge } from './forge.ts';
 import { buildGrimoire } from './grimoire.ts';
 import { pickEntries, resolveTexts, textIds, type Lang } from './i18n.ts';
 import { buildLexicon, dropUnnamed } from './lexicon.ts';
-import { SCHEMA, sha256, stableStringify } from './output.ts';
+import { pipelineHash, SCHEMA, sha256, stableStringify } from './output.ts';
 import { readTarGz, writeTar } from './tar.ts';
-import { num, records, type Raw } from './unity.ts';
+import { num, parseDumpKeepingRids, records, recordsByRid, type Raw } from './unity.ts';
 
 export const ATTRIBUTION =
   "Données du jeu © Ankama Games, extraites par dofusdude (dofus3-main). Kompas n'est pas affilié à Ankama.\n";
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const MEMOS = join(ROOT, 'src/lib/tools/boss_memos.json');
+/** Table du modèle de forgemagie (poids par caractéristique), partagée avec l'application. */
+const FORGE_TABLE = join(ROOT, 'src/lib/tools/forge_data.json');
+/** Captures du Dofus Ocre, établies à la main ; sans ce fichier, pas de liste Ocre. */
+const OCRE = join(ROOT, 'scripts/data/curated/ocre.json');
 
 const JSON_ASSETS = [
   'achievements.json',
@@ -32,9 +39,12 @@ const JSON_ASSETS = [
   'dungeons.json',
   'effects.json',
   'items.json',
+  'maps_information.json',
   'monster_races.json',
   'monsters.json',
   'quests.json',
+  'quest_objectives.json',
+  'quest_steps.json',
   'spell_levels.json',
   'spell_states.json',
   'spell_variants.json',
@@ -137,11 +147,46 @@ async function main() {
   const areaRows = await dump('areas.json', 'AreaData');
   const dungeons = buildDungeons(dungeonRows, subareaRows, areaRows);
 
+  // Rids gardés : les effets des objets sont des références vers des `EffectInstanceDice`.
+  const itemsDump = parseDumpKeepingRids(await readFile(path('items.json'), 'utf8'));
+  const itemRows = records(itemsDump, ['ItemData', 'WeaponData']);
+  const forgeTable = JSON.parse(await readFile(FORGE_TABLE, 'utf8')) as ForgeTable;
+  const forge = buildForge({
+    items: itemRows,
+    instances: recordsByRid(itemsDump, ['EffectInstanceDice']),
+    effects: effectRows,
+    table: forgeTable.stats,
+  });
+  const questRows = await dump('quests.json', 'QuestData');
+  const ocreRaw = await readFile(OCRE, 'utf8').then(
+    (raw) => JSON.parse(raw) as unknown,
+    (error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    },
+  );
+  const stoneIds = new Set<number>(SOUL_STONES.map((s) => s.itemId));
+  const checklists = buildChecklists({
+    quests: questRows,
+    questSteps: await dump('quest_steps.json', 'QuestStepData'),
+    objectives: await dump(
+      'quest_objectives.json',
+      'QuestObjectiveFightMonsterData',
+      'QuestObjectiveFightMonstersOnMapData',
+      'QuestObjectiveBringSoulToNpcData',
+    ),
+    dungeons: dungeonRows,
+    monsters,
+    maps: await dump('maps_information.json', 'MapInformationData'),
+    subareas: subareaRows,
+    items: itemRows.filter((i) => stoneIds.has(num(i.id))),
+    ocre: ocreRaw === null ? null : parseCurated(ocreRaw),
+  });
+  // Avant toute écriture : un jeu de données incohérent ne remplace pas le précédent.
+  assertCounts(checklists.lists);
+
   const lexicon = {
-    items: buildLexicon({
-      rows: await dump('items.json', 'ItemData', 'WeaponData'),
-      iconField: 'iconId',
-    }),
+    items: buildLexicon({ rows: itemRows, iconField: 'iconId' }),
     monsters: buildLexicon({ rows: monsters, iconField: 'gfxId' }),
     spells: buildLexicon({ rows: spellRows, iconField: 'iconId' }),
     companions: buildLexicon({ rows: companionRows, iconField: 'assetId' }),
@@ -149,7 +194,7 @@ async function main() {
     areas: buildLexicon({ rows: areaRows }),
     subareas: buildLexicon({ rows: subareaRows }),
     dungeons: buildLexicon({ rows: dungeonRows }),
-    quests: buildLexicon({ rows: await dump('quests.json', 'QuestData') }),
+    quests: buildLexicon({ rows: questRows }),
     achievements: buildLexicon({
       rows: await dump('achievements.json', 'AchievementData'),
       iconField: 'iconId',
@@ -208,6 +253,8 @@ async function main() {
       companions: companions.map((c) => ({ ...c, img: companionImg(c.assetId) })),
     },
     'dungeons.json': { dungeons },
+    'checklists.json': checklists,
+    'forge.json': forge.file,
     ...Object.fromEntries(Object.entries(lexicon).map(([k, v]) => [`lexicon-${k}.json`, v])),
   };
 
@@ -238,6 +285,7 @@ async function main() {
   const manifestJson = stableStringify({
     schema: SCHEMA,
     gameVersion: release.tag,
+    pipelineHash: await pipelineHash(ROOT),
     builtAt: new Date().toISOString(),
     files: manifest,
   });
@@ -265,11 +313,27 @@ async function main() {
     `companions: ${companions.length}, dungeons: ${dungeons.length} (without subarea: ${dungeons.filter((d) => d.subareas.length === 0).length})`,
   );
   log(
+    `checklists: ${checklists.lists
+      .map(
+        (l) =>
+          `${l.id} ${l.items.length} (positions ${l.items.filter((i) => i.pos).length}, no stone ${l.items.filter((i) => !i.stone).length})`,
+      )
+      .join(', ')}${ocreRaw === null ? ' — no curated/ocre.json, no Ocre list' : ''}`,
+  );
+  log(
     `lexicon: ${Object.entries(counts)
       .filter(([n]) => n.startsWith('lexicon-'))
       .map(([n, c]) => `${n.slice(8, -5)} ${c}`)
       .join(', ')}`,
   );
+  log(
+    `forge: ${forge.file.items.length} items, ${forge.file.runes.length} runes, ${forge.file.stats.length} characteristics (runes without a known characteristic: ${forge.unmappedRunes.join(',') || 'none'})`,
+  );
+  for (const m of forge.mismatches) {
+    log(
+      `  rune bonuses ${m.key} c${m.c}: game [${m.game.join(',')}], table [${m.table.join(',')}]`,
+    );
+  }
   log(
     `images: ${images.size} (spells ${grimoire.spells.filter((s) => spellImg(s.iconId)).length}/${grimoire.spells.length}, bosses ${bosses.filter((b) => monsterImg(b.gfxId)).length}/${bosses.length}, companions ${companions.filter((c) => companionImg(c.assetId)).length}/${companions.length})`,
   );

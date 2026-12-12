@@ -1,7 +1,7 @@
 // Lecture des dumps Unity publiés par dofusdude (dofus3-main) : chaque fichier est un
 // `MonoBehaviour` dont `references.RefIds[]` porte les enregistrements (`{ rid, type, data }`).
-// Les `rid` dépassent 2^53 et sont corrompus par `JSON.parse` : on ne s'en sert jamais, les
-// jointures passent par `data.id`.
+// Les `rid` dépassent 2^53 et sont corrompus par `JSON.parse` : les jointures passent par
+// `data.id`, sauf les effets d'objets, lus avec `parseDumpKeepingRids`.
 
 export type Raw = Record<string, unknown>;
 
@@ -22,6 +22,26 @@ export function records(dump: unknown, classes: readonly string[]): Raw[] {
       ? [ref.data]
       : [],
   );
+}
+
+/**
+ * Dump lu en gardant les `rid` intacts (en chaînes) : nécessaire pour suivre une référence comme
+ * `possibleEffects: [{ rid }]` vers son `EffectInstanceDice`.
+ */
+export const parseDumpKeepingRids = (text: string): unknown =>
+  JSON.parse(text.replace(/"rid":\s*(-?\d+)/g, '"rid":"$1"'));
+
+/** Enregistrements des classes données, par `rid` (dump lu par `parseDumpKeepingRids`). */
+export function recordsByRid(dump: unknown, classes: readonly string[]): Map<string, Raw> {
+  const refs = isRecord(dump) && isRecord(dump.references) ? dump.references.RefIds : undefined;
+  if (!Array.isArray(refs)) throw new Error('Not a dofusdude Unity dump: no references.RefIds');
+  const wanted = new Set(classes);
+  const byRid = new Map<string, Raw>();
+  for (const ref of refs as (RefId & { rid?: unknown })[]) {
+    if (typeof ref.rid !== 'string' || typeof ref.type?.class !== 'string') continue;
+    if (wanted.has(ref.type.class) && isRecord(ref.data)) byRid.set(ref.rid, ref.data);
+  }
+  return byRid;
 }
 
 /** Tableau Unity (`{ Array: [...] }`) ou tableau simple ; vide sinon. */

@@ -1,3 +1,4 @@
+import Anvil from '@lucide/svelte/icons/anvil';
 import Globe from '@lucide/svelte/icons/globe';
 import Handshake from '@lucide/svelte/icons/handshake';
 import Languages from '@lucide/svelte/icons/languages';
@@ -7,8 +8,10 @@ import type { Component } from 'svelte';
 import type { MessageKey } from '../../lib/i18n';
 import BossTool from './BossTool.svelte';
 import CompanionsTool from './CompanionsTool.svelte';
+import ForgeTool from './ForgeTool.svelte';
 import GrimoireTool from './GrimoireTool.svelte';
 import LexiconTool from './LexiconTool.svelte';
+import WorldTourTool from './WorldTourTool.svelte';
 
 // Outils de l'onglet Outils. Un outil sans `component` est affiché grisé (« Bientôt ») ; pour en
 // brancher un, lui donner son composant.
@@ -77,6 +80,18 @@ export const TOOLS: readonly Tool[] = [
     description: 'tools.worldTour.description',
     icon: Globe,
     color: '#2f6b45',
-    section: 'soon',
+    section: 'main',
+    component: WorldTourTool,
+    gameData: true,
+  },
+  {
+    id: 'forge',
+    name: 'tools.forge.name',
+    description: 'tools.forge.description',
+    icon: Anvil,
+    color: '#6b452f',
+    section: 'main',
+    component: ForgeTool,
+    gameData: true,
   },
 ];
