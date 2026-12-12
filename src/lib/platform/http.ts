@@ -22,7 +22,9 @@ export class HttpError extends Error {
 export type HttpGetBytes = (url: string, onChunk?: (bytes: number) => void) => Promise<Uint8Array>;
 
 export const httpGetBytes: HttpGetBytes = async (url, onChunk) => {
-  const doFetch = isTauri() ? tauriFetch : fetch;
+  // Même origine que la page (jeu de données local servi par Vite en développement) : `fetch` natif.
+  const sameOrigin = new URL(url, window.location.href).origin === window.location.origin;
+  const doFetch = isTauri() && !sameOrigin ? tauriFetch : fetch;
   const response = await doFetch(url, { method: 'GET' });
   if (!response.ok) throw new HttpError(response.status, response.headers);
   if (!response.body) {
