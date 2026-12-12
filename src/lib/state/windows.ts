@@ -12,6 +12,7 @@ import {
   onFocused,
   setAlwaysOnTop,
 } from '../platform/window';
+import { DOFUSDB_DISABLED, purgeDofusdbCache } from '../data_source';
 import { diffSteps, updateNotice, type StepDiff } from '../guide_update';
 import { t } from '../i18n';
 import { report } from '../report';
@@ -100,6 +101,8 @@ function showUpdateToast(name: string, diff: StepDiff, hadProgress: boolean): vo
 }
 
 export async function startMainWindow(): Promise<void> {
+  // Réponses DofusDB mises en cache par les versions précédentes : supprimées, sans bloquer le démarrage.
+  if (DOFUSDB_DISABLED) purgeDofusdbCache().catch(report('Cache DofusDB'));
   const syncDetachedWindows = createDetachedWindows();
   let shortcuts = '';
   const shortcutHandlers = {

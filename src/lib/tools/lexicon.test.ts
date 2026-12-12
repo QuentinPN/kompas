@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../platform/http';
 import {
   CATEGORIES,
@@ -8,6 +8,12 @@ import {
   type CategoryId,
   type CategoryResult,
 } from './lexicon';
+
+// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
+vi.mock('../data_source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../data_source')>()),
+  DOFUSDB_DISABLED: false,
+}));
 
 const items = CATEGORIES.find((c) => c.id === 'items')!;
 

@@ -1,4 +1,5 @@
 import { getWithRetry } from './api';
+import { DataSourceDisabledError, DOFUSDB_DISABLED } from './data_source';
 import { createSerialQueue, httpGetJson, type HttpGetJson } from './platform/http';
 import { openStore, STORE_FILES, type KvStore } from './platform/store';
 import { report } from './report';
@@ -48,6 +49,7 @@ export function dofusdbGet(
   query: Query = {},
   getJson: HttpGetJson = politeGetJson,
 ): Promise<unknown> {
+  if (DOFUSDB_DISABLED) return Promise.reject(new DataSourceDisabledError());
   return getWithRetry(getJson, dofusdbUrl(path, query));
 }
 

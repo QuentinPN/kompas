@@ -1,16 +1,17 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-  import { TOOLS, type Tool } from '../components/tools/registry';
+  import { isToolAvailable, TOOLS, type Tool } from '../components/tools/registry';
   import { t } from '../lib/i18n';
   import { router } from '../lib/router.svelte';
 
-  const open = $derived(TOOLS.find((tool) => tool.id === router.tool && tool.component));
+  const open = $derived(TOOLS.find((tool) => tool.id === router.tool && isToolAvailable(tool)));
   const main = TOOLS.filter((tool) => tool.section === 'main');
   const soon = TOOLS.filter((tool) => tool.section === 'soon');
 </script>
 
 {#snippet card(tool: Tool)}
-  {@const ready = tool.component !== undefined}
+  {@const ready = isToolAvailable(tool)}
+  {@const unavailable = tool.component !== undefined && !ready}
   <li>
     <button
       type="button"
@@ -26,9 +27,13 @@
       </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[13px] font-semibold">{t(tool.name)}</span>
-        <span class="block truncate text-[11px] text-text/55">{t(tool.description)}</span>
+        {#if unavailable}
+          <span class="block text-[11px] text-text/55">{t('data.unavailable')}</span>
+        {:else}
+          <span class="block truncate text-[11px] text-text/55">{t(tool.description)}</span>
+        {/if}
       </span>
-      {#if !ready && tool.section === 'main'}
+      {#if !ready && !unavailable && tool.section === 'main'}
         <span class="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-text/70">
           {t('tools.soon')}
         </span>
@@ -58,5 +63,4 @@
       {#each soon as tool (tool.id)}{@render card(tool)}{/each}
     </ul>
   {/if}
-  <p class="mt-auto pt-2 text-center text-[10px] text-text/45">{t('tools.footer')}</p>
 </section>

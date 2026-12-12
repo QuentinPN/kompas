@@ -1,3 +1,4 @@
+import { DataSourceDisabledError, DOFUSDB_DISABLED } from './data_source';
 import { HttpError, httpGetJson, type HttpGetJson } from './platform/http';
 import { retryDelayMs, waitRateLimit } from './rate_limit';
 import type { AlmanaxDay, Guide, GuideStatus, GuideStep, GuideSummary } from './types';
@@ -168,6 +169,7 @@ export async function fetchAlmanax(
   lang: AlmanaxLang,
   getJson: HttpGetJson = httpGetJson,
 ): Promise<AlmanaxDay> {
+  if (DOFUSDB_DISABLED) throw new DataSourceDisabledError();
   const iso = toParisDate(date);
   const [year, month, day] = iso.split('-');
   const raw = await getWithRetry(getJson, `${ALMANAX_API}?date=${month}/${day}/${year}`);

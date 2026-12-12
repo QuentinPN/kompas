@@ -3,6 +3,12 @@ import { createMemoryStore } from '../platform/store';
 import memosFile from './boss_memos.json';
 import { loadBosses, parseMemos } from './bosses';
 
+// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
+vi.mock('../data_source', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../data_source')>()),
+  DOFUSDB_DISABLED: false,
+}));
+
 describe('loadBosses', () => {
   it('keeps a missing stat as unknown, sorts by name and drops bosses without a French name', async () => {
     const data = [
