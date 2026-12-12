@@ -35,15 +35,16 @@ export type BossInput = {
 };
 
 /**
- * Nature d'un monstre retenu : la liste `bosses[]` des donjons fait foi pour les boss, la
- * super-race 20 pour les archimonstres ; le reste (monstres à mémo) est `other`.
+ * Nature d'un monstre retenu : boss d'un donjon (`bosses[]`) ou marqué `isBoss` (boss de monde
+ * sans donjon : Jorbak, Gigalodon…), archimonstre (super-race 20), sinon `other` (monstre à mémo).
  */
 export function bossKind(
   monsterId: number,
   dungeonBosses: ReadonlySet<number>,
   superRace: number,
+  isBoss: boolean,
 ): BossKind {
-  if (dungeonBosses.has(monsterId)) return 'boss';
+  if (dungeonBosses.has(monsterId) || isBoss) return 'boss';
   if (superRace === ARCHMONSTER_SUPER_RACE) return 'archmonster';
   return 'other';
 }
@@ -58,7 +59,8 @@ export function buildBosses({ monsters, races, dungeons, memoIds }: BossInput) {
   const byMonster = byId(monsters);
   const wanted = new Set([...dungeonBosses, ...memoIds]);
   for (const m of monsters) {
-    if (superRaceOf.get(num(m.race)) === ARCHMONSTER_SUPER_RACE) wanted.add(num(m.id));
+    const archmonster = superRaceOf.get(num(m.race)) === ARCHMONSTER_SUPER_RACE;
+    if (archmonster || monsterFlags(m.m_flags).isBoss) wanted.add(num(m.id));
   }
 
   const missing = [...wanted].filter((id) => !byMonster.has(id)).sort((a, b) => a - b);
@@ -69,6 +71,8 @@ export function buildBosses({ monsters, races, dungeons, memoIds }: BossInput) {
     })
     .map((m) => {
       const id = num(m.id);
+      const flags = monsterFlags(m.m_flags);
+      const inDungeons = (dungeonsOf.get(id) ?? []).map((x) => x.dungeon).sort((a, b) => a - b);
       const grades = list(m.grades)
         .map(sub)
         .map((g) => ({
@@ -79,11 +83,13 @@ export function buildBosses({ monsters, races, dungeons, memoIds }: BossInput) {
       return {
         id,
         n: text(m.nameId),
-        kind: bossKind(id, dungeonBosses, superRaceOf.get(num(m.race)) ?? 0),
-        ...monsterFlags(m.m_flags),
+        kind: bossKind(id, dungeonBosses, superRaceOf.get(num(m.race)) ?? 0, flags.isBoss),
+        ...flags,
         race: num(m.race),
         gfxId: num(m.gfxId),
-        dungeons: (dungeonsOf.get(id) ?? []).map((x) => x.dungeon).sort((a, b) => a - b),
+        /** Premier donjon dont le monstre est boss, `null` hors donjon (boss de monde…). */
+        dungeonId: inDungeons[0] ?? null,
+        dungeons: inDungeons,
         grades,
       };
     })

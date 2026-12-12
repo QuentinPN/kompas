@@ -55,14 +55,15 @@ describe('buildBosses', () => {
     grades: { Array: [{ grade: 1, level: 10 }] },
   });
 
-  it('takes bosses from the dungeon lists, archmonsters from super-race 20, adds memo monsters', () => {
+  it('takes bosses from the dungeon lists and the isBoss flag, archmonsters from super-race 20, adds memo monsters', () => {
     const { bosses } = buildBosses({
       monsters: [
         monster(1, 10),
         monster(2, 20),
         monster(3, 10),
-        // Flagged isBoss but in no dungeon and without memo: left out.
+        // World boss: flagged isBoss, in no dungeon.
         monster(4, 10, 0b100),
+        // Neither boss, archmonster nor memo: left out.
         monster(5, 10),
       ],
       races: [
@@ -72,10 +73,11 @@ describe('buildBosses', () => {
       dungeons: [{ id: 7, bosses: { Array: [1] } }],
       memoIds: [3],
     });
-    expect(bosses.map((b) => [b.id, b.kind, b.dungeons])).toEqual([
-      [1, 'boss', [7]],
-      [2, 'archmonster', []],
-      [3, 'other', []],
+    expect(bosses.map((b) => [b.id, b.kind, b.dungeonId])).toEqual([
+      [1, 'boss', 7],
+      [2, 'archmonster', null],
+      [3, 'other', null],
+      [4, 'boss', null],
     ]);
   });
 });
