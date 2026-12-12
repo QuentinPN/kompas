@@ -116,18 +116,22 @@ describe('applyIntent : profils', () => {
     expect(s.profiles.find((p) => p.id === 'alt')?.stats).toBeUndefined();
   });
 
-  it('records world tour overrides on the active profile, null handing the row back to the guides', () => {
-    const set = (key: string, value: boolean | null): Intent => ({
+  it('ticks several world tour rows in one intent on the active profile, null clearing them', () => {
+    const set = (keys: string[], value: true | null): Intent => ({
       type: 'checklist/set',
       listId: 'metag',
-      key,
+      keys,
       value,
     });
-    let s = applyIntent(initial(), set('8', false), NOW);
-    s = applyIntent(s, set('1', true), NOW);
-    s = applyIntent(s, set('8', null), NOW);
-    expect(s.profiles.find((p) => p.id === 'default')?.checklists).toEqual({ metag: { 1: true } });
-    expect(s.profiles.find((p) => p.id === 'alt')?.checklists).toBeUndefined();
+    const checklists = (s: AppState, id: string) => s.profiles.find((p) => p.id === id)?.checklists;
+    let s = applyIntent(initial(), set(['1', '8', '9'], true), NOW);
+    expect(checklists(s, 'default')).toEqual({ metag: { 1: true, 8: true, 9: true } });
+    s = applyIntent(s, set(['8'], null), NOW);
+    expect(checklists(s, 'default')).toEqual({ metag: { 1: true, 9: true } });
+    expect(checklists(s, 'alt')).toBeUndefined();
+    // Intention malformée (ancienne forme, valeur inattendue) : l'état ne bouge pas.
+    const malformed = { type: 'checklist/set', listId: 'metag', key: '2', value: false };
+    expect(applyIntent(s, malformed as unknown as Intent, NOW)).toBe(s);
   });
 
   it('never deletes the last profile', () => {

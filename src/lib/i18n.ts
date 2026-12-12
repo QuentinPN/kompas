@@ -118,9 +118,8 @@ const fr = {
   'worldTour.filter.todo': 'Restants',
   'worldTour.filter.done': 'Faits',
   'worldTour.level': 'Niv. {level}',
-  'worldTour.manualOn': 'Coché à la main',
-  'worldTour.manualOff': 'Décoché à la main',
-  'worldTour.auto': '✓ auto · {guide}, étape {n}',
+  'worldTour.suggested': 'Vu dans {guide} · étape {n}',
+  'worldTour.validateAll': 'Tout valider ({n})',
   'worldTour.next': '→ {guide}, étape {n}',
   'worldTour.openStep': 'Ouvrir {guide} à l’étape {n}',
   'worldTour.instance': 'instance',
@@ -129,7 +128,8 @@ const fr = {
   'worldTour.noCapture': 'Sans capture : {names}',
   'worldTour.empty.todo': 'Tout est fait dans cette liste.',
   'worldTour.empty.done': 'Rien de fait pour l’instant.',
-  'worldTour.hint': 'Clic sur une position : copie /travel',
+  'worldTour.hint':
+    'Les guides ne font que suggérer : cochez la case pour valider. Clic sur une position : copie /travel',
   'worldTour.loading': 'Chargement des listes',
   'worldTour.error': 'Impossible de charger les listes.',
   'worldTour.updating':
