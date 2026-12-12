@@ -6,3 +6,7 @@ dist
 # Rust / Tauri
 src-tauri/target
 src-tauri/gen
+
+# Jeu de données (pnpm data:build)
+.cache
+dist-data
