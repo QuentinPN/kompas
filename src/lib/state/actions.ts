@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import { copyToClipboard } from '../platform/clipboard';
 import { focusWindow } from '../platform/window';
 import { copyText } from '../positions';
-import { navigate } from '../router.svelte';
+import { navigate, openTool } from '../router.svelte';
 import type { SettingsPatch } from '../sync';
 import { detachedLabel, findTab, MAIN_WINDOW, type LinkTarget } from '../tabs';
 import type { Guide, PlayerStats, Pos, TabRef } from '../types';
@@ -82,16 +82,27 @@ export function setCheck(guideId: number, stepIndex: number, index: number, valu
   dispatch({ type: 'check/set', guideId, stepIndex, index, value });
 }
 
-/** Copie une position (`/travel x y` ou `[x,y]` selon le réglage) et l'annonce. */
-export async function copyPosition(pos: Pos): Promise<void> {
-  const text = copyText(pos, settings().copyAsTravel);
+/** Copie `text` et l'annonce par `done` (un échec est annoncé aussi). */
+export async function copyWithToast(text: string, done: string): Promise<void> {
   try {
     await copyToClipboard(text);
-    showToast(t('reader.copied', { text }));
+    showToast(done);
   } catch (error) {
     console.error(error);
     showToast(t('reader.copyFailed'));
   }
+}
+
+/** Copie une position (`/travel x y` ou `[x,y]` selon le réglage) et l'annonce. */
+export async function copyPosition(pos: Pos): Promise<void> {
+  const text = copyText(pos, settings().copyAsTravel);
+  await copyWithToast(text, t('reader.copied', { text }));
+}
+
+/** Raccourci « Ouvrir le lexique » : fenêtre principale au premier plan, Outils → Lexique. */
+export async function openLexicon(): Promise<void> {
+  openTool('lexicon');
+  await focusWindow(MAIN_WINDOW);
 }
 
 /** Guide contrôlé et son contenu, ou `null` si aucun guide n'est ouvert / téléchargé. */

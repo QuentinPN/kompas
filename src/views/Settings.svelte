@@ -28,7 +28,12 @@
   const failures = $derived(app.shortcutFailures);
 
   const FONT_SIZES: FontSize[] = ['s', 'm', 'l'];
-  const SHORTCUTS: (keyof Settings['shortcuts'])[] = ['previous', 'next', 'copyPosition'];
+  const SHORTCUTS: (keyof Settings['shortcuts'])[] = [
+    'previous',
+    'next',
+    'copyPosition',
+    'openLexicon',
+  ];
 
   let shortcutConflict = $state<string | null>(null);
 

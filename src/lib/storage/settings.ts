@@ -3,7 +3,9 @@ import type { KvStore } from '../platform/store';
 
 export const MIN_OPACITY = 0.3;
 const KEY = 'settings';
-export const LANGS: readonly string[] = ['fr', 'en', 'es', 'pt'];
+/** Langues des guides et du Lexique. */
+export const LANGS = ['fr', 'en', 'es', 'pt'] as const;
+export type Lang = (typeof LANGS)[number];
 const FONT_SIZES: readonly FontSize[] = ['s', 'm', 'l'];
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -14,7 +16,13 @@ export const DEFAULT_SETTINGS: Settings = {
   opacity: 0.92,
   fontSize: 'm',
   guideLang: 'fr',
-  shortcuts: { previous: 'Ctrl+Alt+Left', next: 'Ctrl+Alt+Right', copyPosition: 'Ctrl+Alt+C' },
+  shortcuts: {
+    previous: 'Ctrl+Alt+Left',
+    next: 'Ctrl+Alt+Right',
+    copyPosition: 'Ctrl+Alt+C',
+    // Sans défaut : une combinaison choisie d'office risquerait de voler un raccourci de Dofus.
+    openLexicon: null,
+  },
   activeProfileId: 'default',
   schemaVersion: 1,
 };
@@ -50,6 +58,7 @@ export function migrate(raw: unknown): Settings {
       previous: shortcut(sc.previous, d.shortcuts.previous),
       next: shortcut(sc.next, d.shortcuts.next),
       copyPosition: shortcut(sc.copyPosition, d.shortcuts.copyPosition),
+      openLexicon: shortcut(sc.openLexicon, d.shortcuts.openLexicon),
     },
     activeProfileId: nonEmptyString(r.activeProfileId, d.activeProfileId),
     schemaVersion: 1,

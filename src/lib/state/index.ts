@@ -31,6 +31,8 @@
  *   les met à jour l'un après l'autre (au démarrage, puis à chaque liste chargée).
  * - Lecture : `openGuide(guideId, target?)` ouvre ou ramène l'onglet du guide, le rattache au
  *   profil actif (progression) et affiche le lecteur ; `forgetGuide(id)` le retire du profil ; `copyPosition(pos)` copie `/travel x y` (ou `[x,y]`) avec un toast ; `showToast(text)`.
+ * - Presse-papiers : `copyWithToast(text, done)` copie et annonce (échec compris) ;
+ *   `openLexicon()` (raccourci global) ouvre Outils → Lexique dans la fenêtre principale.
  * - Onglets et étapes (utilisés par le lecteur) : `activateTab`, `closeTab`, `closeOtherTabs`,
  *   `moveTab`, `duplicateTab`, `detachTab`, `attachTab`, `interact`, `moveStep`, `setStep`,
  *   `setCheck`, `globalStep`.
@@ -56,6 +58,7 @@ export {
   closeOtherTabs,
   closeTab,
   copyPosition,
+  copyWithToast,
   deleteProfile,
   detachTab,
   duplicateTab,

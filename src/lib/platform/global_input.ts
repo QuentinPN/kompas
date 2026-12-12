@@ -14,6 +14,7 @@ export type StepShortcuts = {
   previous: string | null;
   next: string | null;
   copyPosition: string | null;
+  openLexicon: string | null;
 };
 
 export type ShortcutHandlers = Record<keyof StepShortcuts, () => void>;
@@ -45,7 +46,7 @@ async function replaceShortcuts(s: StepShortcuts, handlers: ShortcutHandlers): P
   await unregisterRegistered();
 
   const failed: string[] = [];
-  for (const action of ['previous', 'next', 'copyPosition'] as const) {
+  for (const action of Object.keys(handlers) as (keyof StepShortcuts)[]) {
     const combo = s[action]?.trim();
     if (!combo) continue;
     try {

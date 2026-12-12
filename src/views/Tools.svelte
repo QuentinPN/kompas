@@ -1,14 +1,10 @@
-<script module lang="ts">
-  // Outil ouvert : survit au changement d'onglet.
-  let openId = $state<string | null>(null);
-</script>
-
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import { TOOLS, type Tool } from '../components/tools/registry';
   import { t } from '../lib/i18n';
+  import { router } from '../lib/router.svelte';
 
-  const open = $derived(TOOLS.find((tool) => tool.id === openId && tool.component));
+  const open = $derived(TOOLS.find((tool) => tool.id === router.tool && tool.component));
   const main = TOOLS.filter((tool) => tool.section === 'main');
   const soon = TOOLS.filter((tool) => tool.section === 'soon');
 </script>
@@ -20,7 +16,7 @@
       type="button"
       class="flex w-full items-center gap-2.5 rounded-xl bg-white/[0.05] p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent enabled:hover:bg-white/[0.08] disabled:opacity-45"
       disabled={!ready}
-      onclick={() => (openId = tool.id)}
+      onclick={() => (router.tool = tool.id)}
     >
       <span
         class="grid size-8 shrink-0 place-items-center rounded-lg text-text/90"
@@ -46,7 +42,7 @@
     <button
       type="button"
       class="inline-flex items-center gap-1 self-start rounded-md px-1 py-0.5 text-[12px] text-text/70 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
-      onclick={() => (openId = null)}
+      onclick={() => (router.tool = null)}
     >
       <ArrowLeft size={14} />
       {t('tools.back')}

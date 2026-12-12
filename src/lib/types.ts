@@ -51,7 +51,12 @@ export type Settings = {
   opacity: number;
   fontSize: FontSize;
   guideLang: string;
-  shortcuts: { previous: string | null; next: string | null; copyPosition: string | null };
+  shortcuts: {
+    previous: string | null;
+    next: string | null;
+    copyPosition: string | null;
+    openLexicon: string | null;
+  };
   activeProfileId: string;
   schemaVersion: 1;
 };

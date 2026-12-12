@@ -14,7 +14,12 @@ describe('migrate', () => {
       copyAsTravel: true,
       autoUpdateGuides: true,
       opacity: 0.92,
-      shortcuts: { previous: 'Ctrl+Alt+Left', next: 'Ctrl+Alt+Right', copyPosition: 'Ctrl+Alt+C' },
+      shortcuts: {
+        previous: 'Ctrl+Alt+Left',
+        next: 'Ctrl+Alt+Right',
+        copyPosition: 'Ctrl+Alt+C',
+        openLexicon: null,
+      },
       schemaVersion: 1,
     });
   });
@@ -27,6 +32,7 @@ describe('migrate', () => {
       previous: 'Ctrl+Alt+Left',
       next: 'Ctrl+Alt+N',
       copyPosition: 'Ctrl+Alt+C',
+      openLexicon: null,
     });
     expect(s.sideButtons).toBe(true);
   });

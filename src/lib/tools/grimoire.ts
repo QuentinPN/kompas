@@ -53,12 +53,13 @@ const frText = (v: unknown): string =>
  * Nom en texte brut. Certains noms de sorts portent du balisage : `<color=…>Marée Basse :</color>`,
  * `+1 {{spell,23996,1::Évolution}}` (lien vers un sort, dont on garde le texte).
  */
-const plainName = (v: unknown): string =>
-  frText(v)
+export const stripNameMarkup = (name: string): string =>
+  name
     .replace(/\{\{[^}]*::([^}]*)\}\}/g, '$1')
     .replace(/<[^>]*>/g, '')
     .replace(/[\s:]+$/, '')
     .trim();
+const plainName = (v: unknown): string => stripNameMarkup(frText(v));
 const img = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 
 const ELEMENT_IDS: readonly Element[] = ELEMENTS.map((e) => e.id);

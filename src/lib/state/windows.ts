@@ -20,7 +20,7 @@ import type { AppState } from '../sync';
 import { getProgress } from '../storage/profiles';
 import { detachedLabel, MAIN_WINDOW } from '../tabs';
 import type { Guide } from '../types';
-import { copyControlledPosition, globalStep, takeDetachPosition } from './actions';
+import { copyControlledPosition, globalStep, openLexicon, takeDetachPosition } from './actions';
 import { app, dispatch, initDetachedState, initMainState } from './app.svelte';
 import { guideName, onGuideReplaced, onGuidesChange, refreshCachedGuides } from './guides.svelte';
 import { checkGuideUpdates } from './remote.svelte';
@@ -106,6 +106,7 @@ export async function startMainWindow(): Promise<void> {
     previous: () => void globalStep('previous'),
     next: () => void globalStep('next'),
     copyPosition: () => void copyControlledPosition(),
+    openLexicon: () => void openLexicon().catch(report('Lexique')),
   };
 
   const main = await initMainState((next, prev, cause) => {

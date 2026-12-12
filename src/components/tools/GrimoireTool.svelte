@@ -69,13 +69,13 @@
 </script>
 
 <script lang="ts">
-  import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import Search from '@lucide/svelte/icons/search';
   import { t } from '../../lib/i18n';
   import { fold } from '../../lib/library';
   import { ELEMENTS } from '../../lib/tools/boss_calc';
   import { filterPairs, searchSpells, type Spell } from '../../lib/tools/grimoire';
   import Avatar from './Avatar.svelte';
+  import RetryButton from './RetryButton.svelte';
   import SpellButton from './SpellButton.svelte';
   import SpellDetails from './SpellDetails.svelte';
 
@@ -112,17 +112,6 @@
   const toggle = (key: string) => (openSpell = openSpell === key ? null : key);
 </script>
 
-{#snippet retry(onclick: () => void)}
-  <button
-    type="button"
-    class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    {onclick}
-  >
-    <RotateCw size={14} />
-    {t('grimoire.retry')}
-  </button>
-{/snippet}
-
 {#snippet skeleton(label: string, rows: number, height: string)}
   <div class="flex animate-pulse flex-col gap-1.5" role="status" aria-label={label}>
     {#each Array.from({ length: rows }, (_, i) => i) as i (i)}
@@ -157,7 +146,7 @@
 {:else if breeds.status === 'error'}
   <div class="flex flex-col items-start gap-2">
     <p class="text-[12px] text-text/70" role="alert">{t('grimoire.error')}</p>
-    {@render retry(loadBreedList)}
+    <RetryButton onclick={loadBreedList} />
   </div>
 {:else}
   {#if !searching}
@@ -209,7 +198,7 @@
         <p class="text-[11px] text-text/60" role="alert">
           {t('grimoire.searchIncomplete', { n: failedCount })}
         </p>
-        {@render retry(() => void loadAllClasses(breedList))}
+        <RetryButton onclick={() => void loadAllClasses(breedList)} />
       </div>
     {/if}
     {#if hits.length === 0 && !searchRunning}
@@ -239,7 +228,7 @@
   {:else if selected.status === 'error'}
     <div class="flex flex-col items-start gap-2">
       <p class="text-[12px] text-text/70" role="alert">{t('grimoire.spellsError')}</p>
-      {@render retry(() => selectedId !== null && selectClass(selectedId))}
+      <RetryButton onclick={() => selectedId !== null && selectClass(selectedId)} />
     </div>
   {:else if pairs.length === 0}
     <p class="px-0.5 text-[12px] text-text/60">{t('grimoire.noResults')}</p>
