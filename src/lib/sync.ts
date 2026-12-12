@@ -6,6 +6,7 @@ import {
   getProgress,
   removeGuide,
   setChecked,
+  setChecklistOverride,
   setCurrentStep,
   setPlayerStats,
   startGuide,
@@ -77,6 +78,8 @@ export type Intent =
   | { type: 'profile/switch'; id: string }
   /** Stats du profil actif pour l'outil Boss (voir `setPlayerStats`). */
   | { type: 'profile/stats'; stats: Partial<PlayerStats> }
+  /** Tour du Monde : ligne cochée ou décochée à la main, `null` pour suivre les guides. */
+  | { type: 'checklist/set'; listId: string; key: string; value: boolean | null }
   /** Profils lus dans Ganymède, fusionnés par nom (voir `mergeProfiles`). */
   | { type: 'profile/import'; profiles: ImportedProfile[] }
   /** Une fenêtre détachée qui démarre demande l'état courant. */
@@ -234,6 +237,10 @@ export function applyIntent(state: AppState, intent: Intent, now: Date = new Dat
       return { ...state, settings: { ...state.settings, activeProfileId: intent.id } };
     case 'profile/stats':
       return updateActiveProfile(state, (p) => setPlayerStats(p, intent.stats));
+    case 'checklist/set':
+      return updateActiveProfile(state, (p) =>
+        setChecklistOverride(p, intent.listId, intent.key, intent.value),
+      );
     case 'profile/import': {
       const { profiles } = mergeProfiles(state.profiles, intent.profiles, now);
       return profiles === state.profiles ? state : { ...state, profiles };

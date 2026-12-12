@@ -1,0 +1,335 @@
+{
+  "source": "Liste établie par Kompas (faits du jeu)",
+  "groups": [
+    {
+      "id": "first",
+      "name": "Premières captures",
+      "steps": [
+        {
+          "key": "tournesol-affame",
+          "label": "Tournesol Affamé",
+          "monsterIds": [799],
+          "dungeonId": 8
+        },
+        {
+          "key": "mob-l-eponge",
+          "label": "Mob l'Éponge",
+          "monsterIds": [928],
+          "dungeonId": 19
+        },
+        {
+          "key": "bouftou-royal",
+          "label": "Bouftou Royal",
+          "monsterIds": [147],
+          "dungeonId": 1
+        },
+        {
+          "key": "scarabosse-dore",
+          "label": "Scarabosse Doré",
+          "monsterIds": [797],
+          "dungeonId": 45
+        },
+        {
+          "key": "bworkette",
+          "label": "Bworkette",
+          "monsterIds": [792],
+          "dungeonId": 13
+        },
+        {
+          "key": "shin-larve",
+          "label": "Shin Larve",
+          "monsterIds": [457],
+          "dungeonId": 33
+        },
+        {
+          "key": "rakoopeur",
+          "label": "Rakoopeur",
+          "monsterIds": [7197],
+          "dungeonId": 142
+        },
+        {
+          "key": "corailleur-magistral",
+          "label": "Corailleur Magistral",
+          "monsterIds": [1027],
+          "dungeonId": 25
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "name": "Captures intermédiaires",
+      "steps": [
+        {
+          "key": "wa-wabbit",
+          "label": "Wa Wabbit",
+          "monsterIds": [180],
+          "dungeonId": 52
+        },
+        {
+          "key": "4-gelees",
+          "label": "4 Gelées",
+          "monsterIds": [58, 85, 86, 430],
+          "dungeonId": 24
+        },
+        {
+          "key": "craqueleur-legendaire",
+          "label": "Craqueleur Légendaire",
+          "monsterIds": [669],
+          "dungeonId": 18
+        },
+        {
+          "key": "gourlo-le-terrible",
+          "label": "Gourlo le Terrible",
+          "monsterIds": [1051],
+          "dungeonId": 39
+        },
+        {
+          "key": "abraknyde-ancestral",
+          "label": "Abraknyde Ancestral",
+          "monsterIds": [173],
+          "dungeonId": 9
+        },
+        {
+          "key": "choudini",
+          "label": "Choudini",
+          "monsterIds": [4860],
+          "dungeonId": 105
+        },
+        {
+          "key": "reine-nyee",
+          "label": "Reine Nyée",
+          "monsterIds": [3996],
+          "dungeonId": 89
+        },
+        {
+          "key": "dragon-cochon",
+          "label": "Dragon Cochon",
+          "monsterIds": [113],
+          "dungeonId": 6
+        },
+        {
+          "key": "koulosse",
+          "label": "Koulosse",
+          "monsterIds": [670],
+          "dungeonId": 30
+        },
+        {
+          "key": "meulou",
+          "label": "Meulou",
+          "monsterIds": [232],
+          "dungeonId": 15
+        },
+        {
+          "key": "moon",
+          "label": "Moon",
+          "monsterIds": [226],
+          "dungeonId": 92
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Captures avancées",
+      "steps": [
+        {
+          "key": "silf-le-rasboul-majeur",
+          "label": "Silf le Rasboul Majeur",
+          "monsterIds": [1071],
+          "dungeonId": 41
+        },
+        {
+          "key": "5-blops",
+          "label": "5 Blops",
+          "monsterIds": [1188, 1184, 1185, 1186, 1187],
+          "dungeonId": 49
+        },
+        {
+          "key": "maitre-corbac",
+          "label": "Maître Corbac",
+          "monsterIds": [289],
+          "dungeonId": 3
+        },
+        {
+          "key": "tofu-royal",
+          "label": "Tofu Royal",
+          "monsterIds": [382],
+          "dungeonId": 50
+        },
+        {
+          "key": "crocabulia",
+          "label": "Crocabulia",
+          "monsterIds": [854],
+          "dungeonId": 7
+        },
+        {
+          "key": "skeunk",
+          "label": "Skeunk",
+          "monsterIds": [780],
+          "dungeonId": 46
+        },
+        {
+          "key": "4-tynrils",
+          "label": "4 Tynrils",
+          "monsterIds": [1087, 1072, 1085, 1086],
+          "dungeonId": 51
+        },
+        {
+          "key": "sphincter-cell-rat-blanc-et-rat-noir",
+          "label": "Sphincter Cell, Rat Blanc et Rat Noir",
+          "monsterIds": [943, 940, 939],
+          "dungeonId": 44
+        },
+        {
+          "key": "tanukoui-san",
+          "label": "Tanukouï San",
+          "monsterIds": [6218],
+          "dungeonId": 126
+        },
+        {
+          "key": "founoroshi",
+          "label": "Founoroshi",
+          "monsterIds": [6249],
+          "dungeonId": 124
+        },
+        {
+          "key": "chene-mou",
+          "label": "Chêne Mou",
+          "monsterIds": [257],
+          "dungeonId": 10
+        }
+      ]
+    },
+    {
+      "id": "last",
+      "name": "Dernières captures",
+      "steps": [
+        {
+          "key": "minotot-et-minotoror",
+          "label": "Minotot et Minotoror",
+          "monsterIds": [827, 121],
+          "dungeonId": 53
+        },
+        {
+          "key": "kimbo",
+          "label": "Kimbo",
+          "monsterIds": [1045],
+          "dungeonId": 28
+        },
+        {
+          "key": "bworker",
+          "label": "Bworker",
+          "monsterIds": [478],
+          "dungeonId": 14
+        },
+        {
+          "key": "ougah",
+          "label": "Ougah",
+          "monsterIds": [1159],
+          "dungeonId": 22
+        },
+        {
+          "key": "kralamoure-geant",
+          "label": "Kralamoure Géant",
+          "monsterIds": [423],
+          "dungeonId": 31
+        }
+      ]
+    },
+    {
+      "id": "extra",
+      "name": "Donjons supplémentaires",
+      "steps": [
+        {
+          "key": "damadrya",
+          "label": "Damadrya",
+          "monsterIds": [6326],
+          "dungeonId": 125
+        },
+        {
+          "key": "haute-truche",
+          "label": "Haute Truche",
+          "monsterIds": [3618],
+          "dungeonId": 80
+        },
+        {
+          "key": "hanshi",
+          "label": "Hanshi",
+          "monsterIds": [6212],
+          "dungeonId": 122
+        },
+        {
+          "key": "hell-mina",
+          "label": "Hell Mina",
+          "monsterIds": [107],
+          "dungeonId": 139
+        }
+      ]
+    }
+  ],
+  "noCapture": [
+    {
+      "dungeonId": 88,
+      "label": "Cache de Kankreblath"
+    },
+    {
+      "dungeonId": 47,
+      "label": "Donjon des Squelettes"
+    },
+    {
+      "dungeonId": 48,
+      "label": "Donjon des Tofus"
+    },
+    {
+      "dungeonId": 138,
+      "label": "Akadémie des Gobs"
+    },
+    {
+      "dungeonId": 32,
+      "label": "Nid du Kwakwa"
+    },
+    {
+      "dungeonId": 21,
+      "label": "Donjon des Forgerons"
+    },
+    {
+      "dungeonId": 11,
+      "label": "Clos des Blops"
+    },
+    {
+      "dungeonId": 100,
+      "label": "Cimetière des Mastodontes"
+    },
+    {
+      "dungeonId": 91,
+      "label": "Bateau du Chouque"
+    },
+    {
+      "dungeonId": 115,
+      "label": "Repaire du Kharnozor"
+    },
+    {
+      "dungeonId": 72,
+      "label": "Théâtre de Dramak"
+    },
+    {
+      "dungeonId": 42,
+      "label": "Garde-manger du Rat Blanc"
+    },
+    {
+      "dungeonId": 43,
+      "label": "Sousouricière du Rat Noir"
+    },
+    {
+      "dungeonId": 54,
+      "label": "Serre du Royalmouth"
+    },
+    {
+      "dungeonId": 4,
+      "label": "Centre du Labyrinthe du Minotoror"
+    },
+    {
+      "dungeonId": 73,
+      "label": "Aquadôme de Merkator"
+    }
+  ]
+}

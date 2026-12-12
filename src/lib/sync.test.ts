@@ -116,6 +116,20 @@ describe('applyIntent : profils', () => {
     expect(s.profiles.find((p) => p.id === 'alt')?.stats).toBeUndefined();
   });
 
+  it('records world tour overrides on the active profile, null handing the row back to the guides', () => {
+    const set = (key: string, value: boolean | null): Intent => ({
+      type: 'checklist/set',
+      listId: 'metag',
+      key,
+      value,
+    });
+    let s = applyIntent(initial(), set('8', false), NOW);
+    s = applyIntent(s, set('1', true), NOW);
+    s = applyIntent(s, set('8', null), NOW);
+    expect(s.profiles.find((p) => p.id === 'default')?.checklists).toEqual({ metag: { 1: true } });
+    expect(s.profiles.find((p) => p.id === 'alt')?.checklists).toBeUndefined();
+  });
+
   it('never deletes the last profile', () => {
     const state = initial({ profiles: [{ id: 'default', name: 'P', progress: {} }] });
     expect(applyIntent(state, { type: 'profile/delete', id: 'default' }, NOW)).toBe(state);

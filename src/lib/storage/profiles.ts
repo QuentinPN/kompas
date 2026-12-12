@@ -109,6 +109,36 @@ export function setPlayerStats(profile: Profile, patch: Partial<PlayerStats>): P
   return unchanged ? profile : { ...profile, stats };
 }
 
+/** Cases du Tour du Monde fixées à la main pour une liste ; les valeurs non booléennes sont ignorées. */
+export function checklistOverrides(profile: Profile, listId: string): Record<string, boolean> {
+  const lists: Record<string, unknown> = isRecord(profile.checklists) ? profile.checklists : {};
+  const raw = lists[listId];
+  if (!isRecord(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw).filter(
+      (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
+    ),
+  );
+}
+
+/**
+ * Coche (`true`) ou décoche (`false`) à la main une ligne du Tour du Monde ; `null` rend la ligne à
+ * la coche déduite des guides. Ne modifie pas `profile` et le renvoie lui-même si rien ne change.
+ */
+export function setChecklistOverride(
+  profile: Profile,
+  listId: string,
+  key: string,
+  value: boolean | null,
+): Profile {
+  const current = checklistOverrides(profile, listId);
+  if ((current[key] ?? null) === value) return profile;
+  const { [key]: _old, ...others } = current;
+  const next = value === null ? others : { ...others, [key]: value };
+  const lists = isRecord(profile.checklists) ? profile.checklists : {};
+  return { ...profile, checklists: { ...lists, [listId]: next } };
+}
+
 export async function loadProfiles(store: KvStore): Promise<Profile[]> {
   const raw = await store.get<unknown>(KEY);
   const profiles = Array.isArray(raw) ? raw.filter(isProfile) : [];

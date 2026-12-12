@@ -9,6 +9,7 @@ import BossTool from './BossTool.svelte';
 import CompanionsTool from './CompanionsTool.svelte';
 import GrimoireTool from './GrimoireTool.svelte';
 import LexiconTool from './LexiconTool.svelte';
+import WorldTourTool from './WorldTourTool.svelte';
 
 // Outils de l'onglet Outils. Un outil sans `component` est affiché grisé (« Bientôt ») ; pour en
 // brancher un, lui donner son composant.
@@ -77,6 +78,8 @@ export const TOOLS: readonly Tool[] = [
     description: 'tools.worldTour.description',
     icon: Globe,
     color: '#2f6b45',
-    section: 'soon',
+    section: 'main',
+    component: WorldTourTool,
+    gameData: true,
   },
 ];

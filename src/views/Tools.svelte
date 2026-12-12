@@ -60,9 +60,13 @@
     <ul class="flex flex-col gap-1.5">
       {#each main as tool (tool.id)}{@render card(tool)}{/each}
     </ul>
-    <h2 class="mt-1 px-0.5 text-[10px] tracking-wider text-text/50 uppercase">{t('tools.soon')}</h2>
-    <ul class="flex flex-col gap-1.5">
-      {#each soon as tool (tool.id)}{@render card(tool)}{/each}
-    </ul>
+    {#if soon.length > 0}
+      <h2 class="mt-1 px-0.5 text-[10px] tracking-wider text-text/50 uppercase">
+        {t('tools.soon')}
+      </h2>
+      <ul class="flex flex-col gap-1.5">
+        {#each soon as tool (tool.id)}{@render card(tool)}{/each}
+      </ul>
+    {/if}
   {/if}
 </section>

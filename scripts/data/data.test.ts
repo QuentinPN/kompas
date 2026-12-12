@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildBosses } from './bosses.ts';
 import { parseGradeByLevel } from './companions.ts';
@@ -6,7 +9,7 @@ import { buildDungeons } from './dungeons.ts';
 import { monsterFlags, spellLevelFlags } from './flags.ts';
 import { castClosure, castOf, type SpellRef } from './grimoire.ts';
 import { resolveTexts, text } from './i18n.ts';
-import { stableStringify } from './output.ts';
+import { pipelineHash, stableStringify } from './output.ts';
 import { records } from './unity.ts';
 
 const ref = (cls: string, data: object) => ({ rid: 1, type: { class: cls }, data });
@@ -156,4 +159,28 @@ it('serialises objects with sorted keys at every depth', () => {
   expect(stableStringify({ b: 1, a: { d: [{ z: 1, y: 2 }], c: 2 } })).toBe(
     stableStringify({ a: { c: 2, d: [{ y: 2, z: 1 }] }, b: 1 }),
   );
+});
+
+it('fingerprints pipeline sources and curated lists, not tests', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'kompas-pipeline-'));
+  const put = async (path: string, text: string) => {
+    await mkdir(join(root, path, '..'), { recursive: true });
+    await writeFile(join(root, path), text);
+  };
+  try {
+    await put('scripts/data/build.ts', 'a');
+    await put('scripts/data/curated/ocre.json', '{}');
+    await put('scripts/data/data.test.ts', 't');
+    await put('src/lib/tools/boss_memos.json', '{}');
+    const base = await pipelineHash(root);
+    await put('scripts/data/data.test.ts', 't2');
+    expect(await pipelineHash(root)).toBe(base);
+    await put('scripts/data/curated/ocre.json', '{"groups":[]}');
+    const curated = await pipelineHash(root);
+    expect(curated).not.toBe(base);
+    await put('scripts/data/build.ts', 'b');
+    expect(await pipelineHash(root)).not.toBe(curated);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

@@ -40,17 +40,19 @@ jobs:
         with:
           node-version: 24
 
-      - name: Compare game version and schema with the published dataset
+      - name: Compare game version, schema and pipeline with the published dataset
         id: check
         env:
           FORCE: ${{ inputs.force }}
         run: |
           latest=$(gh release view -R dofusdude/dofus3-main --json tagName -q .tagName)
           schema=$(node -e "import('./scripts/data/output.ts').then((m) => console.log(m.SCHEMA))")
+          # Sources du pipeline, listes établies à la main, mémos : un changement reconstruit les données.
+          pipeline=$(node -e "import('./scripts/data/output.ts').then(async (m) => console.log(await m.pipelineHash('.')))")
           published=$(gh release download "$TAG" -p manifest.json -O - 2>/dev/null || true)
-          current=$(printf '%s' "$published" | jq -r '"\(.gameVersion) \(.schema)"' 2>/dev/null || true)
-          echo "dofus3-main: $latest (schema $schema), published: ${current:-none}"
-          if [ "$current" = "$latest $schema" ] && [ "$FORCE" != "true" ]; then
+          current=$(printf '%s' "$published" | jq -r '"\(.gameVersion) \(.schema) \(.pipelineHash)"' 2>/dev/null || true)
+          echo "dofus3-main: $latest (schema $schema, pipeline $pipeline), published: ${current:-none}"
+          if [ "$current" = "$latest $schema $pipeline" ] && [ "$FORCE" != "true" ]; then
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
