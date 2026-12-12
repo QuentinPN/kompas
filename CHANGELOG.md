@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 — 2026-12-12
+
+### Nouveautés
+
+- add Lexique FR/EN/ES/PT with global shortcut (tools)
+
 ## 0.9.0 — 2026-12-12
 
 ### Nouveautés
