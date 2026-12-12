@@ -18,6 +18,37 @@ export class HttpError extends Error {
   }
 }
 
+/** GET binaire ; `onChunk` reçoit la taille de chaque morceau reçu. */
+export type HttpGetBytes = (url: string, onChunk?: (bytes: number) => void) => Promise<Uint8Array>;
+
+export const httpGetBytes: HttpGetBytes = async (url, onChunk) => {
+  const doFetch = isTauri() ? tauriFetch : fetch;
+  const response = await doFetch(url, { method: 'GET' });
+  if (!response.ok) throw new HttpError(response.status, response.headers);
+  if (!response.body) {
+    const data = new Uint8Array(await response.arrayBuffer());
+    onChunk?.(data.length);
+    return data;
+  }
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = response.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    onChunk?.(value.length);
+  }
+  const data = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    data.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return data;
+};
+
 /** File d'attente : chaque tâche démarre quand la précédente est finie, même en échec. */
 export function createSerialQueue(): <T>(run: () => Promise<T>) => Promise<T> {
   let queue: Promise<unknown> = Promise.resolve();

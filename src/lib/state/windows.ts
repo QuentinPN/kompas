@@ -12,7 +12,8 @@ import {
   onFocused,
   setAlwaysOnTop,
 } from '../platform/window';
-import { DOFUSDB_DISABLED, purgeDofusdbCache } from '../data_source';
+import { purgeDofusdbCache } from '../data_source';
+import { startGameData } from '../game_data/state.svelte';
 import { diffSteps, updateNotice, type StepDiff } from '../guide_update';
 import { t } from '../i18n';
 import { report } from '../report';
@@ -102,7 +103,9 @@ function showUpdateToast(name: string, diff: StepDiff, hadProgress: boolean): vo
 
 export async function startMainWindow(): Promise<void> {
   // Réponses DofusDB mises en cache par les versions précédentes : supprimées, sans bloquer le démarrage.
-  if (DOFUSDB_DISABLED) purgeDofusdbCache().catch(report('Cache DofusDB'));
+  purgeDofusdbCache().catch(report('Cache DofusDB'));
+  // Jeu de données du jeu : version locale, puis vérification de la release (et toutes les 24 h).
+  startGameData().catch(report('Données du jeu'));
   const syncDetachedWindows = createDetachedWindows();
   let shortcuts = '';
   const shortcutHandlers = {
