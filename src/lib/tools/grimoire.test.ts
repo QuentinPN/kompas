@@ -1,14 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
-import { createMemoryStore } from '../platform/store';
-import { filterPairs, loadClassSpells, searchSpells, type Spell, type SpellPair } from './grimoire';
+import { describe, expect, it } from 'vitest';
+import {
+  classSpells,
+  filterPairs,
+  parseGrimoire,
+  searchSpells,
+  type Spell,
+  type SpellPair,
+} from './grimoire';
 
-// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
-vi.mock('../data_source', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../data_source')>()),
-  DOFUSDB_DISABLED: false,
-}));
-
-// Réponses DofusDB réduites aux champs lus, formes relevées sur l'API.
+// `grimoire.json` réduit aux champs lus (forme de scripts/data/grimoire.ts).
 const effect = (effectId: number, diceNum: number, diceSide = 0, value = 0, visible = true) => ({
   effectId,
   diceNum,
@@ -18,96 +18,106 @@ const effect = (effectId: number, diceNum: number, diceSide = 0, value = 0, visi
   visibleInTooltip: visible,
 });
 
-const API: Record<string, Record<string, unknown>[]> = {
-  'spell-variants': [
+const level = (grade: number, fields: Record<string, unknown>) => ({
+  grade,
+  effects: [],
+  criticalEffects: [],
+  ...fields,
+});
+
+const fr = (text: string) => ({ fr: text });
+
+const DATA = {
+  breeds: [
     {
-      id: 20,
-      spellIds: [13, 14],
-      spells: [
-        { id: 14, name: { fr: 'Engourdissement' }, order: 30, spellLevels: [140] },
-        { id: 13, name: { fr: 'Ralentissement' }, order: 11, spellLevels: [130, 131] },
+      id: 5,
+      n: fr('Xélor'),
+      heads: { male: 'heads/50.png', female: 'heads/51.png' },
+      variants: [
+        { id: 10, spells: [11] },
+        { id: 20, spells: [13, 14] },
       ],
-    },
-    {
-      id: 10,
-      spellIds: [11],
-      spells: [{ id: 11, name: { fr: 'Aiguille' }, order: 2, spellLevels: [110] }],
     },
   ],
-  'spell-levels': [
-    { id: 130, grade: 1, apCost: 4, effects: [] },
+  spells: [
     {
-      id: 131,
-      grade: 2,
-      minPlayerLevel: 100,
-      apCost: 2,
-      minRange: 1,
-      range: 6,
-      criticalHitProbability: 5,
-      effects: [
-        effect(96, 15, 17),
-        effect(96, 15, 17),
-        effect(950, 0, 0, 7202),
-        effect(1160, 24524, 1),
-        effect(1079, 9, 0, 0, false),
+      id: 13,
+      n: fr('Ralentissement'),
+      img: 'spells/13.png',
+      levels: [
+        level(1, { apCost: 4 }),
+        level(2, {
+          minPlayerLevel: 100,
+          apCost: 2,
+          minRange: 1,
+          range: 6,
+          castInLine: true,
+          criticalHitProbability: 5,
+          effects: [
+            effect(96, 15, 17),
+            effect(96, 15, 17),
+            effect(950, 0, 0, 7202),
+            effect(1079, 9, 0, 0, false),
+          ],
+          criticalEffects: [effect(96, 18, 20), effect(950, 0, 0, 7202)],
+        }),
       ],
-      criticalEffect: [effect(96, 18, 20), effect(950, 0, 0, 7202)],
     },
     {
-      id: 140,
-      grade: 1,
-      apCost: 3,
-      criticalHitProbability: 0,
-      effects: [effect(1079, 1)],
-      criticalEffect: [effect(1079, 2)],
+      id: 14,
+      n: fr('Engourdissement'),
+      levels: [
+        level(1, {
+          apCost: 3,
+          criticalHitProbability: 0,
+          effects: [effect(1079, 1)],
+          criticalEffects: [effect(1079, 2)],
+        }),
+      ],
     },
     {
-      id: 110,
-      grade: 1,
-      apCost: 3,
-      criticalHitProbability: 5,
-      effects: [effect(1079, 1)],
-      criticalEffect: [effect(1079, 1)],
+      id: 11,
+      n: fr('Aiguille'),
+      levels: [
+        level(1, {
+          apCost: 3,
+          criticalHitProbability: 5,
+          effects: [effect(1079, 1)],
+          criticalEffects: [effect(1079, 1)],
+        }),
+      ],
     },
   ],
   effects: [
-    { id: 96, description: { fr: '#1{{~1~2 à }}#2 dommages Eau' }, elementId: 3, category: 2 },
-    { id: 950, description: { fr: 'État #3' }, elementId: -1, category: 0 },
-    { id: 1160, description: { fr: '#1' }, elementId: -1, category: 0 },
-    { id: 1079, description: { fr: '-#1{{~1~2 à -}}#2 PA' }, elementId: -1, category: 0 },
+    { id: 96, d: fr('#1{{~1~2 à }}#2 dommages Eau'), elementId: 3, category: 2 },
+    { id: 950, d: fr('État #3'), elementId: -1, category: 0 },
+    { id: 1079, d: fr('-#1{{~1~2 à -}}#2 PA'), elementId: -1, category: 0 },
   ],
-  'spell-states': [{ id: 7202, name: { fr: 'Aiguille' } }],
+  states: [{ id: 7202, n: fr('Aiguille') }],
+  spellNames: [],
   monsters: [],
 };
 
-/** Comme l'API : chaque chemin sert sa liste, filtrée par `id[$in]` s'il est donné. */
-const fakeApi = (api: Record<string, Record<string, unknown>[]>) => async (url: string) => {
-  const { pathname, searchParams } = new URL(url);
-  const wanted = searchParams.getAll('id[$in][]').map(Number);
-  const rows = (api[pathname.slice(1)] ?? []).filter(
-    (row) => wanted.length === 0 || wanted.includes(row.id as number),
-  );
-  return { total: rows.length, data: rows };
-};
+const load = (data: unknown = DATA, breedId = 5) => classSpells(parseGrimoire(data), breedId);
 
-const load = (api = API, breedId = 5) =>
-  loadClassSpells(breedId, {
-    getJson: fakeApi(api),
-    store: Promise.resolve(createMemoryStore()),
-  });
-
-describe('loadClassSpells', () => {
-  it('pairs each spell with its variant in game order, at the highest rank', async () => {
-    const pairs = await load();
+describe('classSpells', () => {
+  it('pairs each spell with its variant in game order, at the highest rank', () => {
+    const pairs = load();
     expect(pairs.map((p) => p.spells.map((s) => s.name))).toEqual([
       ['Aiguille'],
       ['Ralentissement', 'Engourdissement'],
     ]);
-    expect(pairs[1]?.spells[0]?.level).toMatchObject({ grade: 2, apCost: 2, minRange: 1 });
+    expect(pairs[1]?.spells[0]?.level).toMatchObject({
+      grade: 2,
+      apCost: 2,
+      minRange: 1,
+      castInLine: true,
+      castInDiagonal: false,
+    });
   });
 
-  it('renders visible effects once each and names referenced states', async () => {
-    const level = (await load())[1]?.spells[0]?.level;
+  it('renders visible effects once each and names referenced states', () => {
+    const level = load()[1]?.spells[0]?.level;
     expect(level?.effects).toEqual([
       { text: '15 à 17 dommages Eau', element: 'water', duration: 0 },
       { text: 'État Aiguille', element: null, duration: 0 },
@@ -115,49 +125,55 @@ describe('loadClassSpells', () => {
     expect(level?.critical.map((l) => l.text)).toEqual(['18 à 20 dommages Eau', 'État Aiguille']);
   });
 
-  it('leaves critical effects empty when the spell cannot crit or they match the normal ones', async () => {
-    const [aiguille, pair] = await load();
+  it('leaves critical effects empty when the spell cannot crit or they match the normal ones', () => {
+    const [aiguille, pair] = load();
     expect(aiguille?.spells[0]?.level?.critical).toEqual([]);
     expect(pair?.spells[1]?.level?.critical).toEqual([]);
   });
 });
 
 // Écume lance Vapeur, qui lance Brume (et relance Écume : boucle) ; Brume lance Bruine (3e niveau).
+// Écume pose aussi un glyphe (action 401) qui déclenche Bruine.
 const CAST = 1160;
-const CASTS_API: Record<string, Record<string, unknown>[]> = {
-  'spell-variants': [
+const GLYPH = 401;
+const CASTS = {
+  ...DATA,
+  breeds: [{ id: 15, n: fr('Eau'), heads: {}, variants: [{ id: 1, spells: [1] }] }],
+  spells: [
     {
       id: 1,
-      spellIds: [1],
-      spells: [{ id: 1, name: { fr: 'Écume' }, order: 1, spellLevels: [10] }],
+      n: fr('Écume'),
+      levels: [level(1, { effects: [effect(96, 10, 12), effect(CAST, 500, 2)] })],
     },
-  ],
-  spells: [
-    { id: 1, name: { fr: 'Écume' }, spellLevels: [10] },
-    { id: 500, name: { fr: 'Vapeur' }, spellLevels: [49, 50] },
-    { id: 501, name: { fr: 'Brume' }, spellLevels: [51] },
-    { id: 502, name: { fr: 'Bruine' }, spellLevels: [52] },
-  ],
-  'spell-levels': [
-    { id: 10, grade: 1, effects: [effect(96, 10, 12), effect(CAST, 500, 2)] },
-    { id: 49, grade: 1, effects: [effect(1079, 9)] },
-    { id: 50, grade: 2, effects: [effect(97, 5), effect(CAST, 501, 1), effect(CAST, 1, 1)] },
-    { id: 51, grade: 1, effects: [effect(1079, 1), effect(CAST, 502, 1)] },
-    { id: 52, grade: 1, effects: [effect(1079, 2)] },
+    {
+      id: 500,
+      n: fr('Vapeur'),
+      levels: [
+        level(1, { effects: [effect(1079, 9)] }),
+        level(2, { effects: [effect(97, 5), effect(CAST, 501, 1), effect(CAST, 1, 1)] }),
+      ],
+    },
+    {
+      id: 501,
+      n: fr('Brume'),
+      levels: [level(1, { effects: [effect(1079, 1), effect(CAST, 502, 1)] })],
+    },
+    { id: 502, n: fr('Bruine'), levels: [level(1, { effects: [effect(1079, 2)] })] },
   ],
   effects: [
-    { id: 96, description: { fr: '#1{{~1~2 à }}#2 dommages Eau' }, elementId: 3, category: 2 },
-    { id: 97, description: { fr: '#1{{~1~2 à }}#2 dommages Feu' }, elementId: 2, category: 2 },
-    { id: CAST, description: { fr: '#1' }, elementId: -1, category: 0 },
-    { id: 1079, description: { fr: '-#1{{~1~2 à -}}#2 PA' }, elementId: -1, category: 0 },
+    { id: 96, d: fr('#1{{~1~2 à }}#2 dommages Eau'), elementId: 3, category: 2 },
+    { id: 97, d: fr('#1{{~1~2 à }}#2 dommages Feu'), elementId: 2, category: 2 },
+    { id: CAST, d: fr('#1'), elementId: -1, category: 0 },
+    { id: GLYPH, d: fr('Pose un glyphe'), elementId: -1, category: 0 },
+    { id: 1079, d: fr('-#1{{~1~2 à -}}#2 PA'), elementId: -1, category: 0 },
   ],
 };
 
-describe('loadClassSpells casts', () => {
-  const ecume = async () => (await load(CASTS_API, 15))[0]?.spells[0];
+describe('classSpells casts', () => {
+  const ecume = (data: unknown = CASTS) => load(data, 15)[0]?.spells[0];
 
-  it('shows the cast spell under its name at the cast rank, its damage counting for the filter', async () => {
-    const spell = await ecume();
+  it('shows the cast spell under its name at the cast rank, its damage counting for the filter', () => {
+    const spell = ecume();
     expect(spell?.level?.effects.map((l) => l.text)).toEqual(['10 à 12 dommages Eau']);
     expect(spell?.level?.casts[0]).toMatchObject({
       name: 'Vapeur',
@@ -166,15 +182,34 @@ describe('loadClassSpells casts', () => {
     expect(filterPairs([{ id: 1, spells: [spell as Spell] }], 'fire')).toHaveLength(1);
   });
 
-  it('follows casts two levels deep, no further', async () => {
-    const vapeur = (await ecume())?.level?.casts[0];
+  it('follows casts two levels deep, no further', () => {
+    const vapeur = ecume()?.level?.casts[0];
     expect(vapeur?.casts.map((c) => c.name)).toEqual(['Brume']);
     expect(vapeur?.casts[0]?.casts).toEqual([]);
   });
 
-  it('does not cast again a spell that is already being shown', async () => {
-    const vapeur = (await ecume())?.level?.casts[0];
+  it('does not cast again a spell that is already being shown', () => {
+    const vapeur = ecume()?.level?.casts[0];
     expect(vapeur?.casts.map((c) => c.name)).not.toContain('Écume');
+  });
+
+  it('shows the spell triggered by a glyph like a cast spell', () => {
+    const withGlyph = {
+      ...CASTS,
+      spells: CASTS.spells.map((s) =>
+        s.id === 1
+          ? {
+              ...s,
+              levels: [
+                level(1, {
+                  effects: [effect(96, 10, 12), effect(CAST, 500, 2), effect(GLYPH, 502, 1)],
+                }),
+              ],
+            }
+          : s,
+      ),
+    };
+    expect(ecume(withGlyph)?.level?.casts.map((c) => c.name)).toEqual(['Vapeur', 'Bruine']);
   });
 });
 
@@ -190,6 +225,8 @@ const spell = (id: number, name: string, ...lines: [string, 'fire' | 'water' | n
     range: 5,
     rangeBoostable: false,
     lineOfSight: true,
+    castInLine: false,
+    castInDiagonal: false,
     cooldown: 0,
     perTurn: 0,
     perTarget: 0,

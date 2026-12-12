@@ -1,9 +1,8 @@
-import { cachedQuery, dofusdbGetAll, dofusdbGetByIds, type CacheOptions } from '../dofusdb';
-import { fold } from '../library';
-import type { HttpGetJson } from '../platform/http';
+import { filterByName } from '../library';
 import memosFile from './boss_memos.json';
 
-// Liste des boss (DofusDB `/monsters?isBoss=true`) réduite aux champs de la fiche Boss.
+// Boss, archimonstres et monstres à mémo du jeu de données (`bosses.json`, voir
+// scripts/data/bosses.ts), réduits aux champs de la fiche Boss.
 
 export const GRADE_FIELDS = [
   'level',
@@ -25,10 +24,25 @@ export const GRADE_FIELDS = [
 
 export type GradeField = (typeof GRADE_FIELDS)[number];
 
-/** Un champ absent de DofusDB vaut `null` (affiché « — »), jamais 0. */
+/** Un champ absent vaut `null` (affiché « — »), jamais 0. */
 export type BossGrade = { grade: number } & Record<GradeField, number | null>;
 
-export type Boss = { id: number; name: string; img: string | null; grades: BossGrade[] };
+/**
+ * Boss de donjon ou de monde, archimonstre, ou autre monstre qui a un mémo (quête, avis de
+ * recherche…).
+ */
+export type BossKind = 'boss' | 'archmonster' | 'other';
+
+export const BOSS_KINDS: readonly BossKind[] = ['boss', 'archmonster', 'other'];
+
+/** `img` : chemin dans `images.tar`. */
+export type Boss = {
+  id: number;
+  name: string;
+  kind: BossKind;
+  img: string | null;
+  grades: BossGrade[];
+};
 
 type Raw = Record<string, unknown>;
 
@@ -45,7 +59,7 @@ function toGrade(raw: unknown): BossGrade | null {
 
 function toBoss(raw: unknown): Boss | null {
   if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const name = isRecord(raw.name) ? raw.name.fr : null;
+  const name = isRecord(raw.n) ? raw.n.fr : null;
   if (typeof name !== 'string' || name === '') return null;
   const grades = (Array.isArray(raw.grades) ? raw.grades : [])
     .map(toGrade)
@@ -55,91 +69,24 @@ function toBoss(raw: unknown): Boss | null {
   return {
     id: raw.id,
     name,
+    kind: BOSS_KINDS.find((k) => k === raw.kind) ?? 'other',
     img: typeof raw.img === 'string' && raw.img !== '' ? raw.img : null,
     grades,
   };
 }
 
-const isGrade = (v: unknown): v is BossGrade =>
-  isRecord(v) &&
-  typeof v.grade === 'number' &&
-  GRADE_FIELDS.every((f) => v[f] === null || typeof v[f] === 'number');
-
-const isBoss = (v: unknown): v is Boss =>
-  isRecord(v) &&
-  typeof v.id === 'number' &&
-  typeof v.name === 'string' &&
-  (v.img === null || typeof v.img === 'string') &&
-  Array.isArray(v.grades) &&
-  v.grades.length > 0 &&
-  v.grades.every(isGrade);
-
-const isBossList = (v: unknown): v is Boss[] => Array.isArray(v) && v.every(isBoss);
-
-// `img` n'est renvoyé que si `gfxId` est sélectionné (l'URL en est dérivée).
-const SELECT = [
-  'id',
-  'name',
-  'gfxId',
-  'img',
-  'grades.grade',
-  ...GRADE_FIELDS.map((f) => `grades.${f}`),
-];
-
-/** Monstres qui ont un mémo, quelle que soit la forme du fichier (clés de `memos`). */
-const MEMO_MONSTER_IDS = Object.keys(
-  isRecord(memosFile) && isRecord(memosFile.memos) ? memosFile.memos : {},
-)
-  .map(Number)
-  .filter(Number.isInteger);
-
-/** Clé de cache liée aux ids des mémos : un mémo ajouté par une mise à jour invalide l'ancien cache. */
-const CACHE_KEY = `bosses:v2:${[...MEMO_MONSTER_IDS]
-  .sort((a, b) => a - b)
-  .reduce((h, id) => (Math.imul(h, 31) + id) | 0, 7)
-  .toString(36)}`;
-
-async function fetchBosses(getJson?: HttpGetJson): Promise<Boss[]> {
-  const bosses = await dofusdbGetAll(
-    'monsters',
-    { isBoss: 'true', $select: SELECT },
-    toBoss,
-    getJson,
-  );
-  // Monstres de quête et avis de recherche (Padgref…) : pas `isBoss`, mais ils ont un mémo.
-  const seen = new Set(bosses.map((b) => b.id));
-  const extra = MEMO_MONSTER_IDS.filter((id) => !seen.has(id));
-  for (const boss of await dofusdbGetByIds(
-    'monsters',
-    extra,
-    { $select: SELECT },
-    toBoss,
-    getJson,
-  )) {
-    if (!seen.has(boss.id)) bosses.push(boss);
-    seen.add(boss.id);
-  }
-  return bosses.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+/** Monstres de `bosses.json` (`{ bosses: [...] }`) triés par nom ; une entrée invalide est écartée. */
+export function toBosses(file: unknown): Boss[] {
+  const list = isRecord(file) && Array.isArray(file.bosses) ? file.bosses : [];
+  return list
+    .map(toBoss)
+    .filter((b): b is Boss => b !== null)
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 
-/**
- * Boss (`isBoss`) et monstres qui ont un mémo, triés par nom, depuis le cache `dofusdb.json`
- * (7 jours, relu en arrière-plan ensuite).
- */
-export function loadBosses(
-  options: CacheOptions<Boss[]> & { getJson?: HttpGetJson } = {},
-): Promise<Boss[]> {
-  const { getJson, ...cache } = options;
-  return cachedQuery(
-    { key: CACHE_KEY, isValid: isBossList, load: () => fetchBosses(getJson) },
-    cache,
-  );
-}
-
-/** Boss dont le nom contient `query`, sans accents ni casse. */
-export function filterBosses(list: readonly Boss[], query: string): readonly Boss[] {
-  const needle = fold(query.trim());
-  return needle === '' ? list : list.filter((boss) => fold(boss.name).includes(needle));
+/** Monstres de nature `kind` (tous si `null`) dont le nom contient `query`, sans accents ni casse. */
+export function filterBosses(list: readonly Boss[], query: string, kind: BossKind | null): Boss[] {
+  return filterByName(kind === null ? list : list.filter((b) => b.kind === kind), query);
 }
 
 /** Mécaniques d'un boss, une consigne (texte brut) par ligne ; chaque liste peut être vide. */

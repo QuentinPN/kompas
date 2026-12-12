@@ -1,0 +1,82 @@
+name: data
+
+# Jeu de données du jeu (scripts/data) publié sur la release `data` (tag fixe) : reconstruit quand
+# dofusdude/dofus3-main publie une nouvelle version du jeu ou quand le format (SCHEMA) change.
+# La release `data` est une prerelease jamais « latest » : l'updater de l'app lit
+# releases/latest/download/latest.json.
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the game version is unchanged
+        type: boolean
+        default: false
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: data
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      # scripts/data est en TypeScript lancé directement : Node ≥ 23.6 (suppression des types).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Compare game version and schema with the published dataset
+        id: check
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          latest=$(gh release view -R dofusdude/dofus3-main --json tagName -q .tagName)
+          schema=$(node -e "import('./scripts/data/output.ts').then((m) => console.log(m.SCHEMA))")
+          published=$(gh release download "$TAG" -p manifest.json -O - 2>/dev/null || true)
+          current=$(printf '%s' "$published" | jq -r '"\(.gameVersion) \(.schema)"' 2>/dev/null || true)
+          echo "dofus3-main: $latest (schema $schema), published: ${current:-none}"
+          if [ "$current" = "$latest $schema" ] && [ "$FORCE" != "true" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Build dataset
+        if: steps.check.outputs.build == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: pnpm data:build --game-version "$VERSION"
+
+      - name: Publish to the data release
+        if: steps.check.outputs.build == 'true'
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Kompas data" \
+              --notes "Données du jeu © Ankama Games, extraites par dofusdude (dofus3-main). Kompas n'est pas affilié à Ankama."
+          fi
+          gh release edit "$TAG" --prerelease --latest=false
+          # manifest.json en dernier : un envoi interrompu laisse l'ancien manifeste, donc un nouvel essai demain.
+          find dist-data -maxdepth 1 -type f ! -name manifest.json -print0 | xargs -0 gh release upload "$TAG" --clobber
+          gh release upload "$TAG" dist-data/manifest.json --clobber
+          # Assets d'un ancien format absents de ce jeu de données.
+          for asset in $(gh release view "$TAG" --json assets -q '.assets[].name'); do
+            [ -f "dist-data/$asset" ] || gh release delete-asset "$TAG" "$asset" -y
+          done

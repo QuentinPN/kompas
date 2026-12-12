@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import almanaxRaw from './__fixtures__/almanax_sample.json';
+import almanaxRaw from './__fixtures__/almanax_range.json';
 import guideSample from './__fixtures__/guide_sample.json';
 import guideMapped from './__fixtures__/guide_sample_mapped.json';
 import listRaw from './__fixtures__/guides_list.json';
@@ -7,18 +7,12 @@ import {
   fetchAlmanax,
   fetchGuide,
   fetchGuides,
-  toAlmanaxDay,
+  toAlmanaxDays,
   toGuide,
   toGuideSummary,
   toParisDate,
 } from './api';
 import { HttpError, type HttpGetJson } from './platform/http';
-
-// Ces tests exercent le client DofusDB avec un transport simulé : la source est réactivée ici.
-vi.mock('./data_source', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./data_source')>()),
-  DOFUSDB_DISABLED: false,
-}));
 
 /** Fake transport answering each call from a script of results or errors. */
 function scripted(...results: (unknown | Error)[]) {
@@ -111,32 +105,35 @@ describe('toGuide', () => {
   });
 });
 
-describe('toAlmanaxDay', () => {
-  it('maps the localized bonus, offering and npc', () => {
-    const fr = toAlmanaxDay(almanaxRaw, 'fr', '2026-12-11');
-    expect(fr).toEqual({
-      date: '2026-12-11',
-      bonusName: 'Bonus de test',
-      bonusHtml: expect.stringContaining('<b>Testeurs</b>'),
+describe('toAlmanaxDays', () => {
+  it('maps the bonus and the offering of each day of a doduapi response', () => {
+    // Réponse relevée sur api.dofusdu.de (2026-12-12 au 2026-12-13).
+    const [first, second] = toAlmanaxDays(almanaxRaw);
+    expect(first).toEqual({
+      date: '2026-12-12',
+      bonusName: 'Quête répétable',
+      bonusText: expect.stringContaining('près des portes de Brâkmar'),
       offering: [
         {
-          name: 'Objet de test',
-          quantity: 2,
-          imageUrl: 'https://example.com/images/item.png',
+          name: 'Potion de cité : Brâkmar',
+          quantity: 3,
+          imageUrl: 'https://api.dofusdu.de/dofus3/v1/img/item/12145-64.png',
         },
       ],
-      npcName: 'PNJ Test',
     });
-    expect(toAlmanaxDay(almanaxRaw, 'en', '2026-12-11').offering[0]?.name).toBe('Test item');
+    expect(second).toMatchObject({
+      date: '2026-12-13',
+      offering: [{ name: 'Dolomite', quantity: 30 }],
+    });
   });
 
-  it('falls back to French when the requested language is missing, and survives no npc or items', () => {
-    const day = toAlmanaxDay(
-      { name: { fr: 'B' }, desc: { fr: 'd' }, itemIds: [9], quantities: [1] },
-      'pt',
-      '2026-12-11',
-    );
-    expect(day).toMatchObject({ bonusName: 'B', bonusHtml: 'd', offering: [], npcName: null });
+  it('drops a day without date or bonus, and keeps a day without offering', () => {
+    const days = toAlmanaxDays([
+      { bonus: { type: { name: 'B' } } },
+      { date: '2026-12-14', tribute: {} },
+      { date: '2026-12-15', bonus: { type: { name: 'B' }, description: 'd' } },
+    ]);
+    expect(days).toEqual([{ date: '2026-12-15', bonusName: 'B', bonusText: 'd', offering: [] }]);
   });
 });
 
@@ -162,11 +159,12 @@ describe('fetch functions', () => {
     expect(urls).toEqual(['https://ganymede-app.com/api/v2/guides/1001']);
   });
 
-  it('fetchAlmanax queries MM/DD/YYYY for the Paris date', async () => {
+  it('fetchAlmanax asks doduapi for the range of Paris days', async () => {
     const { getJson, urls } = scripted(almanaxRaw);
-    const day = await fetchAlmanax(new Date('2026-12-10T23:30:00Z'), 'fr', getJson);
-    expect(urls).toEqual(['https://api.dofusdb.fr/almanax?date=12/11/2026']);
-    expect(day.date).toBe('2026-12-11');
+    await fetchAlmanax('2026-12-12', '2026-12-19', 'fr', getJson);
+    expect(urls).toEqual([
+      'https://api.dofusdu.de/dofus3/v1/fr/almanax?range%5Bfrom%5D=2026-12-12&range%5Bto%5D=2026-12-19',
+    ]);
   });
 
   it('retries once after a network error or a 5xx', async () => {

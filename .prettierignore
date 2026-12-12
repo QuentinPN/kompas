@@ -5,3 +5,5 @@ src-tauri/gen
 src-tauri/icons
 pnpm-lock.yaml
 .github/actions/release
+.cache
+dist-data

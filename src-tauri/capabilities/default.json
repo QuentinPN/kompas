@@ -43,6 +43,12 @@
       "allow": [
         {
           "url": "https://ganymede-app.com/*"
+        },
+        {
+          "url": "https://github.com/QuentinPN/kompas/releases/download/data/*"
+        },
+        {
+          "url": "https://api.dofusdu.de/dofus3/v1/*"
         }
       ]
     },
@@ -56,6 +62,12 @@
         },
         {
           "path": "$DATA/com.ganymede.ganymede-app/**"
+        },
+        {
+          "path": "$APPDATA/game-data"
+        },
+        {
+          "path": "$APPDATA/game-data/*"
         }
       ]
     },
@@ -78,6 +90,61 @@
         },
         {
           "path": "$DATA/com.ganymede.ganymede-app/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [
+        {
+          "path": "$APPDATA/game-data"
+        },
+        {
+          "path": "$APPDATA/game-data/*"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        {
+          "path": "$APPDATA/game-data"
+        },
+        {
+          "path": "$APPDATA/game-data/*"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [
+        {
+          "path": "$APPDATA/game-data"
+        },
+        {
+          "path": "$APPDATA/game-data/*"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-rename",
+      "allow": [
+        {
+          "path": "$APPDATA/game-data"
+        },
+        {
+          "path": "$APPDATA/game-data/*"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-remove",
+      "allow": [
+        {
+          "path": "$APPDATA/game-data"
+        },
+        {
+          "path": "$APPDATA/game-data/*"
         }
       ]
     }

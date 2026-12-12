@@ -16,7 +16,7 @@ export const STORE_FILES = {
   profiles: 'profiles.json',
   tabs: 'tabs.json',
   guides: 'guides.json',
-  /** Réponses de DofusDB mises en cache (voir dofusdb.ts). */
+  /** Ancien cache des réponses DofusDB, vidé au démarrage (voir data_source.ts). */
   dofusdb: 'dofusdb.json',
 } as const;
 

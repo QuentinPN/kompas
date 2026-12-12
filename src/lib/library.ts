@@ -6,6 +6,12 @@ import type { GuideProgress, Profile } from './types';
 export const fold = (text: string): string =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Entrées dont le nom contient `query`, sans accents ni casse (toutes si `query` est vide). */
+export function filterByName<T extends { name: string }>(list: readonly T[], query: string): T[] {
+  const needle = fold(query.trim());
+  return needle === '' ? [...list] : list.filter((item) => fold(item.name).includes(needle));
+}
+
 type Filterable = { name: string; lang: string; author?: string | null };
 
 /**

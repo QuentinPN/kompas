@@ -4,15 +4,19 @@
   "version": "0.10.1",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=23.6"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p scripts/data",
     "test": "vitest run",
     "lint": "prettier --check .",
     "format": "prettier --write .",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "data:build": "node scripts/data/build.ts"
   },
   "dependencies": {
     "@lucide/svelte": "1.90.0",

@@ -1,14 +1,11 @@
-import { cachedQuery, dofusdbGetAll, dofusdbGetByIds, type CacheOptions } from '../dofusdb';
 import { fold } from '../library';
-import type { HttpGetJson } from '../platform/http';
 import { ELEMENTS, type Element } from './boss_calc';
 import { effectReference, formatEffectText, type EffectParam } from './effect_text';
 
-// Grimoire : classes jouables (DofusDB `/breeds`) et, par classe, ses sorts en paires « sort |
-// variante » (`/spell-variants`) au plus haut rang (`/spell-levels`), effets déjà rendus en texte
-// (`/effects`, noms de sorts `/spells`, d'états `/spell-states` et d'invocations `/monsters`).
-// Le cache ne garde que ces champs.
+// Grimoire : classes jouables et, par classe, leurs sorts en paires « sort | variante » au plus
+// haut rang, effets rendus en texte, depuis `grimoire.json` (voir scripts/data/grimoire.ts).
 
+/** `img` : chemin dans `images.tar`. */
 export type Breed = { id: number; name: string; img: string | null };
 
 /** Ligne d'effet. `element` : élément des dommages (ou vols), `null` pour tout autre effet. */
@@ -17,7 +14,7 @@ export type EffectLine = { text: string; element: Element | null; duration: numb
 /** Sort lancé par un effet (« Lance : … ») : ses effets et les sorts qu'il lance à son tour. */
 export type SpellCast = { name: string; effects: EffectLine[]; casts: SpellCast[] };
 
-/** Plus haut rang du sort. Une limite de lancers à 0 signifie « sans limite ». */
+/** Rang affiché du sort. Une limite de lancers à 0 signifie « sans limite ». */
 export type SpellLevel = {
   grade: number;
   minPlayerLevel: number;
@@ -26,6 +23,10 @@ export type SpellLevel = {
   range: number;
   rangeBoostable: boolean;
   lineOfSight: boolean;
+  /** Lancer en ligne seulement. */
+  castInLine: boolean;
+  /** Lancer en diagonale seulement. */
+  castInDiagonal: boolean;
   cooldown: number;
   perTurn: number;
   perTarget: number;
@@ -45,8 +46,8 @@ type Raw = Record<string, unknown>;
 
 const isRecord = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const ids = (v: unknown): number[] =>
-  Array.isArray(v) ? v.filter((n): n is number => Number.isInteger(n)) : [];
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const ids = (v: unknown): number[] => list(v).filter((n): n is number => Number.isInteger(n));
 const frText = (v: unknown): string =>
   isRecord(v) && typeof v.fr === 'string' ? v.fr : typeof v === 'string' ? v : '';
 /**
@@ -64,73 +65,33 @@ const img = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? 
 
 const ELEMENT_IDS: readonly Element[] = ELEMENTS.map((e) => e.id);
 
-// --- Classes -------------------------------------------------------------------------------
+// --- Jeu de données ------------------------------------------------------------------------
 
-function toBreed(raw: unknown): Breed | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const name = frText(raw.shortName);
-  return name === '' ? null : { id: raw.id, name, img: img(raw.img) };
-}
+type DataEffect = { effectId: number; params: [number, number, number]; duration: number };
 
-const isBreed = (v: unknown): v is Breed =>
-  isRecord(v) &&
-  typeof v.id === 'number' &&
-  typeof v.name === 'string' &&
-  (v.img === null || typeof v.img === 'string');
-
-const isBreedList = (v: unknown): v is Breed[] =>
-  Array.isArray(v) && v.length > 0 && v.every(isBreed);
-
-/** Classes jouables, dans l'ordre du jeu (id). */
-export function loadBreeds(
-  options: CacheOptions<Breed[]> & { getJson?: HttpGetJson } = {},
-): Promise<Breed[]> {
-  const { getJson, ...cache } = options;
-  return cachedQuery(
-    {
-      key: 'grimoire:breeds:v1',
-      isValid: isBreedList,
-      load: () =>
-        dofusdbGetAll('breeds', { $select: ['id', 'shortName', 'img'] }, toBreed, getJson),
-    },
-    cache,
-  );
-}
-
-// --- Sorts d'une classe --------------------------------------------------------------------
-
-type RawSpell = { id: number; name: string; img: string | null; order: number; levelId: number };
-type RawVariant = { id: number; spells: RawSpell[] };
-
-function toRawSpell(raw: unknown): RawSpell | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const name = plainName(raw.name);
-  const levelId = ids(raw.spellLevels).at(-1);
-  if (name === '' || levelId === undefined) return null;
-  return { id: raw.id, name, img: img(raw.img), order: num(raw.order), levelId };
-}
-
-function toVariant(raw: unknown): RawVariant | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number' || !Array.isArray(raw.spells)) return null;
-  const byId = new Map(
-    raw.spells.map(toRawSpell).flatMap((s) => (s === null ? [] : [[s.id, s] as const])),
-  );
-  // `spellIds` donne l'ordre : le sort, puis sa variante.
-  const spells = ids(raw.spellIds).flatMap((id) => byId.get(id) ?? []);
-  return spells.length === 0 ? null : { id: raw.id, spells };
-}
-
-type RawEffect = { effectId: number; params: [number, number, number]; duration: number };
-type RawLevel = Omit<SpellLevel, 'effects' | 'critical'> & {
-  id: number;
+type DataLevel = Omit<SpellLevel, 'effects' | 'casts' | 'critical' | 'criticalCasts'> & {
   critRate: number;
-  effects: RawEffect[];
-  critical: RawEffect[];
+  effects: DataEffect[];
+  critical: DataEffect[];
 };
 
-function toEffects(v: unknown): RawEffect[] {
-  if (!Array.isArray(v)) return [];
-  return v.flatMap((e) =>
+type DataSpell = { id: number; name: string; img: string | null; levels: DataLevel[] };
+
+type EffectDef = { template: string; element: Element | null };
+
+type NameKind = 'spell' | 'state' | 'monster';
+
+/** `grimoire.json` indexé pour le rendu. */
+export type Grimoire = {
+  breeds: (Breed & { variants: { id: number; spells: number[] }[] })[];
+  spells: Map<number, DataSpell>;
+  effects: Map<number, EffectDef>;
+  names: Record<NameKind, Map<number, string>>;
+};
+
+/** Effets visibles dans l'infobulle du jeu. */
+function toEffects(v: unknown): DataEffect[] {
+  return list(v).flatMap((e) =>
     isRecord(e) && typeof e.effectId === 'number' && e.visibleInTooltip === true
       ? [
           {
@@ -143,62 +104,83 @@ function toEffects(v: unknown): RawEffect[] {
   );
 }
 
-const LEVEL_FIELDS = {
-  grade: 'grade',
-  minPlayerLevel: 'minPlayerLevel',
-  apCost: 'apCost',
-  minRange: 'minRange',
-  range: 'range',
-  cooldown: 'minCastInterval',
-  perTurn: 'maxCastPerTurn',
-  perTarget: 'maxCastPerTarget',
-  critRate: 'criticalHitProbability',
-} as const;
-
-const LEVEL_SELECT = [
-  'id',
-  ...Object.values(LEVEL_FIELDS),
-  'rangeCanBeBoosted',
-  'castTestLos',
-  'hideEffects',
-  'effects',
-  'criticalEffect',
-];
-
-function toLevel(raw: unknown): RawLevel | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const level = { id: raw.id } as RawLevel;
-  for (const [field, source] of Object.entries(LEVEL_FIELDS)) {
-    level[field as keyof typeof LEVEL_FIELDS] = num(raw[source]);
-  }
-  const hidden = raw.hideEffects === true;
+function toLevel(raw: unknown): DataLevel | null {
+  if (!isRecord(raw) || typeof raw.grade !== 'number') return null;
   return {
-    ...level,
+    grade: raw.grade,
+    minPlayerLevel: num(raw.minPlayerLevel),
+    apCost: num(raw.apCost),
+    minRange: num(raw.minRange),
+    range: num(raw.range),
     rangeBoostable: raw.rangeCanBeBoosted === true,
     lineOfSight: raw.castTestLos === true,
-    effects: hidden ? [] : toEffects(raw.effects),
-    critical: hidden ? [] : toEffects(raw.criticalEffect),
+    castInLine: raw.castInLine === true,
+    castInDiagonal: raw.castInDiagonal === true,
+    cooldown: num(raw.minCastInterval),
+    perTurn: num(raw.maxCastPerTurn),
+    perTarget: num(raw.maxCastPerTarget),
+    critRate: num(raw.criticalHitProbability),
+    effects: toEffects(raw.effects),
+    critical: toEffects(raw.criticalEffects),
   };
 }
 
-type EffectDef = { id: number; template: string; element: Element | null };
+function toSpell(raw: unknown): DataSpell | null {
+  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
+  const levels = list(raw.levels)
+    .map(toLevel)
+    .filter((l): l is DataLevel => l !== null)
+    .sort((a, b) => a.grade - b.grade);
+  return { id: raw.id, name: plainName(raw.n), img: img(raw.img), levels };
+}
 
 /** Dommages et vols d'un élément (catégorie 2, élément 0 à 4, hors soins). */
-function toEffectDef(raw: unknown): EffectDef | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const template = frText(raw.description);
-  const element = ELEMENT_IDS[num(raw.elementId)] ?? null;
+function toEffectDef(raw: Raw): EffectDef {
+  const template = frText(raw.d);
   const damage = raw.category === 2 && num(raw.elementId) >= 0 && !/soin/i.test(template);
-  return { id: raw.id, template, element: damage ? element : null };
+  return { template, element: damage ? (ELEMENT_IDS[num(raw.elementId)] ?? null) : null };
 }
 
-type Named = { id: number; name: string };
+const byId = <T>(v: unknown, map: (raw: Raw) => T): Map<number, T> =>
+  new Map(
+    list(v).flatMap((raw) =>
+      isRecord(raw) && typeof raw.id === 'number' ? [[raw.id, map(raw)] as const] : [],
+    ),
+  );
 
-function toNamed(raw: unknown): Named | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const name = plainName(raw.name);
-  return name === '' ? null : { id: raw.id, name };
+export function parseGrimoire(file: unknown): Grimoire {
+  const g = isRecord(file) ? file : {};
+  const spells = new Map(
+    list(g.spells).flatMap((raw) => {
+      const spell = toSpell(raw);
+      return spell ? [[spell.id, spell] as const] : [];
+    }),
+  );
+  const breeds = list(g.breeds).flatMap((raw) => {
+    if (!isRecord(raw) || typeof raw.id !== 'number') return [];
+    const name = frText(raw.n);
+    if (name === '') return [];
+    const heads = isRecord(raw.heads) ? raw.heads : {};
+    const variants = list(raw.variants).flatMap((v) =>
+      isRecord(v) && typeof v.id === 'number'
+        ? [{ id: v.id, spells: ids(v.spells).filter((id) => spells.has(id)) }]
+        : [],
+    );
+    return [{ id: raw.id, name, img: img(heads.male), variants }];
+  });
+  return {
+    breeds,
+    spells,
+    effects: byId(g.effects, toEffectDef),
+    names: {
+      spell: byId(g.spellNames, (r) => plainName(r.n)),
+      state: byId(g.states, (r) => plainName(r.n)),
+      monster: byId(g.monsters, (r) => plainName(r.n)),
+    },
+  };
 }
+
+// --- Rendu ---------------------------------------------------------------------------------
 
 /** « Pas d'effet supplémentaire » : effet de remplissage, jamais affiché. */
 const NO_EXTRA_EFFECT = 666;
@@ -206,218 +188,85 @@ const NO_EXTRA_EFFECT = 666;
 /** Profondeur maximale des sorts lancés par d'autres sorts (A lance B, qui lance C). */
 const MAX_CAST_DEPTH = 2;
 
-type CastTarget = { id: number; name: string; levelIds: number[] };
+/**
+ * Effets qui posent un piège, un glyphe ou une rune : comme « lance un sort », `#1` est le sort
+ * déclenché et `#2` son rang (même règle que scripts/data/grimoire.ts).
+ */
+const PLACES_SPELL = new Set([400, 401, 402, 1091, 1165, 2022]);
 
-function toCastTarget(raw: unknown): CastTarget | null {
-  if (!isRecord(raw) || typeof raw.id !== 'number') return null;
-  const name = plainName(raw.name);
-  const levelIds = ids(raw.spellLevels);
-  return name === '' || levelIds.length === 0 ? null : { id: raw.id, name, levelIds };
-}
+/** Rang `grade` du sort, à défaut son plus haut rang. */
+const levelAt = (spell: DataSpell, grade?: number): DataLevel | undefined =>
+  (grade === undefined ? undefined : spell.levels.find((l) => l.grade === grade)) ??
+  spell.levels.at(-1);
 
 type Block = { lines: EffectLine[]; casts: SpellCast[] };
 
-async function fetchClassSpells(breedId: number, getJson?: HttpGetJson): Promise<SpellPair[]> {
-  const variants = await dofusdbGetAll('spell-variants', { breedId }, toVariant, getJson);
-  const spells = variants.flatMap((v) => v.spells);
-
-  const levels = new Map<number, RawLevel>();
-  const defs = new Map<number, EffectDef>();
-  /** Rangs pas encore chargés, avec les définitions de leurs effets ; renvoie les nouveaux. */
-  const addLevels = async (levelIds: number[]): Promise<RawLevel[]> => {
-    const fresh = await dofusdbGetByIds(
-      'spell-levels',
-      levelIds.filter((id) => !levels.has(id)),
-      { $select: LEVEL_SELECT },
-      toLevel,
-      getJson,
-    );
-    for (const level of fresh) levels.set(level.id, level);
-    const effectIds = fresh
-      .flatMap((l) => [...l.effects, ...l.critical])
-      .map((e) => e.effectId)
-      .filter((id) => !defs.has(id));
-    for (const def of await dofusdbGetByIds(
-      'effects',
-      effectIds,
-      { $select: ['id', 'description', 'elementId', 'category'] },
-      toEffectDef,
-      getJson,
-    )) {
-      defs.set(def.id, def);
+function renderEffects(g: Grimoire, effects: DataEffect[], chain: readonly number[]): Block {
+  const lines = new Map<string, EffectLine>();
+  const casts = new Map<string, SpellCast>();
+  for (const effect of effects) {
+    const def = g.effects.get(effect.effectId);
+    if (!def || effect.effectId === NO_EXTRA_EFFECT) continue;
+    if (def.template.trim() === '#1' || PLACES_SPELL.has(effect.effectId)) {
+      const [spellId, grade] = effect.params;
+      if (chain.length > MAX_CAST_DEPTH || chain.includes(spellId)) continue;
+      const target = g.spells.get(spellId);
+      const level = target && levelAt(target, grade);
+      if (!target || !level) continue;
+      const sub = renderEffects(g, level.effects, [...chain, spellId]);
+      // Gardé même sans effet : le nom seul est une ligne d'infobulle (« +1 Évolution »).
+      const entry = { name: target.name, effects: sub.lines, casts: sub.casts };
+      casts.set(JSON.stringify(entry), entry);
+      continue;
     }
-    return fresh;
-  };
-
-  // Modèle « #1 » seul : l'effet lance le sort `#1` au rang `#2`.
-  const castOf = (effect: RawEffect) =>
-    defs.get(effect.effectId)?.template.trim() === '#1'
-      ? { spellId: effect.params[0], grade: effect.params[1] }
-      : null;
-  const targets = new Map<number, CastTarget>();
-  const castLevelId = (cast: { spellId: number; grade: number }) => {
-    const target = targets.get(cast.spellId);
-    return target && (target.levelIds[cast.grade - 1] ?? target.levelIds.at(-1));
-  };
-
-  let frontier = await addLevels(spells.map((s) => s.levelId));
-  for (let depth = 0; depth < MAX_CAST_DEPTH && frontier.length > 0; depth++) {
-    const casts = frontier
-      .flatMap((l) => [...l.effects, ...l.critical])
-      .flatMap((e) => castOf(e) ?? []);
-    const unknown = casts.map((c) => c.spellId).filter((id) => !targets.has(id));
-    for (const target of await dofusdbGetByIds(
-      'spells',
-      unknown,
-      { $select: ['id', 'name', 'spellLevels'] },
-      toCastTarget,
-      getJson,
-    )) {
-      targets.set(target.id, target);
+    const params: EffectParam[] = [...effect.params];
+    const ref = effectReference(def.template);
+    if (ref) {
+      const id = effect.params[(ref.from ?? ref.param) - 1] ?? 0;
+      const name =
+        (ref.kind === 'spell' ? g.spells.get(id)?.name : undefined) ?? g.names[ref.kind].get(id);
+      params[ref.param - 1] = name ?? '';
     }
-    frontier = await addLevels(casts.flatMap((c) => castLevelId(c) ?? []));
+    const text = formatEffectText(def.template, params);
+    const line = { text, element: def.element, duration: effect.duration };
+    // Une même ligne répétée (cibles alliées puis ennemies…) n'est affichée qu'une fois.
+    if (text !== '') lines.set(JSON.stringify(line), line);
   }
-
-  // Noms des sorts (hors classe), états et invocations cités par les effets.
-  const used = [...levels.values()].flatMap((l) => [...l.effects, ...l.critical]);
-  const classSpells = new Map(spells.map((s) => [s.id, s.name]));
-  const referenced = (effect: RawEffect) => {
-    const ref = effectReference(defs.get(effect.effectId)?.template ?? '');
-    return ref && { ...ref, id: effect.params[(ref.from ?? ref.param) - 1] ?? 0 };
-  };
-  const wanted = { spell: new Set<number>(), state: new Set<number>(), monster: new Set<number>() };
-  for (const effect of used) {
-    const ref = referenced(effect);
-    if (ref && !(ref.kind === 'spell' && classSpells.has(ref.id))) wanted[ref.kind].add(ref.id);
-  }
-  const names = async (path: string, list: Set<number>) =>
-    new Map(
-      (await dofusdbGetByIds(path, list, { $select: ['id', 'name'] }, toNamed, getJson)).map(
-        (n) => [n.id, n.name],
-      ),
-    );
-  const lookup = {
-    spell: new Map([...classSpells, ...(await names('spells', wanted.spell))]),
-    state: await names('spell-states', wanted.state),
-    monster: await names('monsters', wanted.monster),
-  };
-
-  /**
-   * Lignes d'effets et sorts lancés. `chain` : sorts en cours de rendu, du sort affiché au plus
-   * imbriqué ; un sort déjà dans la chaîne (boucle) ou au-delà de `MAX_CAST_DEPTH` est ignoré.
-   */
-  const render = (effects: RawEffect[], chain: readonly number[]): Block => {
-    const lines = new Map<string, EffectLine>();
-    const casts = new Map<string, SpellCast>();
-    for (const effect of effects) {
-      const def = defs.get(effect.effectId);
-      if (!def || effect.effectId === NO_EXTRA_EFFECT) continue;
-      const cast = castOf(effect);
-      if (cast) {
-        if (chain.length > MAX_CAST_DEPTH || chain.includes(cast.spellId)) continue;
-        const target = targets.get(cast.spellId);
-        const level = levels.get(castLevelId(cast) ?? -1);
-        if (!target || !level) continue;
-        const sub = render(level.effects, [...chain, cast.spellId]);
-        // Gardé même sans effet : le nom seul est une ligne d'infobulle (« +1 Évolution »).
-        const entry = { name: target.name, effects: sub.lines, casts: sub.casts };
-        casts.set(JSON.stringify(entry), entry);
-        continue;
-      }
-      const params: EffectParam[] = [...effect.params];
-      const ref = referenced(effect);
-      if (ref) params[ref.param - 1] = lookup[ref.kind].get(ref.id) ?? '';
-      const text = formatEffectText(def.template, params);
-      const line = { text, element: def.element, duration: effect.duration };
-      // Une même ligne répétée (cibles alliées puis ennemies…) n'est affichée qu'une fois.
-      if (text !== '') lines.set(JSON.stringify(line), line);
-    }
-    return { lines: [...lines.values()], casts: [...casts.values()] };
-  };
-
-  const toSpell = (raw: RawSpell): Spell => {
-    const found = levels.get(raw.levelId);
-    if (!found) return { id: raw.id, name: raw.name, img: raw.img, level: null };
-    const { id: _id, critRate, effects: normalEffects, critical: critEffects, ...rest } = found;
-    const normal = render(normalEffects, [raw.id]);
-    const crit: Block = critRate > 0 ? render(critEffects, [raw.id]) : { lines: [], casts: [] };
-    const same = JSON.stringify(crit) === JSON.stringify(normal);
-    return {
-      id: raw.id,
-      name: raw.name,
-      img: raw.img,
-      level: {
-        ...rest,
-        effects: normal.lines,
-        casts: normal.casts,
-        critical: same ? [] : crit.lines,
-        criticalCasts: same ? [] : crit.casts,
-      },
-    };
-  };
-
-  return variants
-    .sort((a, b) => (a.spells[0]?.order ?? 0) - (b.spells[0]?.order ?? 0))
-    .map((v) => ({ id: v.id, spells: v.spells.map(toSpell) }));
+  return { lines: [...lines.values()], casts: [...casts.values()] };
 }
 
-const isLine = (v: unknown): v is EffectLine =>
-  isRecord(v) &&
-  typeof v.text === 'string' &&
-  typeof v.duration === 'number' &&
-  (v.element === null || ELEMENT_IDS.includes(v.element as Element));
-
-const isLines = (v: unknown): v is EffectLine[] => Array.isArray(v) && v.every(isLine);
-
-const isCasts = (v: unknown): v is SpellCast[] =>
-  Array.isArray(v) &&
-  v.every(
-    (c) => isRecord(c) && typeof c.name === 'string' && isLines(c.effects) && isCasts(c.casts),
-  );
-
-const isLevel = (v: unknown): v is SpellLevel =>
-  isRecord(v) &&
-  Object.keys(LEVEL_FIELDS).every((f) => f === 'critRate' || typeof v[f] === 'number') &&
-  typeof v.rangeBoostable === 'boolean' &&
-  typeof v.lineOfSight === 'boolean' &&
-  isLines(v.effects) &&
-  isCasts(v.casts) &&
-  isLines(v.critical) &&
-  isCasts(v.criticalCasts);
-
-const isSpell = (v: unknown): v is Spell =>
-  isRecord(v) &&
-  typeof v.id === 'number' &&
-  typeof v.name === 'string' &&
-  (v.img === null || typeof v.img === 'string') &&
-  (v.level === null || isLevel(v.level));
-
-const isPairList = (v: unknown): v is SpellPair[] =>
-  Array.isArray(v) &&
-  v.length > 0 &&
-  v.every(
-    (p) =>
-      isRecord(p) && typeof p.id === 'number' && Array.isArray(p.spells) && p.spells.every(isSpell),
-  );
-
-/**
- * Sorts d'une classe en paires « sort | variante », dans l'ordre du jeu, depuis le cache
- * `dofusdb.json` (7 jours, relu en arrière-plan ensuite). Version de clé à changer quand le
- * rendu des effets change : le texte est stocké déjà formaté.
- */
-export function loadClassSpells(
-  breedId: number,
-  options: CacheOptions<SpellPair[]> & { getJson?: HttpGetJson } = {},
-): Promise<SpellPair[]> {
-  const { getJson, ...cache } = options;
-  return cachedQuery(
-    {
-      key: `grimoire:class:v5:${breedId}`,
-      isValid: isPairList,
-      load: () => fetchClassSpells(breedId, getJson),
+/** Sort au rang `grade` (à défaut au plus haut rang), `null` s'il n'est pas dans le grimoire. */
+export function renderSpell(g: Grimoire, spellId: number, grade?: number): Spell | null {
+  const spell = g.spells.get(spellId);
+  if (!spell || spell.name === '') return null;
+  const found = levelAt(spell, grade);
+  if (!found) return { id: spell.id, name: spell.name, img: spell.img, level: null };
+  const { critRate, effects, critical, ...rest } = found;
+  const normal = renderEffects(g, effects, [spell.id]);
+  const crit: Block =
+    critRate > 0 ? renderEffects(g, critical, [spell.id]) : { lines: [], casts: [] };
+  const same = JSON.stringify(crit) === JSON.stringify(normal);
+  return {
+    id: spell.id,
+    name: spell.name,
+    img: spell.img,
+    level: {
+      ...rest,
+      effects: normal.lines,
+      casts: normal.casts,
+      critical: same ? [] : crit.lines,
+      criticalCasts: same ? [] : crit.casts,
     },
-    cache,
-  );
+  };
+}
+
+/** Sorts d'une classe en paires « sort | variante », dans l'ordre du jeu, au plus haut rang. */
+export function classSpells(g: Grimoire, breedId: number): SpellPair[] {
+  const breed = g.breeds.find((b) => b.id === breedId);
+  return (breed?.variants ?? []).flatMap((variant) => {
+    const spells = variant.spells.flatMap((id) => renderSpell(g, id) ?? []);
+    return spells.length > 0 ? [{ id: variant.id, spells }] : [];
+  });
 }
 
 // --- Filtres -------------------------------------------------------------------------------

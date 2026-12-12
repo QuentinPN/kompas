@@ -1,9 +1,11 @@
 <script module lang="ts">
+  import { gameData, loadGameJson } from '../../lib/game_data/state.svelte';
   import type { Lang } from '../../lib/storage/settings';
   import {
     createLexiconSearch,
     type CategoryId,
     type CategoryResult,
+    type LexiconSearch,
   } from '../../lib/tools/lexicon';
 
   // Langue, saisie et résultats : survivent à la fermeture de l'outil, pour toute la session.
@@ -13,12 +15,23 @@
   let running = $state(false);
   /** Recherche (langue + saisie normalisée) dont les résultats sont affichés ou en cours. */
   let shownKey = '';
-  const lexicon = createLexiconSearch();
+  let lexicon: LexiconSearch | null = null;
+  let lexiconRevision = -1;
+
+  /** Recherche sur les fichiers de la version courante des données (index refaits sinon). */
+  function currentLexicon(): LexiconSearch {
+    if (!lexicon || lexiconRevision !== gameData.revision) {
+      lexicon?.cancel();
+      lexiconRevision = gameData.revision;
+      lexicon = createLexiconSearch((id) => loadGameJson(`lexicon-${id}.json`));
+    }
+    return lexicon;
+  }
 
   async function run(l: Lang, q: string): Promise<void> {
     results = {};
     running = true;
-    const finished = await lexicon.search(l, q, (id, result) => (results[id] = result));
+    const finished = await currentLexicon().search(l, q, (id, result) => (results[id] = result));
     if (finished) running = false;
   }
 </script>
@@ -38,7 +51,7 @@
   import Avatar from './Avatar.svelte';
   import RetryButton from './RetryButton.svelte';
 
-  const DEBOUNCE_MS = 300;
+  const DEBOUNCE_MS = 150;
 
   let input = $state<HTMLInputElement>();
 
@@ -59,13 +72,13 @@
     const l = lang;
     const q = normalized;
     if (q.length < MIN_QUERY_LENGTH) {
-      lexicon.cancel();
+      lexicon?.cancel();
       shownKey = '';
       results = {};
       running = false;
       return;
     }
-    const key = `${l}|${q}`;
+    const key = `${l}|${q}|${gameData.revision}`;
     if (key === shownKey) return;
     const timer = setTimeout(() => {
       shownKey = key;

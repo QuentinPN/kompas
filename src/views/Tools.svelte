@@ -1,5 +1,7 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+  import DataCredits from '../components/tools/DataCredits.svelte';
+  import GameDataGate from '../components/tools/GameDataGate.svelte';
   import { isToolAvailable, TOOLS, type Tool } from '../components/tools/registry';
   import { t } from '../lib/i18n';
   import { router } from '../lib/router.svelte';
@@ -11,7 +13,6 @@
 
 {#snippet card(tool: Tool)}
   {@const ready = isToolAvailable(tool)}
-  {@const unavailable = tool.component !== undefined && !ready}
   <li>
     <button
       type="button"
@@ -27,13 +28,9 @@
       </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[13px] font-semibold">{t(tool.name)}</span>
-        {#if unavailable}
-          <span class="block text-[11px] text-text/55">{t('data.unavailable')}</span>
-        {:else}
-          <span class="block truncate text-[11px] text-text/55">{t(tool.description)}</span>
-        {/if}
+        <span class="block truncate text-[11px] text-text/55">{t(tool.description)}</span>
       </span>
-      {#if !ready && !unavailable && tool.section === 'main'}
+      {#if !ready && tool.section === 'main'}
         <span class="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-text/70">
           {t('tools.soon')}
         </span>
@@ -52,7 +49,12 @@
       <ArrowLeft size={14} />
       {t('tools.back')}
     </button>
-    <open.component />
+    {#if open.gameData}
+      <GameDataGate><open.component /></GameDataGate>
+      <DataCredits />
+    {:else}
+      <open.component />
+    {/if}
   {:else}
     <h2 class="px-0.5 text-[10px] tracking-wider text-text/50 uppercase">{t('tools.title')}</h2>
     <ul class="flex flex-col gap-1.5">

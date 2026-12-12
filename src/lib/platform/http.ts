@@ -18,6 +18,51 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * GET binaire ; `onChunk` reçoit la taille de chaque morceau reçu. Au-delà de `maxBytes`, le
+ * téléchargement est interrompu et la promesse rejetée.
+ */
+export type HttpGetBytes = (
+  url: string,
+  onChunk?: (bytes: number) => void,
+  maxBytes?: number,
+) => Promise<Uint8Array>;
+
+export const httpGetBytes: HttpGetBytes = async (url, onChunk, maxBytes = Infinity) => {
+  // Même origine que la page (jeu de données local servi par Vite en développement) : `fetch` natif.
+  const sameOrigin = new URL(url, window.location.href).origin === window.location.origin;
+  const doFetch = isTauri() && !sameOrigin ? tauriFetch : fetch;
+  const response = await doFetch(url, { method: 'GET' });
+  if (!response.ok) throw new HttpError(response.status, response.headers);
+  if (!response.body) {
+    const data = new Uint8Array(await response.arrayBuffer());
+    if (data.length > maxBytes) throw new Error(`${url}: larger than ${maxBytes} bytes`);
+    onChunk?.(data.length);
+    return data;
+  }
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = response.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new Error(`${url}: larger than ${maxBytes} bytes`);
+    }
+    onChunk?.(value.length);
+  }
+  const data = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    data.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return data;
+};
+
 /** File d'attente : chaque tâche démarre quand la précédente est finie, même en échec. */
 export function createSerialQueue(): <T>(run: () => Promise<T>) => Promise<T> {
   let queue: Promise<unknown> = Promise.resolve();
