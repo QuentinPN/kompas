@@ -3,407 +3,1589 @@
   "memos": {
     "459": {
       "name": "Padgref Demoël",
-      "memo": "Chaque coup reçu lui offre +100 en caractéristiques (max +500) : privilégiez de gros coups. Dès le tour 3, Sanction au contact inflige du Neutre équivalent à 30 % de ses PV max. Son attirance tire en ligne sur 6 cases depuis 30 PO : évitez ses lignes."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Chaque coup reçu : +100 en Force, Agi, Chance et Intel, 1 fois par tour, durée 5 tours, plafond +500.",
+        "Tape avec de gros coups uniques et burst vite : moins de boosts pour lui."
+      ],
+      "warn": [
+        "Dès T3, Sanction au CàC (relance 2 tours) : Neutre égal à 30 % de ses PV max.",
+        "Dès T3, évite son CàC aux tours impairs.",
+        "Il échange de place et frappe Eau sans LdV jusqu'à 14 PO.",
+        "Au CàC, il vole de la vie en Feu et en Air.",
+        "Tacle et retrait PM aident à le contenir."
+      ],
+      "forbid": ["Rester dans ses lignes : il attire de 6 cases jusqu'à 30 PO."]
     },
     "555": {
       "name": "Zatoïshwan",
-      "memo": "Il retranche environ 40 à chaque coup de mêlée et renvoie des dégâts : combattez à distance, loin de sa grosse frappe Air. Poussée en croix de 4 cases toutes les 5 tours. Jouez avec les angles de vue pour limiter ses retraits PA/PO. Ses alliés l'affaiblissent."
+      "tap": [
+        "Pas d'invulnérabilité, mais il encaisse ~40 de moins par coup en mêlée : tape-le à distance.",
+        "Chaque monstre à ses côtés lui retire 1100 Vita et 50 Puissance.",
+        "Avant de frapper, vérifie s'il a son sort de renvoi de dégâts actif."
+      ],
+      "warn": [
+        "Grosse frappe Air en mêlée.",
+        "Tous les 5 tours : il pousse de 4 cases, en croix autour de lui.",
+        "Eau à 4 PO : retire des PA. Terre à 8 PO : retire de la PO.",
+        "Zone Feu (cercle de 2) : poison au début de ton tour.",
+        "Il se boost en PA, Puissance et Dommages, et se soigne.",
+        "Joue à mi-distance et casse ses lignes de vue pour limiter ses retraits PA/PO.",
+        "Nettoie les monstres si besoin, ou garde-les pour profiter de son malus."
+      ],
+      "forbid": []
     },
     "2864": {
       "name": "Glourséleste",
-      "memo": "Pour le rendre vulnérable, chacun doit l'attaquer en mêlée pendant son tour. Chaque coup repousse de 4 cases ceux alignés à moins de 4 PO : dégâts de poussée mortels. Ne le déplacez jamais et ne lui retirez ni PM ni PO, sinon les monstres morts reviennent."
+      "tap": [
+        "Il est invulnérable.",
+        "Frappe-le au CàC (< 2 PO) pendant ton tour : il devient vulnérable pour toi.",
+        "Chaque joueur doit faire pareil à son tour."
+      ],
+      "warn": [
+        "Chaque coup au CàC sur lui repousse de 4 cases toute cible alignée à 4 PO ou moins.",
+        "Les dégâts de poussée peuvent tuer : aucun obstacle derrière un allié en ligne avant de frapper.",
+        "Taper le Glouragan le fait attirer en ligne : ne mets jamais le Glourséleste dans sa ligne."
+      ],
+      "forbid": [
+        "Lui retirer PA, PM ou PO, ou le pousser/attirer : les monstres morts reviennent.",
+        "Essayer de te détacler d'un monstre : tu meurs."
+      ]
     },
     "2901": {
       "name": "Bouflouth",
-      "memo": "Il gagne +1 PM à chaque poussée : ne le poussez jamais. Aux tours 6, 11, 16..., il tue la cible à son contact et la remplace par un Bouftonmouth : personne près de lui. Jeu à distance, retrait PM, et méfiez-vous des Boufmouths légendaires."
+      "tap": ["Pas d'invulnérabilité : joue à distance et retire-lui des PM."],
+      "warn": [
+        "T6, T11, T16… (tous les 5 tours) : il tue net la cible à son CàC et la remplace par un Bouftonmouth.",
+        "Ces tours-là, personne à son CàC.",
+        "Sa frappe Neutre repousse de 5 cases.",
+        "Tous les 3 tours, il booste ses dommages.",
+        "Surveille les Boufmouths légendaires : poussée et boost PM."
+      ],
+      "forbid": ["Le pousser : il gagne +1 PM à chaque poussée."]
     },
     "2902": {
       "name": "Monsieur Pingouin",
-      "memo": "Au tour 1 seulement, il retire 100 PM et met Pesanteur à l'équipe : placez-vous prudemment. Évitez son contact, qui peut annuler votre tour. Tous les 4 tours, ses alliés se soignent et deviennent invisibles ou sont sacrifiés : éliminez-les avant. Retrait PM dès le tour 2."
+      "tap": ["Pas d'invulnérabilité.", "Dès T2, tiens-le loin ou retire-lui ses PM."],
+      "warn": [
+        "T1 seulement : Gentleman du crime, -100 PM et Pesanteur sur toute l'équipe (1 tour, non débuffable).",
+        "Tu es bloqué au T1 : place-toi prudemment et encaisse.",
+        "Sa frappe Eau au CàC (croix de 1) déclenche un effet aléatoire : vol PA/PM, poussée ou Feu.",
+        "Tous les 4 tours, sur ses alliés : soin, réduction et invisibilité (cercle 3), ou sacrifice (cercle 6).",
+        "Tue ses alliés avant ce tour d'invisibilité ou de sacrifice."
+      ],
+      "forbid": ["Rester à son CàC : son effet aléatoire peut annuler ton tour."]
     },
     "2903": {
       "name": "Katigrou",
-      "memo": "Seule faiblesse : 50 % de résistance Neutre. Toutes les 4 tours il pousse au maximum les jets aléatoires d'une cible, et il vole 1 PA. Il bondit jusqu'à 12 PO sauf sous Pesanteur. Plus il perd de PV, plus ses frappes montent : érosion, puis finition rapide."
+      "tap": [
+        "Pas d'invulnérabilité. 50 % de rés. Neutre, 0 % dans les autres éléments.",
+        "Érode-le pour limiter sa vitalité max.",
+        "Une fois entamé, finis-le vite."
+      ],
+      "warn": [
+        "Chaque début de tour : -1 PA volé à qui est en croix autour de lui.",
+        "Tous les 4 tours, une cible à 8 PO max voit ses effets aléatoires maximisés.",
+        "Il bondit par téléportation à 12 PO max (Neutre en croix) : Pesanteur bloque ce bond.",
+        "Ses coups de mêlée Neutre/Terre grimpent avec ses PV perdus : plus il est bas, plus il tape fort."
+      ],
+      "forbid": []
     },
     "2904": {
       "name": "Fantômayte",
-      "memo": "Renvoi de dégâts à 100 % (jusqu'à ~400, 3 tours) : débuffez-le ou attendez. Elle se téléporte jusqu'à 15 PO sans vue, deux fois par tour : Pesanteur l'en empêche. Chaque déplacement subi vous coûte 100 Puissance, évitez les murs. Ignorez Mefisto, focus Fantômayte."
+      "tap": [
+        "Pas d'invulnérabilité : focus la Fantômayte directement.",
+        "Elle lance un renvoi de 100 % des dommages (jusqu'à ~400, 3 tours, relance 5 tours).",
+        "Désenvoûte ce renvoi, ou attends la fin des 3 tours."
+      ],
+      "warn": [
+        "Elle invoque un Mefisto : Terre en mêlée, aléatoire minimisé, et il la soigne sur coup critique.",
+        "2 fois par tour, elle se téléporte (15 PO max, sans LdV) : Air en croix et poussée de 4 cases.",
+        "Pesanteur bloque sa téléportation. Garde tes distances.",
+        "Chaque déplacement subi coûte 100 Puissance : évite d'être poussé dans les murs."
+      ],
+      "forbid": ["La taper sous renvoi non désenvoûté : tu peux te tuer toi-même."]
     },
     "2905": {
       "name": "Vengeuse Masquée",
-      "memo": "Résistances de 200 % en Eau et Neutre, 25 % ailleurs : jouez Terre, Feu ou Air. Chaque retrait de PO lui donne +50 % de résistances cumulables : bannissez-le. Elle vole de la vie en Eau et retire des PM ; entravez ses PM plutôt que sa portée."
+      "tap": [
+        "Pas d'invulnérabilité. Rés. : 25 % en Terre, Feu et Air.",
+        "Burst en Terre, Feu ou Air uniquement.",
+        "Si besoin, entrave ses PM plutôt que sa portée."
+      ],
+      "warn": ["Elle frappe fort, vole de la vie en Eau, retire des PM et booste fort son équipe."],
+      "forbid": [
+        "Lui retirer de la PO : Justice aveugle lui donne +50 % rés. (2 tours), cumulable.",
+        "La taper en Eau ou Neutre : elle y a 200 % de rés."
+      ]
     },
     "2906": {
       "name": "YeCh'Ti",
-      "memo": "Invulnérable : il le perd jusqu'à son prochain tour en tuant un adversaire au contact. Sacrifiez une invocation à son contact pour le blesser. Sinon, restez à distance par retrait PM ou PO : Goulaf' tue au contact et ses zones Eau/Neutre font très mal."
+      "tap": [
+        "Invulnérable au départ.",
+        "S'il tue un adversaire à son CàC, il reste vulnérable jusqu'à son tour suivant.",
+        "Victime possible : invocation, compagnon ou joueur. Prévois des invocations à sacrifier."
+      ],
+      "warn": [
+        "Goulaf' au CàC : one-shot.",
+        "Grosse zone Eau/Neutre, avec bond. Il a 17 PA et 6 PM.",
+        "Garde tes persos loin grâce au retrait PM/PO.",
+        "Une fois vulnérable, il passe Enraciné."
+      ],
+      "forbid": []
     },
     "2908": {
       "name": "Dremoan",
-      "memo": "Invulnérable avant sa première graine : faites tuer un de ses monstres, qu'il relève en zombie. Le Germe empoisonne selon vos PA dépensés. Il explose à sa mort, alors achevez-le de loin."
+      "tap": [
+        "Invulnérable jusqu'à sa première graine.",
+        "Tue vite un monstre qui l'accompagne : il le relève en zombie et perd son invulnérabilité."
+      ],
+      "warn": [
+        "Germe de Dremoan : poison sur chaque PA dépensé. Compte tes PA.",
+        "Ses boosts se cumulent.",
+        "À sa mort, gros dégâts autour de lui : achève-le à distance."
+      ],
+      "forbid": []
     },
     "2909": {
       "name": "Flasho",
-      "memo": "Il esquive les armes en reculant : attaquez par sorts à distance. Pas de poussée ni de retrait PA/PM. Au tour 6, il tue les invocations, vous renvoie à votre case de départ et soigne ses alliés de 20 000 : nettoyez les monstres avant et placez-vous avec soin."
+      "tap": [
+        "Pas d'invulnérabilité, mais 100 % des coups d'arme sont esquivés : il recule d'1 case.",
+        "Tape-le seulement aux sorts, à distance."
+      ],
+      "warn": [
+        "Il a 20 PM de base.",
+        "T6 : tue les invocations, renvoie chacun à sa case de départ, désenvoûte, et -4 PA.",
+        "T6 aussi : soigne ses alliés de 20 000 PV Feu. Nettoie les monstres avant pour annuler ce soin.",
+        "Choisis ta case de départ avec soin dès la préparation : tu y reviens au T6, sans finir encerclé."
+      ],
+      "forbid": [
+        "Le pousser ou lui retirer des PM : il gagne des PM.",
+        "Lui retirer des PA : il gagne des dommages."
+      ]
     },
     "2910": {
       "name": "Viti Glourson",
-      "memo": "Chaque élément qui le touche lui donne +30 % de résistance 2 tours ; un désenvoûtement en ôte 30 %. Ne lui retirez jamais de PA : renvoi de dommages 3 tours. Jouez de gros coups uniques, variez les éléments, érodez. Débuffez-le juste avant votre burst."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Chaque élément qui le touche lui donne +30 % rés. dans cet élément (2 tours, non esquivable).",
+        "Varie les éléments et préfère de gros sorts monocoup.",
+        "Chaque désenvoûtement : -30 % de rés. pour lui. Places-en un juste avant ton gros burst.",
+        "S'il empile trop de rés., érode-le pour ronger ses PV max."
+      ],
+      "warn": [
+        "Ses coups au CàC frappent fort et érodent.",
+        "Il soigne ses alliés et leur donne PA et PM.",
+        "Évite les attaques multi-lignes : elles empilent ses rés."
+      ],
+      "forbid": ["Lui retirer des PA : renvoi de dommages pour lui, 3 tours."]
     },
     "2942": {
       "name": "Grolloum",
-      "memo": "Toujours invulnérable. Un tour sur deux il relève le dernier monstre tué ; achevez ce zombie à son contact pour le délocker 1 tour. Interdit de lui retirer des PM : +8000 de résistances. Il récupère 1500 PV par tour, donc érosion. Réservez un petit monstre comme dernière victime."
+      "tap": [
+        "Toujours invulnérable.",
+        "Tous les 2 tours, il relève le dernier monstre mort et lui pose Gelée Blanche.",
+        "Tue ce zombie au CàC du Grolloum : délock 1 tour.",
+        "Laisse en dernier un monstre facile à tuer, comme un Gobus.",
+        "Attends la Gelée Blanche, puis achève le zombie collé au boss (Pandawa ou placeur pour l'amener)."
+      ],
+      "warn": ["Il se soigne de 1500 PV par tour : pose de l'érosion."],
+      "forbid": ["Lui retirer des PM : +8000 rés. partout pendant 1 tour."]
     },
     "2970": {
       "name": "Fuji Givrefoux",
-      "memo": "Pas d'invulnérabilité. Sa Progéniture tue à son contact et vous change en monstre ; Foufoux frappe en diagonale. Restez loin et hors diagonales. Chaque mort lui rapporte +1000 dommages et +1 PM : pas de spam d'invocations fragiles. Entravez ses PM."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Entrave ses PM et tue les monstres un par un, prudemment.",
+        "Le Tengu, lui, se délock par Yokaï en diagonale + coup d'arme sur un Yomi aligné."
+      ],
+      "warn": [
+        "Progéniture en mêlée : OS au contact et te transforme en monstre.",
+        "Le Foufoux tape en diagonale.",
+        "Chaque mort (monstre ou invocation) : +1000 Do et +1 PM pour elle."
+      ],
+      "forbid": [
+        "Te placer à son CàC ou dans ses diagonales.",
+        "Spammer des invocations fragiles : chaque mort la renforce."
+      ]
     },
     "2986": {
       "name": "Kolosso",
-      "memo": "Invulnérable : seule une invocation qui le frappe le rend vulnérable. Sa Razepoutine tire un cône infini derrière sa cible au contact : ne vous placez jamais derrière. Retirez-lui des PM, éloignez votre invocation d'1 case après son coup. Nettoyez Blérom et Blérauve d'abord."
+      "tap": [
+        "Invulnérable.",
+        "Fais-lui des dégâts avec une invocation : il devient vulnérable.",
+        "Juste après, pousse ou éloigne ton invocation d'1 case."
+      ],
+      "warn": [
+        "Razepoutine : cône géant sans limite derrière qui est à son CàC (allié ou invocation).",
+        "S'il tue ton invocation à son CàC, le cône part vers ton équipe.",
+        "Tue d'abord Blérom (sacrifice) puis Blérauve.",
+        "Retire-lui des PM.",
+        "Il attire un monstre à 3 PO pour le soigner.",
+        "Il enrage si le Professeur Xa meurt."
+      ],
+      "forbid": ["Te placer derrière une cible à son CàC : Razepoutine te touche."]
     },
     "2992": {
       "name": "Professeur Xa",
-      "memo": "Il peut ressusciter les monstres et annule les soins (-10 000). Entourez-le au contact ou bloquez sa portée. Le frapper l'augmente de 100 dommages mais soigne les alliés à moins de 5 cases : c'est votre seul soin. Tuez-le juste avant d'achever le Kolosso."
+      "tap": [
+        "Pas d'invulnérabilité (co-boss du Kolosso).",
+        "Le taper lui donne +100 dommages, mais soigne tous tes alliés à 5 cases ou moins de lui.",
+        "C'est ta seule source de soin.",
+        "Tue d'abord les adds gênants, puis Xa, juste avant d'achever le Kolosso."
+      ],
+      "warn": [
+        "Dès T1 : -10 000 aux soins, les soins classiques ne marchent pas.",
+        "Il frappe seulement en mêlée et retire des PA.",
+        "Il peut ressusciter les monstres : entoure-le au CàC ou bloque sa PO."
+      ],
+      "forbid": []
     },
     "3373": {
       "name": "Glourdorak",
-      "memo": "Invulnérable. À partir du tour 2, Fonso Cacnoob désigne un joueur au hasard, qui doit terminer son tour contre le Glourdorak pour l'ouvrir. Prévoyez du placement ou de la mobilité afin de ramener celui-là seul. Sa mêlée est très douloureuse."
+      "tap": [
+        "Invulnérable.",
+        "Dès T2, Fonso Cacnoob (3–6 PO) cible un joueur au hasard.",
+        "Ce joueur termine son tour à son CàC : délock.",
+        "En fin de tour, ramène ce joueur (et lui seul) à son CàC : placeur ou mobilité."
+      ],
+      "warn": ["Lourds dégâts en mêlée."],
+      "forbid": []
     },
     "3384": {
       "name": "Klime",
-      "memo": "Invulnérable jusqu'au tour 3. Ensuite, poussez un allié ou une invocation contre lui avec des dégâts de poussée. Dès le tour 2, terminez sur son glyphe blanc pour éviter Pacifiste. Gardez les monstres espacés."
+      "tap": [
+        "Invulnérable jusqu'au T3.",
+        "Dès T3 : pousse un allié (joueur ou invocation) à son CàC avec dégâts de poussée pour le délock."
+      ],
+      "warn": [
+        "Dès T2, il pose un glyphe blanc.",
+        "Espace les monstres pour que chacun puisse atteindre le glyphe.",
+        "Prépare ton placement aux T1–T2."
+      ],
+      "forbid": ["Finir ton tour hors du glyphe blanc : tu passes Pacifiste."]
     },
     "3391": {
       "name": "Missiz Frizz",
-      "memo": "Invulnérable : projetez-la contre une congère, directement ou par ricochet de poussée. Attention, cela la soigne de 15 % de ses PV max, donc enchaînez avec vos gros dégâts. Restez loin des congères."
+      "tap": [
+        "Invulnérable.",
+        "Pousse-la contre une Congère (directement ou par chaîne de poussée) : elle devient vulnérable.",
+        "Fais-le juste avant ton gros tour de dégâts."
+      ],
+      "warn": [
+        "Chaque choc sur une congère : elle récupère 15 % de ses PV max.",
+        "Elle met l'état Lourd : impossible de la porter.",
+        "Joue à distance avec des sorts de poussée, et tiens tes persos loin des congères."
+      ],
+      "forbid": []
     },
     "3397": {
       "name": "Nileza",
-      "memo": "Elle reste invulnérable tant qu'une poussée directe (vers un mur ou une entité) ne l'a pas touchée ; le répit dure un tour. Tenez toujours un sort de poussée prêt et attirez-la près d'un mur. Elle renvoie de lourds dégâts et peut rendre Pacifiste."
+      "tap": [
+        "Invulnérable.",
+        "Inflige-lui des dégâts de poussée directs (mur ou entité derrière) : délock pour le tour.",
+        "Cale-le près d'un mur.",
+        "Garde toujours un sort de poussée prêt (Libération, Épouvante, Mot de frayeur…)."
+      ],
+      "warn": ["Gros renvois de dégâts et Pacifiste selon ta distance et ton placement."],
+      "forbid": []
     },
     "3400": {
       "name": "Docteur Eggob",
-      "memo": "Pas d'invulnérabilité permanente : éliminez vite ses invocations, surtout l'Œuf de la Mort qui peut tuer d'un coup, pour qu'il perde buffs, soins et protections. Évitez ses glyphes et pièges au sol, puis concentrez le boss."
+      "tap": [
+        "Pas d'invulnérabilité permanente.",
+        "Tue vite ses invocations et soutiens (surtout l'Œuf de la Mort) : il perd buffs, soins et protections.",
+        "Ensuite, burst le boss."
+      ],
+      "warn": [
+        "Glyphes et pièges dangereux au sol : évite ces zones.",
+        "L'Œuf de la Mort peut OS."
+      ],
+      "forbid": ["Laisser ses invocations s'accumuler."]
     },
     "3401": {
       "name": "Mekamouth",
-      "memo": "Potentiomètre le rend invulnérable. Il n'est vulnérable un tour que s'il finit le sien sur le glyphe bleu en croix (Surtension). Poussez-le dessus ou réglez le retrait PM pour l'y arrêter, et gardez cette case libre d'accès."
+      "tap": [
+        "Invulnérable (sort Potentiomètre).",
+        "S'il termine son tour sur Surtension, son glyphe bleu en croix : vulnérable 1 tour.",
+        "Place-le dessus, ou dose ton retrait PM pour qu'il s'y arrête.",
+        "Garde la case du glyphe bleu libre pour l'y poser ou pousser."
+      ],
+      "warn": ["Placement raté autour des glyphes : contrôle de terrain et dégâts."],
+      "forbid": []
     },
     "3402": {
       "name": "Culbutœuf",
-      "memo": "Il réduit de 2200 les dégâts de mêlée : attaquez à distance. Son sort « Du fond du cœur » (croix de 1) retire 10 PM et 200 Puissance, et érode de 40 % : gardez les cases voisines vides et désenvoûtez vite. Il est Inébranlable : seul le Pandawa le porte ou le lance."
+      "tap": [
+        "Pas d'invulnérabilité, mais -2200 sur chaque coup reçu en mêlée.",
+        "Tape-le uniquement à distance."
+      ],
+      "warn": [
+        "Du fond du cœur (croix de 1 autour) : -10 PM, -200 Puissance, 40 % d'érosion. Désenvoûte vite.",
+        "Frappes Terre/Feu à distance, parfois Pesanteur + poison PA.",
+        "Inébranlable global : ni poussée ni attirance. Seul le Pandawa (porter/jeter) peut déplacer.",
+        "Retire-lui ses PM."
+      ],
+      "forbid": ["Laisser un allié sur une case collée à lui."]
     },
     "3403": {
       "name": "Chevalier de Glace",
-      "memo": "Vulnérable au départ, mais un retrait PA/PM ou une poussée le rend invulnérable 2 tours, même via compagnons ou sorts automatiques. Ses dommages de poussée sont mortels. Attaquez de loin, en dégâts directs, sans vous adosser à un mur."
+      "tap": ["Vulnérable au départ.", "Tape à distance, en dégâts directs."],
+      "warn": [
+        "Dommages de poussée mortels (OS).",
+        "Gros dégâts et tacle au CàC.",
+        "Ne reste pas dos à un mur."
+      ],
+      "forbid": [
+        "Lui retirer PA ou PM, ou le pousser : invulnérable 2 tours.",
+        "Laisser un compagnon ou un sort automatique le faire à ta place : même effet."
+      ]
     },
     "3409": {
       "name": "Sylargh",
-      "memo": "Invulnérable : tuez à nouveau un monstre revenu en Zombie, pendant que Sylargh se situe entre 5 et 10 PO de lui. Le zombie abattu blesse en zone et rend Pacifiste au-delà de 90 % PV. Écartez les monstres avant de les achever pour bien caler leur retour."
+      "tap": [
+        "Invulnérable.",
+        "Un ennemi tué revient en Zombie : tue-le une 2e fois avec Sylargh à 5–10 PO de lui.",
+        "Contrôle la distance de Sylargh avant d'achever un zombie.",
+        "Avant de tuer un monstre, éloigne-le pour bien placer son retour."
+      ],
+      "warn": ["Tuer un zombie : dégâts de zone, et Pacifiste aux joueurs au-dessus de 90 % PV."],
+      "forbid": []
     },
     "3413": {
       "name": "Psikopompe",
-      "memo": "Invulnérable ; une tentative de retrait PM le rend vulnérable 1 tour. Sentence en croix tue toute cible qui reçoit un soin dans les 2 tours. Pas de retrait PA : renvoi de dégâts. Coincez-le avec des invocations, car il ne se téléporte ni ne se pousse. Ne vous collez pas aux alliés."
+      "tap": [
+        "Invulnérable sans fin.",
+        "Tente un retrait PM sur lui (réussi ou non selon le sort) : délock 1 tour.",
+        "Prends un Enutrof ou du retrait PM."
+      ],
+      "warn": [
+        "Sentence (zone en croix) marque ses cibles pendant 2 tours.",
+        "Commencer ou finir ton tour collé à un allié ou au boss : lourds dégâts.",
+        "Ni téléportation ni poussée sur lui : coince-le dans un coin derrière des invocations (ex. Cuirboule).",
+        "Une fois vulnérable, ses sorts ont une PO infinie."
+      ],
+      "forbid": [
+        "Lui retirer des PA : il gagne un renvoi de dégâts.",
+        "Soigner une cible de Sentence dans les 2 tours : elle meurt (OS)."
+      ]
     },
     "3416": {
       "name": "Comte Harebourg",
-      "memo": "Invulnérable : aux tours pairs, ses coups le téléportent symétriquement et vous aussi. Arrivée sur un mur = défaite ou mort. S'il tombe sur un allié, il perd l'invulnérabilité et échange sa place. Une invocation échangée tue tout à 3 cases. Vérifiez la case d'arrivée."
+      "tap": [
+        "Invulnérable.",
+        "Tours pairs : frappe-le, il se téléporte à l'opposé de toi (symétrie).",
+        "S'il atterrit sur un allié ou un monstre, il échange de place avec lui et perd l'invulnérabilité.",
+        "Avant de frapper, vérifie toujours sa case d'arrivée."
+      ],
+      "warn": [
+        "Tours pairs : le frapper te téléporte aussi, en miroir autour de lui. Atterrir dans un mur te tue.",
+        "Si l'entité échangée est une invocation, tout meurt dans un rayon de 3 cases autour de son arrivée.",
+        "À chaque début de tour, glyphe en ligne de 3 cases : y commencer ton tour te tue.",
+        "Quand il est vulnérable, il fait des doubles à la fin de son tour.",
+        "La confusion dépend de tes % PV en début de tour ; +90° anti-horaire par ligne de dégâts au CàC.",
+        "La confusion ne touche pas les invocations.",
+        "Il frappe en ligne à 14 PO max et, à 4 PO, te retire des PA."
+      ],
+      "forbid": ["Le téléporter dans un mur : combat perdu."]
     },
     "3524": {
       "name": "Ali Grothor",
-      "memo": "Au tour 2 puis tous les trois tours, la Rage Électrique le protège 2 tours et pose Grillade à chacun. Pour l'ouvrir, un joueur sous Grillade doit entamer son tour à 2 PO ou moins d'Ali ; soignez ensuite Foudroyé. Aucun retrait PO : +1 PM cumulé pour lui."
+      "tap": [
+        "Au T2, puis un tour sur 3, Rage Électrique : invulnérable 2 tours (non débuffable).",
+        "Délock : un joueur sous Grillade commence son tour à 2 PO ou moins d'Ali.",
+        "Approche cet allié avant son tour ; si besoin, soigne son Foudroyé une fois le délock fait."
+      ],
+      "warn": [
+        "Rage Électrique pose aussi Grillade sur tous (2 tours, non débuffable) : Foudroyé au début de chaque tour.",
+        "Foudroyé : tu prends plus de dégâts d'Ali, malus rés. et CC, et Pesanteur.",
+        "Soigner un allié retire son Foudroyé.",
+        "Grosse frappe Terre au CàC, Air/Neutre en zone."
+      ],
+      "forbid": ["Lui retirer de la PO : +1 PM infini et cumulable à chaque fois."]
     },
     "3528": {
       "name": "Amy l'empoisonneuse",
-      "memo": "Intransportable, renvoie 100 dégâts fixes et prend un bouclier si on lui retire PA/PM ou qu'on la pousse ; les poisons la soignent. Aux tours 1, 7, 13..., ronces et Pesanteur. Espacez-vous de plus de 2 cases contre Stranguronces. Empathique renvoie 50 % des dégâts à un allié."
+      "tap": [
+        "Pas d'invulnérabilité, mais elle renvoie 100 dégâts fixes par coup (50 pour ses ronces).",
+        "Intransportable et impossible à échanger."
+      ],
+      "warn": [
+        "T1, T7, T13… : carré de ronces + Pesanteur (2 à 5 tours).",
+        "Stranguronces s'étend en carré de 2 : poisons et -Puissance cumulables. Reste espacé.",
+        "Empathique (non débuffable) : 50 % des dégâts que tu lui infliges reviennent à l'allié marqué.",
+        "Allié fragile marqué : ne la tape pas, ou sacrifie-le pour burst.",
+        "Soigne et protège tes alliés des poisons."
+      ],
+      "forbid": [
+        "Lui retirer PA/PM ou la pousser : elle gagne un gros bouclier.",
+        "L'empoisonner : les poisons la soignent."
+      ]
     },
     "3533": {
       "name": "Hyperscampe",
-      "memo": "Invulnérable en continu. Il trace 3 glyphes bleus au début de son tour (2 si un allié est tombé) ; des joueurs ou compagnons doivent y finir leur tour pour l'ouvrir 1 tour. Aucune Pesanteur ni glyphe gravitationnel sur lui. Limite de temps vers le tour 11."
+      "tap": [
+        "Invulnérable sans fin (Hostilité).",
+        "Début de son tour : 3 glyphes bleus au sol (Riveteuse).",
+        "3 joueurs finissent leur tour dessus (2 s'il y a un mort) : vulnérable 1 tour, burst alors.",
+        "Un compagnon peut occuper un glyphe.",
+        "Engage au milieu d'une map dégagée pour garder les glyphes accessibles."
+      ],
+      "warn": ["Nombre de tours limité : time-out vers le T11."],
+      "forbid": [
+        "Lui mettre Pesanteur ou un glyphe gravitationnel : plus de glyphes, il redevient invulnérable."
+      ]
     },
     "3534": {
       "name": "Merkator",
-      "memo": "Invulnérable, avec -50 % aux dégâts à distance. Pour le rendre vulnérable : qu'il se trouve en croix diagonale de 3 d'un perso touché à l'arme, ou en croix de 3 d'un monstre frappé en mêlée. Ne lui retirez jamais de PM : il renvoie du Feu et se soigne. Bougez-le avec Corruption ou Rembobinage."
+      "tap": [
+        "Invulnérable, et -50 % sur les dégâts à distance.",
+        "Mer-Cure le délock 1 tour : il doit être en croix diagonale de 3 d'un perso frappé à l'arme…",
+        "…ou en croix de 3 d'un monstre frappé en mêlée.",
+        "Simple : frappe un allié à l'arme (2 PA), Merkator dans sa diagonale à 3 cases, puis burst au CàC."
+      ],
+      "warn": [
+        "Grosse zone au CàC.",
+        "Poussée et attirance classiques ne bougent pas les monstres.",
+        "Pour déplacer Merkator : Corruption (Enutrof), Rembobinage (Xélor) ou Mer-Cure."
+      ],
+      "forbid": ["Lui retirer des PM : gros dégâts Feu renvoyés sur toi, et il se soigne."]
     },
     "3564": {
       "name": "Ombre",
-      "memo": "Vulnérable seulement si sa Silhouette est dans le glyphe blanc du Globilum (rayon 3) alors qu'elle reste dehors. Ce glyphe offre +20 % de dégâts finaux. Chacune ne peut être déplacée qu'une fois par tour. Liaison attire de 3 cases : alignez Silhouette, Globilum et Ombre."
+      "tap": [
+        "Invulnérable tant que sa Silhouette n'est pas dans le glyphe blanc du Globilum (rayon 3), Ombre dehors.",
+        "Vise l'axe Silhouette – Globilum – Ombre.",
+        "Le glyphe donne +20 % de dommages finaux : entre pour taper Ombre, ressors si besoin.",
+        "Nettoie d'abord les monstres en reculant."
+      ],
+      "warn": [
+        "Liaison (2–7 PO) : gros Neutre qui attire la cible et le boss de 3 cases.",
+        "La Silhouette met -10 PM et de l'érosion.",
+        "Chaque déplacement d'Ombre ou de la Silhouette donne +100 Puissance (1 tour)."
+      ],
+      "forbid": ["Gâcher ton unique déplacement par tour, sur Ombre comme sur la Silhouette."]
     },
     "3648": {
       "name": "Roi Nidas",
-      "memo": "Le joueur qui invoque la Boubourse donne 500 PB à chacun : protégez-la, Nidas peut la tuer en mêlée. Quand « Reflets placides » vous touche, échangez vous-même avec le Lévitrof en lui infligeant des dégâts, sinon vous mourez. Un seul échange possible."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Un joueur invoque la Boubourse en début de combat : +500 PB à chaque perso."
+      ],
+      "warn": [
+        "Protège la Boubourse : Nidas peut l'OS en mêlée.",
+        "Il tape en zone jusqu'à 7 PO, et échange de place en ligne à 6 PO en attirant.",
+        "Reflets placides : posé par le Lévitrof à 10 PO.",
+        "Perso touché : échange de place avec le Lévitrof en le blessant, sinon OS. 1 seul échange possible.",
+        "Seul le perso touché peut faire cet échange."
+      ],
+      "forbid": [
+        "Laisser mourir la Boubourse : elle change de camp, et Nidas peut permuter avec elle (5 PO, sans LdV)."
+      ]
     },
     "3668": {
       "name": "Voldelor",
-      "memo": "Le premier attaquant du tour reçoit la Marque des Mangelors ; en mêlée, le sort de Voldelor le tue s'il est touché. Faites frapper un perso mobile qui s'enfuit, ou portez-le avec un Pandawa. Il ressuscite le dernier monstre mort tous les 3 tours : tuez-le en priorité."
+      "tap": [
+        "Pas d'invulnérabilité : focus Voldelor en priorité.",
+        "Tous les 3 tours, il ressuscite le dernier monstre allié mort."
+      ],
+      "warn": [
+        "Le 1er qui l'attaque dans le tour prend Marque des Mangelors (1 tour).",
+        "Son vol de vie Feu (cercle 3 au CàC) tue net le porteur de la Marque.",
+        "Ouvre avec un perso mobile puis fuis hors de portée, ou fais-le porter par un Pandawa : porté, pas d'OS.",
+        "Grosses zones en mêlée : ne vous regroupez pas au CàC."
+      ],
+      "forbid": ["Laisser une recrue ou invocation frapper en 1er sans pouvoir fuir."]
     },
     "3669": {
       "name": "Aigripoil",
-      "memo": "Il gagne +1 PM à chaque tour, sans fin. Son sort tue la cible à son contact (tous les 3 tours, dès le tour 1) : sacrifiez une invocation. Attirance de 3 cases en ligne à 7 PO. Jouez loin de ses lignes, entravez ses PM, bloquez-le avec des obstacles."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Joue à distance max, hors de ses LdV et de ses lignes d'attirance.",
+        "Entrave ses PM et bloque-le derrière des invocations (Cawotte, Arbre…)."
+      ],
+      "warn": [
+        "Fin de chaque tour à lui : +1 PM infini, cumulable. Il accélère sans cesse.",
+        "Il tue net toute cible à son CàC (relance 3 tours, dispo dès T1).",
+        "S'il arrive à ta mêlée, colle-lui une invocation pour qu'il y gâche cet OS.",
+        "Il attire en ligne de 3 cases à 7 PO, vole 3 PM et tape Terre."
+      ],
+      "forbid": []
     },
     "3726": {
       "name": "Reine des Voleurs",
-      "memo": "Les Bonbombes rouges réduisent ses dégâts reçus. Chaque tour, chacun en pose une à 2 PO ; à deux bombes, la plus ancienne explose en ligne et tue. Une explosion en diagonale d'une autre bombe la rend bleue : elle soigne et dissipe Mort en Sursis. Repoussez la Reine dès le tour 1."
+      "tap": [
+        "Pas d'invulnérabilité, mais plus il y a de Bonbombes rouges, moins elle prend de dégâts.",
+        "Dès T1, pousse-la et retire-lui des PM pour l'éloigner."
+      ],
+      "warn": [
+        "Chaque tour, chacun pose 1 Bonbombe rouge, 2 cases devant lui.",
+        "Bombes : invulnérables et Lourdes, mais poussables.",
+        "À la 2e bombe, l'ancienne explose et tue net en ligne sur 10 PO.",
+        "Mort en Sursis : la cible est condamnée.",
+        "Bombe qui explose en diagonale d'une autre : celle-ci passe Bleue.",
+        "Bombe Bleue : soin en ligne sur 10 PO, et elle retire Mort en Sursis.",
+        "Restez groupés en diagonale et déplacez les bombes à la poussée pour créer des bleues.",
+        "Mode non-créature : affiche le compteur de tours des bombes."
+      ],
+      "forbid": []
     },
     "3760": {
       "name": "Mouchâme",
-      "memo": "Elle crée 7 doubles dès le tour 1, qui mutualisent leurs dégâts pendant tout le combat. Tant que leur vie dépasse la moitié, chaque ligne de dégâts directe leur ajoute +50 Puissance : tapez gros, à distance, en zone. Sous la moitié, Herd tue en 3 tours ; finissez avant. Entravez leurs PM."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "T1 : elle invoque 7 doubles. Les dégâts sont partagés entre toutes les Mouchâmes, tout le combat.",
+        "Tape à distance, en zone, avec de grosses lignes : chaque Mouchâme touchée compte.",
+        "Descends vite sous 50 %, puis finis en moins de 3 tours."
+      ],
+      "warn": [
+        "Au-dessus de 50 % PV : +50 Puissance (infini) pour elles à chaque ligne de dégâts directe.",
+        "Sous 50 % PV : Herd tue ses cibles 3 tours après.",
+        "Au CàC, elles volent de la vie en Eau. Entrave leurs PM."
+      ],
+      "forbid": ["Enchaîner les petites multi-lignes tant qu'elles sont au-dessus de 50 % PV."]
     },
     "3761": {
       "name": "Gein",
-      "memo": "Invisible et invulnérable. Invoquez, laissez l'invocation mourir en Feu des âmes perdues, puis frappez un Feu à 2 cases ou moins de Gein pour le révéler. L'équipe est éliminée au tour 11 : prévoyez un burst avant. Flamiche permet de sonder ; Pesanteur bloque son échange."
+      "tap": [
+        "Invisible et invulnérable de base.",
+        "Une invocation qui meurt se change en Feu des âmes perdues.",
+        "Tape un Feu à 2 cases ou moins de Gein : il est révélé et délock pour ton tour.",
+        "Pose plusieurs Feux avec de petites invocations peu coûteuses.",
+        "Sonde avec Flamiche : Feu allumé en bleu = Gein en mêlée."
+      ],
+      "warn": [
+        "Tour 11 : wipe automatique de toute l'équipe. Tue-le avant.",
+        "Poisons Air (sur PA) et Feu (sur PM), frappe Terre sur la vie érodée.",
+        "Zone Feu à 4 PO : attire et échange de place. Pesanteur bloque l'échange."
+      ],
+      "forbid": []
     },
     "3762": {
       "name": "Pantèroz",
-      "memo": "Réduction de 666 aux dégâts à distance : frappez en mêlée. À son début de tour, elle rend Silencieux dans un rayon de 2 et tue les invocations de la zone. Frappez au contact puis reculez à 3 cases ou plus. Ne groupez pas vos alliés."
+      "tap": [
+        "Pas d'invulnérabilité, mais -666 fixe sur les dégâts à distance.",
+        "Tape-la au CàC, puis recule à 3 cases ou plus avant la fin de ton tour."
+      ],
+      "warn": [
+        "Début de son tour : Silencieux (1 tour, ni sorts ni armes) à 2 cases ou moins d'elle.",
+        "Elle tue aussi les invocations dans cette zone.",
+        "Désenvoûter retire le Silencieux.",
+        "Grosse frappe Terre au CàC ; zone Feu en cercle 2, basée sur l'érosion.",
+        "Ne regroupe pas tes alliés."
+      ],
+      "forbid": ["Laisser des invocations près d'elle."]
     },
     "3828": {
       "name": "Protozorreur",
-      "memo": "Invulnérable, comme ses monstres. Il meurt s'il est placé 5 fois sur un glyphe violet (une fois par duo de tours) ; un glyphe se forme sous toute personne blessée. Le premier qui le frappe en ligne l'attire, une fois par tour. Tuez la Malamibe en deux tours, sinon wipe."
+      "tap": [
+        "Invulnérable, ses monstres aussi : on ne le délock pas.",
+        "Il meurt après 5 passages dans un glyphe violet (1 fois tous les 2 tours).",
+        "Prendre des dégâts (alliés ou ennemis) fait apparaître un glyphe violet sur ta case.",
+        "Indéplaçable, mais le 1er qui le tape en ligne l'attire à lui (1 fois/tour) : amène-le sur un glyphe."
+      ],
+      "warn": [
+        "La Malamibe (invocation) absorbe les dommages : tue-la en 2 tours, sinon OS de tout le monde.",
+        "Infecté : il attire en ligne, de 10 cases, à 10 PO. À 2 PO, il vole PA et PM.",
+        "Tuer un monstre : respecte sa condition 5 tours de suite (lignes suivantes).",
+        "Virustine : ni retrait PM ni déplacement.",
+        "Verminocule : un perso (pas une invocation) collé à lui quand son tour commence.",
+        "Bacterrib : personne à 5 PO ou moins quand son tour commence.",
+        "Pataugerme : touché dans les 4 éléments à chaque tour.",
+        "Tabacille : aucun soin (vol de vie autorisé)."
+      ],
+      "forbid": []
     },
     "3835": {
       "name": "Vortex",
-      "memo": "Immobile et invulnérable jusqu'à la chute des 5 vagues. Un monstre tué revient en Zombie : achevez-le quand l'Auroraire affiche son heure (il gagne 1 h par tour de perso). Une étoile jaune signale le bon moment. Jouer à deux, trois, quatre ou six persos boucle bien le cycle de 12 h."
+      "tap": [
+        "0 PM, indéplaçable et invulnérable jusqu'à la fin des 5 vagues.",
+        "Un monstre tué revient en Zombie : retue-le pile à l'heure de l'Auroraire.",
+        "Étoile jaune au-dessus d'un Zombie = bonne heure pour l'achever.",
+        "Survole Vortex : il indique les Zombies."
+      ],
+      "warn": [
+        "Une vague tous les 5 tours (au T6, au T11…), invulnérable 1 tour.",
+        "En temps et en heure : ligne droite avec l'Auroraire, selon l'heure.",
+        "L'Auroraire avance d'1h par tour de perso, +1h par glyphe marché.",
+        "Le cycle fait 12h : une équipe de 2, 3, 4 ou 6 aide à le maîtriser.",
+        "Retrait PM et Pandawa sont clés."
+      ],
+      "forbid": []
     },
     "3845": {
       "name": "Morblok",
-      "memo": "-30 % de dégâts et 50 % des dommages répartis en cercle de 2 autour de lui ; Terre/Neutre renvoient 50 % à l'attaquant. Eau coûte 1 PA, Feu désenvoûte, Air baisse la Puissance : préférez Eau. Espacez-vous de plus de 2 cases. Pesanteur bloque sa téléportation."
+      "tap": [
+        "Pas d'invulnérabilité, mais -30 % sur tous les dégâts.",
+        "Tape à distance, en Eau de préférence (le -1 PA se gère), ou en Feu si tu as peu de buffs."
+      ],
+      "warn": [
+        "50 % des dommages qu'il subit sont répartis en cercle de 2 autour de lui.",
+        "Chaque élément frappé donne un malus en cercle de 2 autour de toi :",
+        "Eau : -1 PA · Feu : 4 tours de désenvoûtement · Air : Puissance -50 · Terre et Neutre : renvoi 50 %.",
+        "Il se téléporte à 5 PO : Pesanteur bloque ça.",
+        "Il attire de 3 cases avec une zone Eau.",
+        "Garde plus de 2 cases entre alliés, et loin de lui."
+      ],
+      "forbid": [
+        "Taper en Terre ou Neutre : 50 % renvoyés en zone autour de toi.",
+        "Te packer autour de lui ou entre alliés."
+      ]
     },
     "3848": {
       "name": "Hin",
-      "memo": "Tétroloin tue, à partir du tour 2, quiconque est éloigné de 10 PO ou davantage au début de son tour, et son poison Terre grossit avec vos PM. Distanss le recule de 3 cases : débuffez-le ou tapez en mono-ligne. Rapprochez-vous à moins de 10 cases dès le tour 1."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Garde-le au CàC ou à 9 PO max.",
+        "Débuffe Distanss ou tape en mono-ligne."
+      ],
+      "warn": [
+        "Distanss (1 tour sur 3, débuffable) : il recule de 3 cases, +1 PM pour chaque ligne de dégâts subie.",
+        "Tétroloin (passif) : poison Terre sans fin, 5 dégâts par PM que tu utilises.",
+        "Il repousse aussi. Attention aux poussées combinées.",
+        "Fonce à moins de 10 cases de lui dès T1."
+      ],
+      "forbid": ["Commencer ton tour à 10 PO ou plus de lui dès T2 : OS."]
     },
     "3851": {
       "name": "Sicogne",
-      "memo": "Rater un détacle face à elle vous tue ; la déplacer (poussée, attirance, téléportation) termine votre tour. Restez à distance, évitez ses glyphes (échange et boost) et ignorez les invocations proches. Si vous devez la bouger, faites-le en dernier dans le tour."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Reste à distance, ou garde une TP ou libération sûre à 100 %, sans test de fuite."
+      ],
+      "warn": [
+        "Il se booste en tacle et te retire de la fuite.",
+        "Il tue les invocations proches : ignore celles à son CàC.",
+        "Glyphes sous ses alliés : y marcher te fait permuter et le booste. Évite-les.",
+        "Le déplacer de toute façon (poussée, attirance, TP, coop) finit ton tour : en toute dernière action."
+      ],
+      "forbid": ["Tenter de le détacler à pied : un échec, c'est l'OS."]
     },
     "4015": {
       "name": "Fojumo",
-      "memo": "Il crée autant de doubles que de joueurs et pose un glyphe noir de rayon 7 : dedans, tous sont invisibles et intaclables. Le dévoilement n'y fonctionne pas, sortez-les par zone ou poussée. Sous Marquage, ses coups au contact doublent. Éliminez vite les doubles."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Dès T1, il invoque un double (~4400 PV) par joueur : tue-les vite.",
+        "Sors Fojumo et ses doubles du glyphe noir (poussée ou attirance en zone), ou tape avec des zones."
+      ],
+      "warn": [
+        "Glyphe noir rayon 7 : dedans, Fojumo et doubles sont invisibles, intaclables, 2 tours.",
+        "Dans ce glyphe, aucun sort de dévoilement ne marche.",
+        "Les doubles posent Marquage (-2 PM) et Diversion (-1 PM, zone 2).",
+        "Au CàC, Fojumo tape Neutre en croix, double dégâts sur les Marqués. Esquive le Marquage.",
+        "Il permute avec un double et gagne +100 Puissance, +2 PM."
+      ],
+      "forbid": []
     },
     "4016": {
       "name": "Guerrier du K.O.",
-      "memo": "Étoile du matin sur tous les monstres : en frapper un tue vos alliés situés sur la ligne ou la diagonale de la cible, poisons inclus. Massacre à retardement tue qui subit un dégât ; Carnageddon, sous 50 % PV. Restez désaligné, vérifiez invocations et alliés, gardez les PV hauts."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Tue d'abord le Guerrier du K.O. ; un Pandawa le place en décalé."
+      ],
+      "warn": [
+        "Étoile du matin (infinie, sur tous les monstres) : frapper un monstre tue chaque allié aligné avec lui.",
+        "Aligné = même ligne ou même diagonale que la cible. Poisons inclus : OS possible en fin de tour.",
+        "Massacre à retardement : la cible meurt si elle subit un dégât. Isole-la.",
+        "Carnageddon : croix infinie qui tue net sous 50 % PV. Garde tout le monde au-dessus de 50 %."
+      ],
+      "forbid": ["Frapper un monstre aligné ou en diagonale avec toi, un allié ou une invocation."]
     },
     "4017": {
       "name": "Anatak Diskedor",
-      "memo": "Tous les 4 tours (3, 7, 11...), l'état Bretteur Céleste dure 1 tour : il tue au contact toute cible Foudroyée. Écartez ou repoussez ces joueurs avant son tour. Il rend aussi Insoignable : tuez-le vite et gardez des sorts de dégagement."
+      "tap": ["Pas d'invulnérabilité.", "Tue-le vite, avant que l'Insoignable s'accumule."],
+      "warn": [
+        "T3, T7, T11… (tous les 4 tours) : Bretteur Céleste pendant 1 tour.",
+        "Sous Bretteur Céleste, il tue net toute cible Foudroyée (Coup de Foudre) à son CàC.",
+        "Avant ces tours, libère, pousse ou éloigne les Foudroyés : garde tes sorts de dégagement pour ça.",
+        "Il pose Insoignable et se téléporte en croix."
+      ],
+      "forbid": []
     },
     "4028": {
       "name": "Grand Kongoku",
-      "memo": "Pas invulnérable. Au tour 1, il pose une Cocolune immobile ; tant qu'elle est vivante, il a Super Singe. Elle attire de 10 cases à distance alignée et rend Pacifiste ceux qu'elle voit. Cachez-vous derrière des invocations, ne vous alignez pas. Pesanteur lui coupe la téléportation."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Focus le Grand Kongoku, hors LdV de la Cocolune et sans t'aligner.",
+        "Pesanteur sur le Kongoku bloque sa téléportation."
+      ],
+      "warn": [
+        "T1 : une Cocolune apparaît, fixe et indéplaçable.",
+        "Tant qu'elle vit : Super Singe (+vitalité, +puissance, effets bonus).",
+        "La Cocolune attire en ligne de 10 cases ; joueur dans sa LdV = Pacifiste.",
+        "Entoure la Cocolune d'invocations pour bloquer sa vue, ou joue hors de sa vue.",
+        "Il se téléporte partout et tape fort en Neutre : au CàC (il repousse) et en ligne."
+      ],
+      "forbid": ["Commencer en LdV de la Cocolune."]
     },
     "4041": {
       "name": "Nenufor Tilotus",
-      "memo": "Il invoque un Nufor qui se démultiplie (4, puis 8) s'il vit : tuez le premier immédiatement. Rhizome agressif est relancé pour chaque Nufor qui vous voit. Évitez le glyphe vert de rayon 4, qui ôte jusqu'à 6 PM."
+      "tap": ["Pas d'invulnérabilité.", "Tue le 1er Nufor (1000 PV) dès son invocation."],
+      "warn": [
+        "Un Nufor qui survit se multiplie : 4 au tour suivant, puis 8.",
+        "Rhizome agressif (Feu + retrait PM) part 1 fois par Nufor dans ta LdV. Coupe leurs LdV.",
+        "Glyphe vert (rayon 4) : au tour suivant, jusqu'à -6 PM et frappe Terre autour de lui. Sors-en."
+      ],
+      "forbid": []
     },
     "4263": {
       "name": "Chalœil",
-      "memo": "Intouchable pendant 20 tours ; vulnérable au 21e, gardez vos gros sorts. Finir sur un dé vous donne son numéro : un monstre au même chiffre vous inflige dégâts et érosion. Avant Gros Yeux, écartez les monstres des dés 4 à 6. Les glyphes blancs sous les dés soignent."
+      "tap": [
+        "Invulnérable jusqu'au T20 inclus.",
+        "T21 : vulnérable, avec +200 Esq. PM et Inébranlable. Garde tes gros CD de burst pour ce tour.",
+        "D'ici là, nettoie les 5 vagues et tiens le boss (Pandawa tank, retrait PM)."
+      ],
+      "warn": [
+        "Chaque nouvelle vague est invulnérable 1 tour à son arrivée.",
+        "Finir sur un dé (1 à 6) te donne son numéro ; même numéro qu'un monstre = dégâts + 20 % d'érosion.",
+        "Gros Yeux (T3, T6…) : monstre sur dé 4 = +3 PM, dé 5 = soin, dé 6 = +600 Puissance.",
+        "Avant Gros Yeux, écarte tout monstre des dés n° 4, 5 et 6.",
+        "Finis sur les glyphes blancs sous ses dés : ils te soignent."
+      ],
+      "forbid": []
     },
     "4329": {
       "name": "Fou",
-      "memo": "Trio en chifoumi : Chi (pierre) bat Fou (ciseaux), qui bat Mi (feuille), qui bat Chi. Chaque tour, lisez votre état et frappez seulement l'entité qu'il bat : une mauvaise cible donne Pacifiste, boosts ennemis ou renvois. Jouable à distance."
+      "tap": [
+        "Pas d'invulnérabilité fixe : combat en trio. Chi est Pierre, Fou est Ciseaux, Mi est Feuille.",
+        "Chaque tour, tu reçois un état Chifoumi : tape l'entité que ton état bat.",
+        "Pierre bat Fou, Ciseaux bat Mi, Feuille bat Chi.",
+        "Avant chaque attaque, regarde l'icône sur ton perso et sur chaque cible."
+      ],
+      "warn": [
+        "Combat jouable à distance.",
+        "Retrait PM et placement (Roublard, Enutrof…) aident à cibler proprement."
+      ],
+      "forbid": ["Taper la mauvaise entité : Pacifiste, boosts ennemis ou renvois."]
     },
     "4444": {
       "name": "Dantinéa",
-      "memo": "Jamais invulnérable, mais votre Grokillage vous retire 50 % de dégâts et 1 PM par tour : tuez-le. Tous les 5 tours, elle élimine les Grokillages vivants et leurs porteurs. Elle frappe ceux alignés avec un Grokillage. Coupez sa vue en fin de tour."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "T1 : chaque joueur est lié à un Grokillage. Tant qu'il vit, tes dégâts sont réduits de 50 %.",
+        "Tue ton Grokillage pour taper à 100 %, et aide tes alliés à tuer le leur."
+      ],
+      "warn": [
+        "Tous les 5 tours, elle tue net les Grokillages en vie et les persos liés.",
+        "Tant que ton Grokillage vit, tu perds aussi 1 PM par tour.",
+        "Chaque début de tour : 600 Eau sur les persos en ligne avec un Grokillage.",
+        "Dès T2, un tour sur deux : elle permute avec un Grokillage, 6 PO max.",
+        "En fin de tour, coupe toujours sa LdV (décor ou invocations)."
+      ],
+      "forbid": ["Finir ton tour en ligne avec un Grokillage."]
     },
     "4453": {
       "name": "Larve de Koutoulou",
-      "memo": "Chaque coup sur un monstre vous fait permuter avec l'entité voisine ; deux échanges avec le même monstre le protègent 1 tour. Au début de son tour, il vous attire au contact si vous le voyez : masquez-vous. À Folie 10, vous mourez. Les poisons n'activent rien de tout ça."
+      "tap": [
+        "Pas d'invulnérabilité de base.",
+        "Taper un monstre le fait échanger de place avec l'entité la plus proche.",
+        "Même monstre échangé 2 fois dans le tour : il devient invulnérable 1 tour.",
+        "Ordre de focus : Klûtiste, puis Li-Fo, puis Shokot/Grofond.",
+        "Poisons (Sram, Ébène…) : ni échange, ni invulnérabilité, ni bouclier."
+      ],
+      "warn": [
+        "Début de tour : le Koutoulou attire à son CàC tout perso dans sa LdV.",
+        "Cache-toi derrière décor ou invocation, et espace tes alliés.",
+        "Folie 2+ : renvoi de dégâts, zone 2. Folie 4 : soins divisés par 2.",
+        "Folie 6 : dégâts doublés. Folie 10 : OS.",
+        "Ta Folie baisse si tu ne subis aucune attaque pendant 1 tour."
+      ],
+      "forbid": ["Finir ton tour en LdV du Koutoulou."]
     },
     "4460": {
       "name": "Capitaine Meno",
-      "memo": "Jamais invulnérable mais -50 % de dégâts reçus ; vous gagnez +20 % de dégâts finaux par tour. Il se soigne dès qu'un monstre blesse. Ses invocations meurent seules en 4 tours : ignorez-les. Poussez sans dégâts pour retirer la Mutation des monstres. Érosion et retrait PM conseillés."
+      "tap": [
+        "Jamais invulnérable, mais -50 % sur tous les dégâts reçus.",
+        "Chaque tour, tu gagnes +20 % de dommages finaux, cumulables.",
+        "Monte tes stacks en contrôlant les monstres, puis burst Meno.",
+        "Érosion indispensable sur lui. Retrait PM ou tacle : il a 200 Fuite."
+      ],
+      "warn": [
+        "Il se soigne dès qu'un monstre inflige des dégâts.",
+        "Ses invocations et monstres mutent à 75, 50 et 25 % PV.",
+        "Pousser un monstre SANS dommages de poussée lui retire sa Mutation."
+      ],
+      "forbid": ["Taper ses invocations : invulnérables, elles meurent seules en 4 tours."]
     },
     "4506": {
       "name": "Buldalazred",
-      "memo": "Vulnérable dès le tour 1. Chaque tour il pose un glyphe noir invisible qui tue quiconque y commence ou y finit son tour. Ses pièges attirent l'équipe de 3 cases et le boostent de +100 Puissance. Contrez avec Stabilisation, Enraciné ou Inébranlable. Burst rapide."
+      "tap": [
+        "Pas d'invulnérabilité : vulnérable dès T1.",
+        "Focus et burst vite dès T1, sous Indéplaçable ou Enraciné."
+      ],
+      "warn": [
+        "Chaque tour, glyphe noir invisible (rayon 2–3) : OS si tu commences ou finis ton tour dedans.",
+        "Ne finis jamais sur les cases où tu as commencé ton tour.",
+        "Ses pièges (1 case) : toute l'équipe attirée de 3 cases, glyphe révélé, +100 Puissance infini pour lui.",
+        "Début de son tour : attirance de 3 cases sur qui est en LdV, et -3 PM (Feu).",
+        "Stabilisation, Enraciné, Inébranlable ou Gravitationnel annulent pièges et attirances."
+      ],
+      "forbid": []
     },
     "4507": {
       "name": "Takomako",
-      "memo": "Invulnérable 1 tour s'il commence le sien sans allié à portée de 5 cases : gardez toujours une unité proche. +1 PM par tour, et plus il économise ses PM, plus ses dégâts Neutre augmentent. Pacifiste et Insoignable possibles. Éliminez d'abord les annexes, placez un tank."
+      "tap": [
+        "Invulnérable 1 tour si, au début de son tour, aucun de tes persos ou invocations n'est à 5 cases max.",
+        "Garde toujours une unité à 5 PO ou moins : un tank ou une invocation solide.",
+        "Tue d'abord les monstres annexes.",
+        "Les DPS gardent leurs distances et burstent vite."
+      ],
+      "warn": [
+        "+1 PM par tour, cumulable : le combat s'accélère.",
+        "Moins il bouge avant d'attaquer, plus son Neutre (10 PO, sans LdV) fait mal.",
+        "Il met Pacifiste et Insoignable, 1 tour, sur 2 cibles max.",
+        "Protège ton tank avec boucliers et réductions : soins et attaques lui seront souvent bloqués."
+      ],
+      "forbid": []
     },
     "4532": {
       "name": "Homard Medali",
-      "memo": "Si son Télépunch (2 à 5 PO) touche un perso ou une invocation, il devient invulnérable sans limite : un seul coup au contact annule cela. Il gagne de la puissance à chaque tour : tuez-le vite. Restez hors de 2-5 PO ou gardez un attaquant mobile."
+      "tap": [
+        "Pas d'invulnérabilité au départ.",
+        "Si Télépunch (2–5 PO) touche un joueur ou une invocation, il passe invulnérable sans fin.",
+        "Un coup au CàC (sort ou arme) retire aussitôt cette invulnérabilité.",
+        "Garde un tapeur mobile prêt à aller au CàC. Tue-le vite."
+      ],
+      "warn": [
+        "Il gagne de la Puissance infinie à chaque début de tour.",
+        "Télépunch : vol de vie Air + téléportation/coop.",
+        "Ses attaques repoussent et retirent des PM.",
+        "Évite de rester à 2–5 PO de lui."
+      ],
+      "forbid": ["Placer des invocations à portée de Télépunch."]
     },
     "4622": {
       "name": "Roi Camole",
-      "memo": "Il gagne de la Puissance si des Cactrucs sont présents, et ceux-ci ripostent quand on les frappe au contact. Son contact le rend invisible 1 tour : tenez-le à plus de 7 cases avec retrait PM ou blocage. Attaquez les Cactrucs uniquement à distance."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Garde-le à plus de 7 cases avec retrait PM ou blocage.",
+        "Sans toucher personne au CàC, il ne devient jamais invisible."
+      ],
+      "warn": [
+        "À chaque début de tour, +Puissance tant que des Cactrucs sont en jeu.",
+        "Ses Cactrucs ripostent quand on les tape au contact : tape-les seulement à distance.",
+        "Tous les 2 tours au CàC : frappe Terre, recule de 4 cases, puis invisible 1 tour.",
+        "Il échange de place à 5 PO, et tape Air en croix à 5 PO.",
+        "Il met un malus de dégâts subis et invoque un Cactruc."
+      ],
+      "forbid": ["Attaquer un Cactruc en lui étant collé."]
     },
     "4734": {
       "name": "Khepricorne",
-      "memo": "Invulnérable : un coup, même nul, le rend vulnérable 3 tours dès son prochain tour, et une Boule Puante est invoquée. Maintenez-la à 10 PO maximum de lui, sinon environ 750 Feu pour l'équipe. Elle explose à la fin : fuyez-la, et restez à 6 PO de lui."
+      "tap": [
+        "Invulnérable au début.",
+        "Frappe-le une fois (même 0 dégât) : vulnérable 3 tours dès le début de son prochain tour.",
+        "Fais-le quand tes boosts sont prêts."
+      ],
+      "warn": [
+        "En passant vulnérable, il invoque une Boule Puante.",
+        "Boule et Khepricorne séparés de plus de 10 PO : ~750 Feu sur toute l'équipe.",
+        "Garde la Boule à 10 PO ou moins de lui.",
+        "Au terme des 3 tours, explosion Feu de la Boule (cercle 2) : éloigne-toi d'elle avant.",
+        "Malus PA/PO si tu es à plus de 6 PO : reste à 6 PO ou moins.",
+        "Vulnérable, il devient intaclable, encaisse moins, gagne PM et fuite ; au CàC, il te repousse d'1 case."
+      ],
+      "forbid": []
     },
     "4737": {
       "name": "Ka'Youloud",
-      "memo": "Phases selon sa vie : Triple œil jusqu'à 70 %, puis Double œil, puis Monocle. Fortes résistances et gros soins : emmenez du retrait PA massif (il n'esquive que 50 en PA), de l'érosion et des débuffs. Pesanteur bloque ses téléportations."
+      "tap": [
+        "Pas d'invulnérabilité. Phases selon ses PV : Triple œil (70 %+), Double œil, Monocle.",
+        "Viens avec érosion et débuff contre ses rés. et ses soins.",
+        "Gros retrait PA (Xélor, Féca) : 50 esquive PA seulement, à 2 PA/tour il ne fait presque rien.",
+        "Entrave ses PM ; Pesanteur bloque ses téléportations."
+      ],
+      "warn": [
+        "Mâche Ouille : grosse zone au CàC + vol de vie, et 25–50 % de rés. même lancé dans le vide.",
+        "Double œil : gros soins.",
+        "Pas-sage le téléporte. Déjection : malus de rés.",
+        "Il retire PM, PA et PO."
+      ],
+      "forbid": []
     },
     "4744": {
       "name": "Tal Kasha",
-      "memo": "Vulnérable après avoir débuté un tour sur 3 glyphes distincts ; un glyphe naît sous chaque monstre tué. Elle tape à travers les monstres alignés avec vous. Retirer 1 PM l'échange avec vous. Deux morts sur la même case le même tour suppriment un monstre pour de bon."
+      "tap": [
+        "Invulnérable tant qu'elle n'a pas débuté un tour sur 3 glyphes différents.",
+        "Chaque monstre tué laisse un glyphe sous lui, puis revient.",
+        "1 retrait PM sur elle = vous échangez de place (1 fois/tour). Ça, ou un Pandawa, l'amène sur les glyphes.",
+        "Délockée une fois, elle reste vulnérable jusqu'à la fin.",
+        "Supprimer un monstre pour de bon : tues-en 2 différents sur une même case, dans un même tour."
+      ],
+      "warn": [
+        "Taper un monstre colle Maudification au plus proche : -50 % dégâts à distance, -2 PM.",
+        "Do Pou retire la Maudification."
+      ],
+      "forbid": [
+        "Rester aligné avec un monstre : elle tape à travers toutes ses doublures en ligne."
+      ]
     },
     "4803": {
       "name": "Comte Razof",
-      "memo": "Résistances de 100 %, réduites de 20 % par invocation mobile en vie en fin de tour. La Minikrone invulnérable est dangereuse : sa mort coûte -20 % de résistances et -2 PA à l'équipe, et son glyphe noir ôte 2 PM. Séparez-la de Razof et entravez ses PM."
+      "tap": [
+        "Pas d'invulnérabilité, mais 100 % de rés. de base.",
+        "Chaque invocation non statique encore en vie quand son tour finit : -20 % de rés. pour lui (1 tour).",
+        "La Minikrone compte aussi.",
+        "À distance, tue Viandargh et Crâmbo, puis Nemroz (il pose un piège invisible -PA/-PO)."
+      ],
+      "warn": [
+        "Une Minikrone invulnérable est donnée au plus proche.",
+        "Minikrone finit sur son glyphe noir : toute l'équipe -2 PM et 50 % d'érosion, 1 tour.",
+        "Minikrone qui débute son tour au CàC d'un ennemi : alliés -600 Puissance, 1 tour.",
+        "Sépare Razof et la Minikrone, et entrave les PM de Razof.",
+        "Il frappe fort à 15 PO, vole 6 PM, et met Pesanteur et Affaibli."
+      ],
+      "forbid": [
+        "Laisser mourir la Minikrone : -20 % rés. et -2 PA à toute l'équipe jusqu'à la fin."
+      ]
     },
     "4816": {
       "name": "Shushu Debruk'Sayl",
-      "memo": "Invulnérable : au début de son tour il vole 3 PA par entité proche (3 cases). Dès 16 PA, il perd l'invulnérabilité 2 tours ; à 20 PA, il se soigne à fond. Placez juste deux alliés ou invocations dans son rayon pour atteindre 17 PA."
+      "tap": [
+        "Invulnérable dès le T1. Il a 11 PA au départ (Siphonage élémentaire).",
+        "Début de son tour : -3 PA volés à chaque entité à 3 cases ou moins.",
+        "À 16 PA ou plus : Assimilation d'énergies, et vulnérable 2 tours.",
+        "Place pile 2 entités à 3 cases max de lui avant son tour (alliés ou invocations) : 11 + 6 = 17 PA."
+      ],
+      "warn": ["Dose tes invocations à côté de lui : 2 suffisent (16 à 19 PA)."],
+      "forbid": [
+        "Le laisser monter à 20 PA (3 entités ou plus) : Mue démoniaque, soin à 100 %, gros boosts, téléportation."
+      ]
     },
     "4834": {
       "name": "Predagob",
-      "memo": "Redevient invisible à chacun de ses tours ; un dégât le révèle. Si vous finissez collé à lui alors qu'il est invisible, vous mourez. Estimez sa position avec ses PM (10) et révélez-le par zone. Glyphe gravita ou obstacles le bloquent. Ne finissez jamais au contact à l'aveugle."
+      "tap": [
+        "Pas d'invulnérabilité, mais il redevient invisible à chaque début de son tour.",
+        "Un seul dégât le rend visible, jusqu'à son tour suivant.",
+        "Compte les PM qu'il a pu faire depuis sa dernière cible, puis révèle-le aux sorts de zone."
+      ],
+      "warn": [
+        "10 PM, mais aucun sort de Bond.",
+        "Début de son tour : tue ses invocations collées à lui et pousse en croix.",
+        "Glyphe gravitationnel (Féca) et obstacles statiques (Cawotte) le bloquent bien.",
+        "Pas révélé ? Éloigne toute l'équipe des cases où il peut être."
+      ],
+      "forbid": ["Finir ton tour collé à lui tant qu'il est invisible : OS."]
     },
     "4882": {
       "name": "Anerice la Shushess",
-      "memo": "Résilience vampyrique : -90 % de dégâts. Approcher à 1-3 PO vous transforme en Goule, ce qui augmente ses dégâts subis de 150 %. Tuez d'abord la Kérigoule avant le tour 2, restez à plus de 5 PO du Gouligane et du Goultime. Le retrait PM est très efficace."
+      "tap": [
+        "Pas d'invulnérabilité, mais Résilience vampyrique : -90 % de dégâts reçus.",
+        "Chaque Goule baisse cette réduction.",
+        "Focus 1 : la Kérigoule avant T2 (elle partage les dommages).",
+        "Option A : reste hors de 1–3 PO, joue érosion + poussée sans devenir Goule.",
+        "Option B : fais de tes invocations/persos des Goules, et focus un monstre à la fois."
+      ],
+      "warn": [
+        "S'approcher à 1–3 PO d'elle te transforme en Goule.",
+        "Goule : +150 % de dégâts subis.",
+        "Elle se téléporte collée aux Goules pour taper en zone.",
+        "1re attaque sur une Goule : toutes les Goules avancent de 3 cases.",
+        "Reste à plus de 5 PO du Gouligane. Tiens-toi aussi loin du Goultime.",
+        "Retrait PM (Enutrof, Féca) très efficace."
+      ],
+      "forbid": []
     },
     "4949": {
       "name": "Jérart Dupaindur",
-      "memo": "Sa Bouteille de Pandabsynthe offre +80 % de résistances sur 10 cases : détruisez-la dès l'invocation. Elle attire en étoile de 4 cases : évitez lignes, diagonales et contact. Tournée générale la remet à pleine vie si elle touche : frappez Jérart pendant la fenêtre libre."
+      "tap": [
+        "Pas d'invulnérabilité, mais sa Bouteille de Pandabsynthe le protège.",
+        "Bouteille : +80 % rés. (jusqu'à 95 %+), -4 PM et Pesanteur, sur un rayon de 10 cases.",
+        "Tue la Bouteille dès son invocation, puis burst Jérart dans la fenêtre.",
+        "En groupe, gère d'abord les monstres annexes."
+      ],
+      "warn": [
+        "Appel de la bouteille : début de son tour et du tour de la Bouteille, attirance de 4 cases en étoile.",
+        "Étoile = lignes et diagonales : ne finis jamais ainsi placé.",
+        "Tournée générale : il se propulse (zone Terre) ; s'il touche, la Bouteille revient à 100 %."
+      ],
+      "forbid": ["Rester au contact de la Bouteille."]
     },
     "4953": {
       "name": "Le Fantôme Braïdeur",
-      "memo": "-75 % de dégâts à distance et Pesanteur pour tous : combattez en mêlée. Ne vous alignez pas (poussée de 6 cases) et espacez-vous (-4 PM en zone). À 50 % PV, trois copies apparaissent, ignorez-les. Gardez un burst pour juste avant ce seuil."
+      "tap": [
+        "Pas d'invulnérabilité, mais -75 % de dommages subis à distance : joue en mêlée.",
+        "À 50 % PV, elle invoque 3 copies (réinvoquées dès qu'on les tue) : ignore-les, focus la vraie.",
+        "Garde tes gros bursts pour juste avant 50 % PV."
+      ],
+      "warn": [
+        "Pesanteur permanente pour tout le monde.",
+        "Intaclable. Qui finit à son CàC est repoussé d'1 case.",
+        "Sorts à 12 PO max : ligne Feu qui te repousse de 6 cases. Ne t'aligne pas.",
+        "Zone cercle 2 Terre/Eau à -4 PM : espacez-vous.",
+        "Tous les 3 tours : désenvoûtement Terre."
+      ],
+      "forbid": []
     },
     "4967": {
       "name": "Ilyzaelle",
-      "memo": "À 75 % puis 50 % PV, elle devient alliée et invulnérable 2 tours. Aux tours 3, 6, 9, elle ramène l'équipe de 10 cases, vue ou non : planquez-vous. Inutile de la tuer : 2 tours après les 50 %, elle élimine les monstres restants et vous gagnez. Laissez-en un vivant."
+      "tap": [
+        "Vulnérable en phase ennemie.",
+        "À 75 % et 50 % PV : invulnérable et alliée 2 tours, puis invulnérable 1 tour en redevenant ennemie.",
+        "Tomber à 0 PV ne la tue pas : 2 tours après son passage sous 50 %, elle tue tous les monstres restants.",
+        "Retrait PM sans dégâts ; pousse les monstres dans son glyphe (+400 % dmg pour les joueurs / 15 000 mobs)."
+      ],
+      "warn": [
+        "Au T3, au T6, au T9… : Vers les ténèbres, toute l'équipe attirée de 10 cases, sans LdV.",
+        "Donc T2, T5, T8… : cache-toi derrière obstacle, Cawotte ou Stabilisation.",
+        "Tous les 3 tours, elle invoque des Brulâmes (+300 % vitalité)."
+      ],
+      "forbid": [
+        "Tuer le dernier monstre avant son OS : garde-en au moins 1 vivant pour la victoire."
+      ]
     },
     "5074": {
       "name": "Vashkiwi",
-      "memo": "Chaque tour il invoque une Fontaine Laiteuse invulnérable (max 2, durée 2 tours) qui pose un glyphe bleu. Il empoisonne chaque joueur et ses voisins à 2 cases : espacez-vous. Aucun retrait PA/PM (attirance de 4 cases, +4 PA aux alliés). Restez à plus de 5 PO des Fontaines."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Tape en Feu ou Eau.",
+        "Désenvoûte ses boucliers et réductions."
+      ],
+      "warn": [
+        "Chaque tour, elle invoque une Fontaine Laiteuse invulnérable (2 max), qui meurt 2 tours après.",
+        "Les Fontaines posent un glyphe bleu en damier : dégâts Eau et -100 Puissance.",
+        "Elle ne frappe jamais directement : reste à plus de 5 PO des Fontaines.",
+        "Chaque début de tour : poison Terre en zone 2 sur chaque joueur. Garde plus de 2 cases entre alliés."
+      ],
+      "forbid": [
+        "Lui retirer des PM : elle attire de 4 cases.",
+        "Lui retirer des PA : +4 PA à ses alliés."
+      ]
     },
     "5076": {
       "name": "Darma",
-      "memo": "50 % de résistance Neutre ; elle et ses alliés s'effacent un tour toutes les 4 tours. Tours impairs : quittez les glyphes verts. Tours pairs : terminez à 3 PO pile d'un monstre pour esquiver dégâts, -4 PA et Vue en Noir. Supprimez les Zoths."
+      "tap": [
+        "Pas d'invulnérabilité. 50 % de rés. Neutre : évite de taper Neutre.",
+        "Fumée Noire : réduction sur pièges et glyphes.",
+        "Chaque monstre allié lui donne ~1000 PV max de moins.",
+        "Nettoie les adds gênants (Zoths)."
+      ],
+      "warn": [
+        "Un tour sur 4 : elle et ses alliés invisibles 1 tour, -20 % de dégâts subis.",
+        "Tours impairs : glyphes verts autour des monstres, rayon 3 (Air, -6 PO). Sors-en.",
+        "Tours pairs : ~350 Neutre et -4 PA à tout joueur à plus de 3 cases d'un monstre.",
+        "Tours pairs : finis à 3 PO max d'un monstre, pile 3 idéalement.",
+        "Vue en Noir : ~300 Terre, cercle de 2 autour des monstres. À 3 PO pile, tu l'esquives."
+      ],
+      "forbid": []
     },
     "5077": {
       "name": "Mogligli",
-      "memo": "Il invoque Bagarra, Balours ou Mulibre, invulnérables tout le combat : ne gâchez aucun PA dessus. Frappez Mogligli seul à distance. Sa poussée de 6 cases en demi-cercle peut vous coincer contre un mur ; Balours retire PM et Fuite et met Pesanteur."
+      "tap": ["Pas d'invulnérabilité : burst Mogligli seul, à distance."],
+      "warn": [
+        "Il invoque au hasard Bagarra, Balours ou Mulibre, invulnérables tout le combat.",
+        "Elles boostent les PB, échangent de place, ou mettent Pesanteur et retrait PM.",
+        "Balours retire PM et Fuite, et met Pesanteur.",
+        "Feu en mêlée ; à distance, Terre en demi-cercle : poussée de 6 cases + Indéplaçable.",
+        "Il se booste en PM, Tacle et Fuite, et révèle l'invisibilité.",
+        "Garde tes distances, sans finir bloqué contre un mur ou en mêlée."
+      ],
+      "forbid": ["Dépenser un seul PA sur Bagarra, sur Balours ou sur Mulibre."]
     },
     "5081": {
       "name": "Glandaf l'Aigri",
-      "memo": "Au contact, il siphonne vos PA ; au début de son tour, il retire de la PO à qui est à 3 cases ou moins. Son sort Terre à exactement 4 PO érode et amplifie les dégâts. Restez au-delà de 4 PO et éliminez ses alliés pour réduire ses boosts."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Joue à distance, à plus de 4 PO.",
+        "Tue ses alliés d'abord : moins de boosts de zone."
+      ],
+      "warn": [
+        "Au contact : vol de PA et repoussement en croix.",
+        "Début de son tour : -PO pour chaque joueur à 3 cases max.",
+        "Sort Terre à 4 PO pile : érosion et dommages subis augmentés. Évite cette distance.",
+        "Zone Feu, cercle de 3 cases.",
+        "Il donne PA et PO à ses alliés."
+      ],
+      "forbid": []
     },
     "5083": {
       "name": "Crasper",
-      "memo": "Les armes ne font presque rien : jouez des sorts. Son poison Terre en cercle varie selon les PA/PM dépensés, et Hanté retire de la PO. En fin de tour, il échange sa place avec un joueur. Éliminez d'abord ses alliés."
+      "tap": ["Pas d'invulnérabilité.", "S'il a des alliés, tue-les d'abord."],
+      "warn": [
+        "Poison Terre en cercle (selon tes PA/PM dépensés) + érosion + état Hanté : dépense peu.",
+        "Hanté : -PO et tes jets aléatoires sont minimisés.",
+        "Il met Pacifiste et retire de la Fuite.",
+        "En fin de tour, il échange de place avec un joueur : ne compte pas sur un placement fixe."
+      ],
+      "forbid": ["L'attaquer à l'arme : dégâts quasi nuls. Uniquement des sorts."]
     },
     "5084": {
       "name": "Carter le Pillard",
-      "memo": "Invulnérable à distance : frappez en mêlée. Statique. Son glyphe marron grandit d'1 case par tour et cumule les malus ; ne finissez pas dans le bleu (dégâts Eau, tour passé). Un monstre marqué du glyphe marron transfère les dégâts à Carter. Tuez-le vite."
+      "tap": [
+        "Invulnérable à distance : frappe-le en mêlée et burst vite.",
+        "Statique : 0 PM, indéplaçable.",
+        "Ennemi marqué par son glyphe marron (sacrifice) : le frapper envoie les dégâts sur Carter.",
+        "Le transfert marche seulement sur les monstres marqués d'origine, pas sur un monstre que tu y déplaces."
+      ],
+      "warn": [
+        "T1 : glyphe autour de lui, +1 case par tour, malus cumulables en Puissance, Rés. et PO.",
+        "Évite le centre du glyphe marron. Tue-le avant que ce glyphe soit ingérable."
+      ],
+      "forbid": ["Finir ton tour dans son glyphe bleu : dégâts Eau et tu passes ton tour."]
     },
     "5086": {
       "name": "Sans Visage",
-      "memo": "Invisible à chaque tour. Chaque perso doit le toucher d'au moins 1 dégât par tour, faute de quoi sa vitalité explose et Rage Avide peut tuer : usez de zones. Ses Bak sont invulnérables à distance. Ne le laissez pas approcher. L'érosion contre sa régénération."
+      "tap": [
+        "Invisible à chaque tour.",
+        "Chaque perso doit le toucher chaque tour, au moins 1 dégât : utilise des sorts de zone.",
+        "Érosion contre sa forte régénération."
+      ],
+      "warn": [
+        "Ses Bak sont invulnérables à distance ; au CàC, on peut les tuer.",
+        "Tue les Bak au CàC s'ils bloquent tes LdV ou glyphes.",
+        "Très dangereux au CàC ; ses coups de base portent à ~2 PO.",
+        "Tiens-le loin : retrait PM et placement."
+      ],
+      "forbid": [
+        "Laisser un perso sans le toucher : gros gain de PV, et Rage Avide monte jusqu'à l'OS (glyphe Bak surtout)."
+      ]
     },
     "5100": {
       "name": "Solar",
-      "memo": "Il alterne d'état toutes les 3 tours ; Nadir, vulnérable, arrive au tour 10. Le sort de quête Nécronyx avance son cycle d'un cran. Lancez-le sur lui juste avant le coup final, sans quoi toute l'équipe meurt."
+      "tap": [
+        "Il change d'état un tour sur 3. Vulnérable en Nadir au T10.",
+        "Lance-lui Nécronyx (sort de quête) : son cycle avance d'1 tour.",
+        "Prépare ton burst pour la phase vulnérable."
+      ],
+      "warn": [],
+      "forbid": ["L'achever sans Nécronyx juste avant le coup de grâce : OS de toute l'équipe."]
     },
     "5110": {
       "name": "Bethel Akarna",
-      "memo": "Invulnérable. Détruisez le Monolithe au contact : le Dagon devient allié et lui seul frappe Bethel, en mêlée. Nécronyx doit toucher chaque monstre, Bethel compris, avant sa mort. Dès le tour 2, restez à moins de six PO d'un monstre. Relancez Nécronyx sur Bethel toutes les 3 tours dès le premier."
+      "tap": [
+        "Invulnérable.",
+        "Détruis le Monolithe au CàC (invulnérable à distance) : le Dagon passe dans ton camp.",
+        "Le Dagon est le seul à pouvoir taper Bethel, au CàC (~1000/tour) : soigne, place et booste-le."
+      ],
+      "warn": [
+        "Le glyphe en bord de map : -100 PM et Pesanteur.",
+        "Monolithe mort : énorme glyphe de Bethel, qui frappe, -4 PA et -2 PM.",
+        "Dès T2, finis ton tour avec un monstre à moins de 6 PO, sinon ils se boostent.",
+        "Nécronyx Bethel au T1, puis un tour sur 3 ; sinon son sort te pousse, souvent dans le glyphe."
+      ],
+      "forbid": ["Tuer un monstre, Bethel compris, sans l'avoir Nécronyx : OS."]
     },
     "5319": {
       "name": "Dazak Martegel",
-      "memo": "Sa résistance dépasse 100 %. Dès Nimpatience 3, chaque poussée ou attirance l'abaisse de 5 %, mais un dégât de poussée l'augmente de 10 % : poussez sans le cogner. Il monte en Nimpatience tant qu'il ne frappe personne, alors évitez sa mêlée. Il booste ses alliés : éliminez-les."
+      "tap": [
+        "Plus de 100 % de rés.",
+        "Chaque tour sans toucher personne lui ajoute de la Nimpatience : reste hors de sa mêlée.",
+        "En Nimpatience 3, chaque poussée ou attirance lui retire 5 % de rés. Garde ces sorts pour ce moment."
+      ],
+      "warn": [
+        "Grosse frappe en mêlée : 40 % d'érosion, -10 % rés.",
+        "Dès T2, tous les 2 tours : téléportation à 5 PO en ligne.",
+        "Dès T3, tous les 2 tours : +2 PM et 1500 PB aux autres monstres. Tue-les vite."
+      ],
+      "forbid": ["Lui infliger des dommages de poussée (contre un obstacle) : +10 % rés."]
     },
     "5666": {
       "name": "Prêtresse de Kao",
-      "memo": "Invulnérable jusqu'à la destruction de 3 Éclats Kao. Frapper un Éclat donne Chocolathée, qui renforce les monstres : tuez-le en un coup ou aux poisons. Un Éclat seulement à la fois. Les paliers franchis restent valides si elle en réinvoque un, un seul suffit alors."
+      "tap": [
+        "Invulnérable au début (Artisanat du Kao).",
+        "Détruis 3 Éclats Kao, un par palier (I, II, III) : elle devient vulnérable.",
+        "Tue chaque Éclat d'un seul coup ou aux poisons, sinon il meurt seul après 2 tours.",
+        "Paliers I–III acquis : si un Éclat revient plus tard, en tuer 1 suffit à la redélock."
+      ],
+      "warn": [
+        "Tant qu'un Éclat vit : Prêtresse intaclable, et -50 % de dégâts sur les monstres.",
+        "Un Éclat à la fois, puis 2 tours avant le suivant.",
+        "Frapper un Éclat sans le tuer = Chocolathée (3 tours, indébuffable).",
+        "Chocolathée booste les monstres, et Cloches du Kao (tours impairs) prend +50 dmg par joueur touché."
+      ],
+      "forbid": []
     },
     "5806": {
       "name": "Torkélonia",
-      "memo": "Un glyphe bleu, posé par le Lunorbe, avance d'une case par tour : frappez-la depuis ce glyphe pour la blesser. Son meurtrier meurt aussi, sauf en Nouvelle Lune ou par invocation. En Nouvelle ou Pleine Lune, un monstre tué se soigne entièrement. Éliminez les sbires avant ces phases."
+      "tap": [
+        "Le Lunorbe place un glyphe bleu qui tourne d'1 case par tour.",
+        "Entre dans le glyphe et fais des dégâts sans en sortir pendant l'attaque : délock.",
+        "Chaque coup sur le Lunorbe déplace le glyphe d'un cran.",
+        "Achève Torkélonia en Nouvelle Lune, ou en sacrifiant une invocation."
+      ],
+      "warn": [
+        "Celui qui tue Torkélonia meurt (OS), sauf en Nouvelle Lune ou si c'est une invocation.",
+        "Le glyphe boucle un tour complet : -1 PA et -1 PM, infini.",
+        "Tue les sbires d'abord, Alashasss en 1er pour couper les soins.",
+        "Chaque mort donne pour toujours son bonus lunaire aux survivants.",
+        "Pandawa tank, retrait PA ou PM utiles."
+      ],
+      "forbid": [
+        "Tuer un monstre en Nouvelle ou Pleine Lune : soin à 100 % et invulnérable 1 tour."
+      ]
     },
     "5955": {
       "name": "Servitude",
-      "memo": "Il renvoie les dégâts sauf sous Traître (finir sur un glyphe blanc, puis frapper un allié). Frappez l'Armécréante au moins une fois avant son tour, sinon un Iopprimé apparaît. À 1 PV il se soigne de 25 % : Insoignable plus poison juste avant. Les poisons ignorent le renvoi."
+      "tap": [
+        "Il renvoie les dégâts, sauf si tu es Traître.",
+        "Finis sur un glyphe blanc : Traître 1. Tape un allié pour monter jusqu'à 5 cumuls.",
+        "Chaque ligne de dégâts consomme 1 cumul.",
+        "Les poisons ignorent le renvoi.",
+        "À 1 PV : rollback et soin de 25 %. Juste avant ce seuil, pose Insoignable + poison.",
+        "Ça annule le soin de Phase 3 et l'achève au début de son tour."
+      ],
+      "warn": [
+        "Tous les 2 tours, il invoque une Armécréante (5500 PV).",
+        "Frappe l'Armécréante au moins 1 fois avant son tour (tue-la si possible).",
+        "Domestication renvoie sa cible à son point d'apparition. Pesanteur ou Stabilisation contrent.",
+        "À 50 % PV ou moins : échange Tyrannie."
+      ],
+      "forbid": ["Laisser l'Armécréante sans aucun coup : elle invoque un Iopprimé dévastateur."]
     },
     "5990": {
       "name": "Misère",
-      "memo": "Invulnérable au tour 1, puis 1 tour à 50 % PV quand elle monte sur son vautour. Elle attire toute la carte à son tour et à chaque dégât reçu. Sous 25 % PV, restez loin. Retrait PM et Pesanteur dès le palier 3. Faites purger Dakhma par un allié, avec Flamiche par exemple."
+      "tap": [
+        "Invulnérable au T1.",
+        "À 50 % PV, elle monte sur son vautour : invulnérable 1 tour (jusqu'au tour du joueur qui a passé le seuil).",
+        "Surveille l'ordre d'initiative à ce passage.",
+        "Tape en grosses mono-lignes."
+      ],
+      "warn": [
+        "Attraction Vénale : toute la map attirée au début de son tour, et à chaque ligne de dégâts subie.",
+        "Distance attirée : de 1 à 4 cases selon son palier de PV.",
+        "Balance-Fléau : -200 Puissance volés, sans limite de durée.",
+        "Palier 3 : sur son vautour, +4 PM et intaclable. Retrait PM et Pesanteur cruciaux.",
+        "Sous Collecte, coupe la LdV avec ses monstres.",
+        "Dakhma : -100 PA/PM, invulnérable 1 tour. Fais taper l'allié touché (ex. Flamiche) pour le purger.",
+        "Sous 25 % PV, garde tes distances : attirance de 4 cases, et un tour sur 3, Coopération 8 PO sans LdV."
+      ],
+      "forbid": []
     },
     "6014": {
       "name": "Guerre",
-      "memo": "Invulnérable et immobile quand ses compagnons sont encore là. Seule, elle donne Brave à un joueur, qui peut la frapper à répétition. À 80, 60, 40 et 20 % PV, une arme géante apparaît : détruisez-la avant le tour de Guerre. Contre son tacle, mieux vaut la téléportation que la Fuite."
+      "tap": [
+        "Invulnérable et indéplaçable tant qu'un compagnon vit : nettoie tous les monstres d'abord.",
+        "Seule, elle met Brave (2 tours, indébuffable) à 1 joueur.",
+        "Le joueur Brave est le seul à pouvoir multi-taper : il DPS en priorité."
+      ],
+      "warn": [
+        "Phase 2 (Brave) : +2 PM, +200 Tacle, +200 Fuite.",
+        "À 80, 60, 40 et 20 % PV : arme géante à 2 PO ; tant qu'elle vit, elle booste Guerre.",
+        "Tue chaque arme avant le tour de Guerre.",
+        "240 Tacle (plus en Brave) : il faut ~500 Fuite pour fuir. Prends des sorts de TP."
+      ],
+      "forbid": ["Taper plus d'1 ligne si tu n'es pas le joueur Brave."]
     },
     "6026": {
       "name": "Corruption",
-      "memo": "Peau pourrissante : -90 % de dégâts finaux. Un soin réel sur une cible à son contact le fait descendre de monture 3 tours : c'est là qu'on frappe. Au-delà de 3 maladies, phase Germinal : éliminez le Nheur'Gueule et soignez trois fois la victime. Le Kissiphrot punit chaque coup."
+      "tap": [
+        "Pas de palier en % PV : il alterne Monture et À pied.",
+        "Soigne vraiment (ou vole de la vie sur) une cible à son CàC : il descend de monture 3 tours.",
+        "Ce soin le repousse d'1 case. Burst pendant les 3 tours où il est à pied."
+      ],
+      "warn": [
+        "Kissiphrot Sipique : chaque coup te vaut ~1400 poison Terre, cumulable.",
+        "Peau pourrissante : dmg finaux -90 %, et -10 % PV par tour dès T2.",
+        "Plus de 3 maladies cumulées : Phase Germinal (+200 % dmg subis, Nheur'Gueule invoqué).",
+        "Sortir de Germinal : tue le Nheur'Gueule et soigne 3 fois le joueur touché.",
+        "Sur monture, il pose des glyphes Bouillon de culture."
+      ],
+      "forbid": ["Sur monture, retirer Peau pourrissante aux persos non-DPS."]
     },
     "6472": {
       "name": "Roi Imagami",
-      "memo": "Aux paliers 75 %, 50 % et 35 % de vie, il devient Lotus : enraciné, invulnérable 5 tours, PV remontés à fond, et il invoque la Reine que le joueur le plus proche contrôle. Tuez-la avec l'un de ses sorts pour abréger. Tous les 3 tours, placez-vous au centre de ses glyphes en croix, sinon 700 dégâts."
+      "tap": [
+        "À 75, 50 et 35 % de ses PV : forme Lotus, enraciné et invulnérable 5 tours.",
+        "Il invoque alors la Reine, jouée par le joueur le plus près : tape fort et booste-toi avec elle.",
+        "Tue la Reine avec l'un de ses propres sorts : plus besoin d'attendre les 5 tours."
+      ],
+      "warn": [
+        "Pendant le Lotus, ses PV remontent à 100 %.",
+        "Chaque monstre à 10 % PV invoque un monstre : le tuer en 4 tours max permet d'achever le 1er.",
+        "Un tour sur 3, glyphes en croix : sois au centre quand il joue, sinon 700 dégâts.",
+        "Quand le Lotus finit, s'il est toujours dans son glyphe, les monstres dedans meurent."
+      ],
+      "forbid": []
     },
     "6478": {
       "name": "Reine Amirukam",
-      "memo": "Aux seuils 75, 50 et 35 % PV, elle adopte la forme Lotus : enracinée, invulnérable 5 tours, PV remontés à 100 %. Elle invoque alors le Roi, que le joueur le plus proche dirige. Tuez-le avec l'un de ses sorts pour abréger. Vous pouvez nettoyer les vagues grâce à cet allié."
+      "tap": [
+        "À 75, 50 et 35 % de ses PV : forme Lotus, enracinée et invulnérable 5 tours.",
+        "Elle invoque alors le Roi, joué par le joueur le plus près : nettoie les vagues avec lui.",
+        "Tue le Roi avec l'un de ses propres sorts : plus besoin d'attendre les 5 tours."
+      ],
+      "warn": [
+        "Pendant le Lotus, elle remonte à 100 % PV.",
+        "Chaque monstre à 10 % PV invoque un monstre : le tuer en 4 tours max permet d'achever le 1er.",
+        "Quand le Lotus finit, si elle est toujours dans son glyphe, les monstres dedans meurent."
+      ],
+      "forbid": []
     },
     "6654": {
       "name": "Kabahal",
-      "memo": "Invulnérable face aux joueurs : seuls ses Bras démoniaques le blessent. Finir sur une rune empêche un bras de surgir et vous donne la main sur eux. À cinq bras vivants, l'équipe meurt ensuite. Frappez-le en Neutre pour baisser sa résistance puis envoyez les Bras ; visez avant le tour 7."
+      "tap": [
+        "Invulnérable face aux joueurs, 50 % de rés. partout.",
+        "Seuls les Bras démoniaques invoqués lui font des dégâts.",
+        "Finis sur une rune : pas de nouveau bras, et tu contrôles les Bras.",
+        "Place ou tacle Kabahal (Pandawa) entre les Bras et les runes.",
+        "Tape-le en Neutre pour baisser sa rés. Neutre, puis frappe avec les Bras. Tue-le au T7 max idéalement."
+      ],
+      "warn": [
+        "Vagues dès T5, puis tous les 2 tours.",
+        "Boosts de +30 % dmg en alternance.",
+        "Aplatissement Démoniaque sur tes Bras baisse leurs PV : tues-en un avant d'arriver à 5."
+      ],
+      "forbid": [
+        "Laisser 5 Bras démoniaques en même temps : Ch'Tyx, OS de toute l'équipe au tour suivant."
+      ]
     },
     "6792": {
       "name": "L'Éternel Conflit",
-      "memo": "Invulnérable. Abattre Bonraphin le rend vulnérable à distance, abattre Brâklotin en mêlée. Il reste au-dessus de 20 % PV jusqu'à l'État X, déclenché à 10 Colère et 10 Haine, que vous baissez en tapant les diablotins. Prévoyez un burst contre le bouclier pour conclure."
+      "tap": [
+        "Invulnérable.",
+        "Tue Bonraphin (invulnérable à distance) : il devient vulnérable à distance.",
+        "Tue Brâklotin (invulnérable en mêlée) : il devient vulnérable en mêlée.",
+        "Il ne passe pas sous 20 % PV avant l'État X.",
+        "État X : fais baisser le compteur de chaque diablotin (10 chacun), 2 fois par tour chacun.",
+        "Bonraphin : tape-le à distance. Brâklotin : tape-le en mêlée.",
+        "À 10 Colère + 10 Haine : État X au tour suivant. Garde débuff et burst pour son bouclier."
+      ],
+      "warn": [
+        "État X (1 fois par combat) : tue les 2 diablotins, vulnérable 2 tours, ~9000 PB et 400 Fuite.",
+        "Il invoque aussi le Cauchemar des Ravageurs et n'a plus de seuil à 20 %.",
+        "Tombe le bouclier pour le finir sous 20 %."
+      ],
+      "forbid": ["Le laisser terminer son tour sans aucun ennemi en LdV : il invoque le Cauchemar."]
     },
     "7210": {
       "name": "Belladone",
-      "memo": "Tant qu'il reste des monstres, elle est invulnérable sur son îlot, d'où elle condamne à mort quiconque est dans sa vue. Tuez tous ses monstres pour qu'elle descende. À 50 % PV, elle remonte et les réinvoque, invulnérables 1 tour : coupez la vue puis abattez-les avant que leurs dégâts n'enflent."
+      "tap": [
+        "Invulnérable sur son îlot tant qu'il reste des monstres : tue-les tous pour la faire descendre.",
+        "Chaque monstre tué : Ensorcellement I, II, III.",
+        "Ensuite, tacle-la et bloque-la, protégé par des boucliers."
+      ],
+      "warn": [
+        "À 50 % PV : retour sur l'îlot, invulnérable, positions remises à zéro, monstres réinvoqués.",
+        "Ces monstres sont invulnérables 1 tour : coupe vite la LdV de l'îlot.",
+        "En P2, chaque début de tour : +10 % dmg finaux, -10 % rés. pour eux. Burst-les vite.",
+        "Érosion très élevée."
+      ],
+      "forbid": [
+        "Rester dans sa LdV quand elle est sur l'îlot : Glyphe de condamnation, tu meurs en début de tour."
+      ]
     },
     "7219": {
       "name": "Barbéryl Clochecuivre",
-      "memo": "Pas invulnérable. Le premier allié blessé du tour porte Clochecuivre : elle échangera avec lui ensuite (-100 PM) sauf si vous la touchez au contact. Chaque déplacement lui donne +20 % de résistances. Pesanteur et retrait PM bloquent ses échanges ; supprimez vite les Nimbos."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Garde-la sous Pesanteur + retrait PM pour bloquer échanges et bond.",
+        "Tue vite les Nimbos."
+      ],
+      "warn": [
+        "Le 1er allié qui prend des dégâts dans le tour reçoit Clochecuivre.",
+        "Au tour suivant, elle échange avec lui : -100 PM, 1 tour. Tes placements sautent.",
+        "Pour l'empêcher : tape-la au CàC (une invocation suffit), ou Pesanteur/Enraciné/Indéplaçable.",
+        "Ces états marchent sur elle ou sur la cible.",
+        "Nimpatience : +1 par ligne de dégâts d'un monstre, 2 max par tour.",
+        "Nimpatience III (1 fois) et V (1 fois/tour) : sort dévastateur.",
+        "Chaque déplacement lui donne +20 % rés. (2 tours)."
+      ],
+      "forbid": []
     },
     "7222": {
       "name": "Cire Momore",
-      "memo": "Vulnérable uniquement quand l'un de vous se tient à 2 PO ou moins. Entrez, frappez, ressortez : celui qui reste à portée au début de son tour meurt. Toute l'équipe meurt au tour 25. Évitez les invocations en masse, il s'en nourrit. Visez 50 % de résistance Feu et un gros burst."
+      "tap": [
+        "Invulnérable, sauf quand un de tes persos est à 2 PO max de lui.",
+        "Âmes Hurlantes : -1 PM, Pesanteur ; ou, sous 80 % PV, Indéplaçable.",
+        "Dès que plus personne n'est à 2 PO, il repasse invulnérable.",
+        "Hit-and-run : entre à 2 PO, tape, puis sors (portails Eliotrope, Pandawa…).",
+        "Don de PM ou Dofus Abyssal pour compenser le -1 PM."
+      ],
+      "warn": [
+        "Début de son tour : OS de tout perso à 2 PO ou moins.",
+        "T25 : OS de toute l'équipe. Gros burst avant.",
+        "Briselâme : 15 % d'érosion.",
+        "Prévois ~50 % rés. Feu."
+      ],
+      "forbid": ["Spammer des invocations : il se booste et se soigne dessus."]
     },
     "8037": {
       "name": "Déchireuse",
-      "memo": "Invulnérable au départ : frappez 5 fois le monstre de saison et placez cible et boss près de l'Autel de Chasse. Sa téléportation au contact tue à la 2e fois sur le même joueur : bloquez ses lignes de vue. Retirez-lui des PM. À 1 PV elle se soigne à fond ; gardez un burst."
+      "tap": [
+        "Invulnérable au départ.",
+        "Délock par l'Autel de Chasse selon la saison : tape 5 fois le monstre saisonnier.",
+        "Puis place la cible ou le boss près de l'Autel.",
+        "Pas d'invulnérabilité entre P1 et P2 : gros burst pour l'OS juste avant 1 PV."
+      ],
+      "warn": [
+        "Elle se téléporte au CàC d'un joueur qu'elle voit, Pesanteur ou pas.",
+        "2e téléportation sur le même joueur : OS.",
+        "Coupe ses LdV : invocations, arbres, balises, tourelles.",
+        "Retrait PM indispensable. Brutank (partage de dommages) est désenvoûtable.",
+        "À 1 PV : soin à 100 % (passe érosion et insoignable), puis Barbarisme (Lourd)."
+      ],
+      "forbid": []
     },
     "8047": {
       "name": "Vénérable Endormi",
-      "memo": "Invulnérable tant qu'il dort : tuez sa Monture ou rendez Alerté un monstre à 3 PO ou moins. Vagues aux tours 1, 6, 11, 16 et 21. Ne l'éveillez qu'une fois les vagues finies. À mi-vie, Gare au Gorille (+20 % dégâts finaux) et la Monture revient. Pesanteur bloque sa téléportation."
+      "tap": [
+        "Invulnérable en phase Endormi.",
+        "Délock : tue sa Monture (mêmes PV max)…",
+        "…ou un monstre passe Alerté à 3 PO ou moins de lui : vulnérable 2 tours.",
+        "Nettoie les vagues avant de le réveiller : endormi, il ne joue pas (soin de 5 % PV/tour seulement)."
+      ],
+      "warn": [
+        "5 vagues : T1, T6, T11, T16, T21, invulnérables 1 tour.",
+        "Monstres Apathiques : -80 % PM et soin par tour.",
+        "Ils deviennent Alertés si on les tape à 3 PO, ou au T3.",
+        "À 50 % PV max, Gare au Gorille : dmg finaux +20 %, PO +4, Do Pou +100, ret. PA/PM +60.",
+        "En P2 (50 % PV), sa Monture revient.",
+        "Tiens-le loin : retrait PM/PO ; Pesanteur bloque sa téléportation."
+      ],
+      "forbid": []
     },
     "8063": {
       "name": "Ganos",
-      "memo": "Pas invulnérable. À 70 et 30 % PV, il passe d'une phase à l'autre (Naissance, Chasse, Repos), modifiant sorts et effets. Ses bonus montent chaque tour jusqu'à x10, et il éloigne de 20 cases le perso le plus proche. Gardez du placement et du burst pour ces seuils."
+      "tap": [
+        "Pas d'invulnérabilité.",
+        "Seuils de PV à 70 % et 30 % : burst à ces moments.",
+        "Alliés de circonstance (monstres autour) réduit sa vita et sa puissance.",
+        "Ne fais pas traîner le combat."
+      ],
+      "warn": [
+        "À chaque seuil, il change d'état : Naissance, puis Chasse, puis Repos.",
+        "Départ = saison active d'Osavora. Chaque état change sorts, éléments et effets.",
+        "Chaque tour, il cumule jusqu'à 10 fois : dmg finaux, PM, tacle, fuite, vitalité.",
+        "Chaque tour, il repousse de 20 cases le joueur le plus proche.",
+        "Frappes Eau/Terre/Air avec vol de vie ; en Chasse, dégâts quand tu te déplaces.",
+        "Garde des sorts de replacement et de coop."
+      ],
+      "forbid": []
     },
     "8378": {
       "name": "Tiama",
-      "memo": "-50 % de dégâts à distance sur la carte ; un glyphe Écho rend +50 %. Cycle de 4 tours : Flux, Jusant, Reflet, Remous. Évitez la croix de 1 autour d'un Écho et les runes Miroir brisé en fin de tour, et préparez les tours 3 et 4."
+      "tap": [
+        "Échos Hiératiques (3 salles).",
+        "Partout sur la map : -50 % de dommages à distance.",
+        "Dans un glyphe Écho, tu récupères +50 % de dommages à distance.",
+        "Les Thalassydres posent ces glyphes ; frapper un monstre aussi.",
+        "Les invocations n'ont pas ce malus à distance."
+      ],
+      "warn": [
+        "Cycle sur 4 tours. T1 Flux : attirance de 2. T2 Jusant : poussée de 2.",
+        "T3 Reflet : TP au début du tour. T4 Remous : le plus proche permute avec le plus éloigné.",
+        "Anticipe les T3 et T4 avant de finir ton tour.",
+        "Au tour d'après, explosion en croix 1 sur chaque Écho (+25 % dmg subis 2 tours, Eau = 20 % PV actuels).",
+        "Runes Miroir brisé : Eau égal à 10 % de tes PV actuels.",
+        "Modulation : à 4 joueurs, boss + 4 monstres ; en butin 8, jusqu'à 9 ennemis."
+      ],
+      "forbid": ["Finir ton tour en croix de 1 autour d'un Écho, ou sur une rune Miroir brisé."]
     },
     "8383": {
       "name": "Colère de la Protectrice",
-      "memo": "Boss fixe, 3 vagues (tours 1, 6, 11). Les Charbosaures éteints encaissent presque tout : amenez-les sur une Braise pour qu'ils s'enflamment, mais ils ne meurent qu'éteints. Dès le tour 2, l'état s'inverse à chaque tour et Brasier Primordial frappe à 2 PO des enflammés. Gardez 11 PO d'écart."
+      "tap": [
+        "Arène Vitrifiée : 3 vagues (T1, T6, T11).",
+        "Le boss est au fond, indéplaçable (0 PM), hitbox rouge sur plusieurs cases.",
+        "Charbosaures Éteints : -70 % dmg subis, 40–70 % rés.",
+        "Sur une Braise, ils passent Enflammés (2 tours) : moins de rés., mais bloqués à 1 PV.",
+        "Ils ne meurent qu'Éteints : achève-les dans cet état."
+      ],
+      "warn": [
+        "Dès T2, chaque tour, il inverse Éteint/Enflammé sur tous les Charbosaures.",
+        "Juste avant : Brasier Primordial, 1 200 Feu autour de chaque monstre Enflammé (2 PO). Éloigne-toi.",
+        "Entrer dans une Braise : Feu égal à 10 % de tes PV actuels.",
+        "Tiens-toi au-delà de 11 PO (Fournaise) : tu ne prends qu'Escarbille.",
+        "Maximise tes rés. Feu.",
+        "Vagues 2 et 3 : -25 % PV, mais 1 tour d'invulnérabilité."
+      ],
+      "forbid": ["Rester en ligne avec lui : Souffle Pourpre."]
     },
     "8394": {
       "name": "Amertume de la Psychopompe",
-      "memo": "Le boss n'arrive qu'à la vague 3. Résonance des Âmes : si un Ombrâme la lance, ses congénères à égale distance de la cible la lancent aussi, donc dispersez-vous. Occupez les glyphes Amalgâme avant tout monstre : +2 PA et -55 dégâts subis. Faible en Neutre."
+      "tap": [
+        "Puits des Ombrâmes : 3 vagues, aux T1, T6, T11. Le boss arrive à la 3e.",
+        "Vagues 2 et 3 sans malus PV.",
+        "Pas d'invulnérabilité permanente : 1 tour quand chaque vague arrive.",
+        "25 % rés. partout, 0 % en Neutre : tape Neutre.",
+        "Tue les monstres restants avant de la focus : plus d'Amalgâme artificiel."
+      ],
+      "warn": [
+        "Résonance des Âmes : lancé par un Ombrâme ou le boss…",
+        "…chaque autre Ombrâme placé à même distance de cette cible le relance aussi.",
+        "Ne laisse pas plusieurs Ombrâmes à même distance d'un allié.",
+        "Mort d'un monstre : glyphe violet Amalgâme (+20 % vita + vol de vie pour les monstres dessus).",
+        "Marche dessus avant eux : +2 PA et -55 dmg subis tout le combat (non cumulable).",
+        "Sous Amalgâme, un tour sur 3, le boss invoque ; il soigne aussi 2 alliés, PO infinie."
+      ],
+      "forbid": []
     },
     "8416": {
       "name": "Déni de la Juge",
-      "memo": "100 % de résistances et état Statue. Touchez les 4 Prismantiques pour allumer leurs Auras, puis rassemblez-les autour du Déni : Lumière Prismatique ôte 100 % de résistances 2 tours. Chaque coup les fait venir à vous. Frappez le boss pendant cette fenêtre."
+      "tap": [
+        "Ordalie des Justes, 3 salles. Rés. à 100 % partout + état Statue (indéplaçable).",
+        "Frappe les 4 types de Prismantiques : chacun active son Aura (étoile 2, 2 tours, suit le monstre).",
+        "Tortivoire : bleue. Albâtrix : verte. Marbragon : jaune. Nacréléon : rouge.",
+        "Les 4 Auras sur le Déni en même temps : Lumière Prismatique.",
+        "Lumière Prismatique : -100 % rés. 2 tours, il perd Statue. Burst.",
+        "Les monstres autour prennent aussi le -50 % rés. pendant ces 2 tours."
+      ],
+      "warn": [
+        "Frappé, un Prismantique (ou le boss) avance vers toi avec ses PM, puis les récupère (1 fois/tour).",
+        "Sers-toi de ces déplacements pour réunir les 4 types près du Déni.",
+        "Prismantique qui entre dans une Aura d'un autre type : la sienne s'active seule.",
+        "Dans une Aura, toi aussi : -50 % rés. dans l'élément."
+      ],
+      "forbid": []
     },
     "8421": {
       "name": "Fardeau de l'Historienne",
-      "memo": "Invulnérable. À chaque tour il copie la forme d'un des monstres en vie ; quand il en partage une, sa Syncrise tombe ; touchez-y un joueur ou une invocation et il reste vulnérable 3 tours. Tenter de retirer PA, PM ou PO fait avancer la forme d'un Mandragon. Formes III et IV : les moins dangereuses."
+      "tap": [
+        "Archives d'Écorce, 3 salles. Il est invulnérable ; sa forme change au seuil de 50 % PV.",
+        "Chaque début de tour, il prend la forme d'un monstre vivant : Coniféroce, Scorbois, Dracinaire, Troncaille.",
+        "S'il a la même forme qu'un autre monstre quand son tour commence : Syncrise.",
+        "Syncrise qui frappe un joueur ou une invocation : vulnérable 3 tours.",
+        "Retrait PA/PM/PO tenté : un Mandragon avance d'une forme (I, II, III, IV, puis I).",
+        "Aligne ainsi un monstre sur sa forme, puis place un allié ou une invocation dans la Syncrise."
+      ],
+      "warn": [
+        "I Coniféroce : 1 200 Terre en croix 10.",
+        "II Scorbois : 1 200 Air en croix diagonale 10.",
+        "III Dracinaire : attire de 3 en LdV.",
+        "IV Troncaille : permute avec le plus proche.",
+        "III et IV : les plus sûres pour encaisser sans les 1 200 dégâts."
+      ],
+      "forbid": []
     },
     "8426": {
       "name": "Mélancolie de la Vagabonde",
-      "memo": "Elle et les Zéphyvernes portent Vents d'Émeraude (invulnérables à distance). Un coup en mêlée ou des dommages de poussée le retirent jusqu'à leur tour. Montagne Solitaire repousse tout ce qu'elle voit selon ses PV : coupez la vue. Terre et Feu marchent bien ; prévoyez de la résistance Air."
+      "tap": [
+        "Donjon en 3 salles : Cachette du Vent Voyageur.",
+        "Boss et Zéphyvernes : Vents d'Émeraude (invulnérables à distance, intaclables, ne taclent pas).",
+        "Retire cet état jusqu'à leur prochain tour : tape en mêlée (TP en miroir, poussée de 2 autour).",
+        "Ou fais-leur des dommages de poussée (poussée de 2 autour).",
+        "Délock avant ton tour de dégâts à distance.",
+        "Faiblesses : Terre et Feu."
+      ],
+      "warn": [
+        "Montagne Solitaire : début de son tour, elle repousse toutes les entités dans sa LdV.",
+        "Recul : 4 cases à 100–70 % PV, 6 à 69–50 %, 8 à 49–30 %, rien sous 30 %.",
+        "Coupe les LdV pour réduire les dommages de poussée.",
+        "Prévois 30 %+ de rés. Air."
+      ],
+      "forbid": ["Les frapper de loin sous Vents d'Émeraude : tu es repoussé de 2 cases."]
     },
     "8427": {
       "name": "Zuhul le Gardien",
-      "memo": "Titan de 100 000 PV, invulnérable au début : tuer le Dard d'Ivoire le rend vulnérable définitivement. Tous ses sorts ont une portée infinie. Les 5 Dofus tournent sur 5 tours (Matrice, Éruption, Ouragan, Geyser, Fissure). Éloignez les deux cibles de Bourrasque Émeraude et débuffez Consécration."
+      "tap": [
+        "Titan de La Source, au Temple Bellaphone : 8 joueurs, sans modulation.",
+        "100 000 PV, 10 % rés. partout. Hitbox rouge sur plusieurs cases : collé = mêlée.",
+        "Invulnérable au début. Seuil à 20 % PV, qui saute après la Fissure d'Ébène du T5.",
+        "Tue le Dard d'Ivoire : Zuhul devient vulnérable pour de bon.",
+        "Le Dard apparaît à gauche, puis se TP gauche/droite/bas tous les 2 tours.",
+        "Débuffe Consécration : Protection Ivoire, -90 % sur la 1re attaque puis +10 % rés. 2 tours."
+      ],
+      "warn": [
+        "PO infinie pour tous ses sorts.",
+        "Cycle des 5 Dofus : Matrice Turquoise au T1, Éruption Pourpre au T2, Ouragan Émeraude au T3.",
+        "Geyser Ocre au T4, Fissure d'Ébène au T5 ; le cycle reprend 2 tours après.",
+        "Calcination : 1 000 Feu, puis poison de 1 000 sur 2 tours.",
+        "Typhon pose Bourrasque Émeraude : au tour d'après, 1 500 Air en cercle 3. Écarte ses 2 cibles.",
+        "Asphyxie (dès T2) : 1 250 Terre, -3 PA en carré 2.",
+        "Vortex vise les 2 persos qui ont le plus de fuite.",
+        "Tu as 3 minutes pour te préparer au début.",
+        "Faire les Revanches (boss de La Source) active les renforcements et fait looter des Dracorunes."
+      ],
+      "forbid": []
     }
   }
 }
