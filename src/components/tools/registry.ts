@@ -5,6 +5,7 @@ import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
 import type { Component } from 'svelte';
 import type { MessageKey } from '../../lib/i18n';
 import BossTool from './BossTool.svelte';
+import GrimoireTool from './GrimoireTool.svelte';
 
 // Outils de l'onglet Outils. Un outil sans `component` est affiché grisé (« Bientôt ») ; pour en
 // brancher un, lui donner son composant.
@@ -29,6 +30,7 @@ export const TOOLS: readonly Tool[] = [
     icon: WandSparkles,
     color: '#3b2f6b',
     section: 'main',
+    component: GrimoireTool,
   },
   {
     id: 'boss',

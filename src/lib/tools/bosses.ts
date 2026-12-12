@@ -1,4 +1,4 @@
-import { cachedQuery, dofusdbGetAll, PAGE_SIZE, type CacheOptions } from '../dofusdb';
+import { cachedQuery, dofusdbGetAll, dofusdbGetByIds, type CacheOptions } from '../dofusdb';
 import { fold } from '../library';
 import type { HttpGetJson } from '../platform/http';
 import memosFile from './boss_memos.json';
@@ -109,17 +109,15 @@ async function fetchBosses(getJson?: HttpGetJson): Promise<Boss[]> {
   // Monstres de quête et avis de recherche (Padgref…) : pas `isBoss`, mais ils ont un mémo.
   const seen = new Set(bosses.map((b) => b.id));
   const extra = MEMO_MONSTER_IDS.filter((id) => !seen.has(id));
-  for (let i = 0; i < extra.length; i += PAGE_SIZE) {
-    const ids = extra.slice(i, i + PAGE_SIZE);
-    for (const boss of await dofusdbGetAll(
-      'monsters',
-      { 'id[$in]': ids, $select: SELECT },
-      toBoss,
-      getJson,
-    )) {
-      if (!seen.has(boss.id)) bosses.push(boss);
-      seen.add(boss.id);
-    }
+  for (const boss of await dofusdbGetByIds(
+    'monsters',
+    extra,
+    { $select: SELECT },
+    toBoss,
+    getJson,
+  )) {
+    if (!seen.has(boss.id)) bosses.push(boss);
+    seen.add(boss.id);
   }
   return bosses.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }

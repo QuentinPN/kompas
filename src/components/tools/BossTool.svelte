@@ -27,7 +27,7 @@
   import Search from '@lucide/svelte/icons/search';
   import { t } from '../../lib/i18n';
   import { filterBosses } from '../../lib/tools/bosses';
-  import BossAvatar from './BossAvatar.svelte';
+  import Avatar from './Avatar.svelte';
   import BossSheet from './BossSheet.svelte';
 
   if (!requested) load();
@@ -83,7 +83,7 @@
             class="flex w-full items-center gap-2.5 rounded-lg bg-white/[0.035] px-2 py-1.5 text-left hover:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-accent"
             onclick={() => (selectedId = boss.id)}
           >
-            <BossAvatar {boss} size="sm" />
+            <Avatar item={boss} size="sm" />
             <span class="min-w-0 flex-1 truncate text-[12.5px] font-medium">{boss.name}</span>
             {#if firstLevel(boss) != null}
               <span class="shrink-0 text-[11px] text-text/55">

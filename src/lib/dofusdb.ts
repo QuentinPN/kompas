@@ -81,6 +81,23 @@ export async function dofusdbGetAll<T extends { id: number }>(
   }
 }
 
+/** Entrées dont l'`id` est dans `ids` (filtre `id[$in]`), `PAGE_SIZE` ids par requête. */
+export async function dofusdbGetByIds<T extends { id: number }>(
+  path: string,
+  ids: Iterable<number>,
+  query: Query,
+  map: (raw: unknown) => T | null,
+  getJson: HttpGetJson = politeGetJson,
+): Promise<T[]> {
+  const unique = [...new Set(ids)];
+  const items: T[] = [];
+  for (let i = 0; i < unique.length; i += PAGE_SIZE) {
+    const chunk = unique.slice(i, i + PAGE_SIZE);
+    items.push(...(await dofusdbGetAll(path, { ...query, 'id[$in]': chunk }, map, getJson)));
+  }
+  return items;
+}
+
 export type CachedSpec<T> = {
   /** Clé dans `dofusdb.json` ; à changer quand la forme de `T` change. */
   key: string;
