@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { linkStepIndex } from '../lib/guide_links';
+  import { untrack } from 'svelte';
+  import { linkLandingIndex, linkStepIndex } from '../lib/guide_links';
   import { t } from '../lib/i18n';
   import {
     app,
@@ -73,11 +74,16 @@
     return () => (cancelled = true);
   });
 
-  // Lien `guide-step` ouvert vers ce guide : on saute à l'étape visée dès que le guide est là.
+  // Lien `guide-step` ouvert vers ce guide : on saute à l'étape visée dès que le guide est là, sans
+  // jamais le faire reculer. L'étape courante est lue hors suivi : seule la cible déclenche l'effet.
   $effect(() => {
     const target = tab?.target;
     if (!guide || !target) return;
-    const targetIndex = linkStepIndex(guide.steps, target);
+    const targetIndex = linkLandingIndex(
+      guide.steps,
+      target,
+      untrack(() => index),
+    );
     if (targetIndex !== null) setStep(ref, guide, targetIndex);
     dispatch({ type: 'tab/clearTarget', tabId });
   });

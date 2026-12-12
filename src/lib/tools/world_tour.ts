@@ -1,20 +1,21 @@
 import type { Guide, GuideProgress, Pos } from '../types';
 
-// Outil Tour du Monde : listes de `checklists.json` (voir scripts/data/checklists.ts) et coche
-// déduite des guides Ganymède téléchargés. Une étape de guide cite un donjon ou un monstre par
-// `<span class="tag-dungeon|tag-monster" data-id="…">` (id du jeu) : une ligne est faite quand une
-// étape qui la cite est passée dans un guide suivi par le profil, ou quand la case de cette étape
-// qui contient la citation est cochée.
+// Outil Tour du Monde : listes de `checklists.json` (voir scripts/data/checklists.ts) et
+// suggestions tirées des guides Ganymède téléchargés. Une étape de guide cite un donjon ou un
+// monstre par `<span class="tag-dungeon|tag-monster" data-id="…">` (id du jeu) : une ligne est
+// suggérée quand une étape qui la cite est passée dans un guide suivi par le profil, ou quand la
+// case de cette étape qui contient la citation est cochée. Un guide ne coche jamais : une citation
+// peut être une démonstration ou une option, seule la coche manuelle fait une ligne faite.
 
 export const LIST_IDS = ['metag', 'emma', 'ocre', 'emeraude'] as const;
 export type ListId = (typeof LIST_IDS)[number];
 
 /**
- * Listes cochées par la progression des guides : y passer un donjon suffit. Pour l'Ocre et
- * l'Émeraude, il faut capturer ou rapporter une âme, ce qu'un guide ne dit pas : le guide n'y sert
- * qu'à indiquer où aller.
+ * Listes où la progression des guides suggère une ligne : y passer un donjon le laisse penser. Pour
+ * l'Ocre et l'Émeraude, il faut capturer ou rapporter une âme, ce qu'un guide ne dit pas : le guide
+ * n'y sert qu'à indiquer où aller.
  */
-export const AUTO_TICKED: ReadonlySet<ListId> = new Set(['metag', 'emma']);
+export const SUGGESTING_LISTS: ReadonlySet<ListId> = new Set(['metag', 'emma']);
 
 export type TourItem = {
   key: string;
@@ -161,12 +162,11 @@ export type IndexedGuide = {
 export type GuideHit = { guideId: number; guideName: string } & Mention;
 
 export type ItemStatus = {
+  /** Cochée à la main : les guides n'y suffisent jamais. */
   done: boolean;
-  /** Valeur fixée à la main, `null` si la ligne suit les guides. */
-  manual: boolean | null;
-  /** Étape passée (ou case cochée) qui fait la ligne. */
-  auto: GuideHit | null;
-  /** Prochaine étape qui cite la ligne, quand elle n'est pas faite par un guide. */
+  /** Étape passée (ou case cochée) qui laisse penser la ligne faite, à confirmer à la main. */
+  suggested: GuideHit | null;
+  /** Prochaine étape qui cite la ligne, quand aucune suggestion n'est faite. */
   next: GuideHit | null;
 };
 
@@ -182,20 +182,21 @@ const isPassed = (m: Mention, p: GuideProgress): boolean =>
   m.step < p.currentStep || (m.checkbox !== null && !!p.checked[m.step]?.includes(m.checkbox));
 
 /**
- * État d'une ligne. Faite par un guide : une citation dans un guide suivi est avant l'étape
- * courante, ou dans une case cochée (le premier guide de `guides` qui la fait l'emporte, à sa
- * première citation). Sinon, prochaine étape : la plus proche de l'étape courante dans un guide
- * suivi, à défaut la première citation d'un guide téléchargé non suivi. La valeur fixée à la main
- * prime. Sans `autoTick` (listes de captures), les guides ne cochent rien : seule la prochaine
- * étape non passée est indiquée.
+ * État d'une ligne. Faite : seulement si cochée à la main (`manual === true`, une ancienne valeur
+ * `false` vaut non faite). Suggérée par un guide : une citation dans un guide suivi est avant
+ * l'étape courante, ou dans une case cochée (le premier guide de `guides` qui la suggère l'emporte,
+ * à sa première citation). Sinon, prochaine étape : la plus proche de l'étape courante dans un
+ * guide suivi, à défaut la première citation d'un guide téléchargé non suivi. Sans `suggest`
+ * (listes de captures), les guides ne suggèrent rien : seule la prochaine étape non passée est
+ * indiquée.
  */
 export function itemStatus(
   item: TourItem,
   guides: readonly IndexedGuide[],
   manual: boolean | undefined,
-  autoTick: boolean,
+  suggest: boolean,
 ): ItemStatus {
-  let auto: GuideHit | null = null;
+  let suggested: GuideHit | null = null;
   let next: { hit: GuideHit; distance: number } | null = null;
   let other: GuideHit | null = null;
   for (const guide of guides) {
@@ -208,8 +209,8 @@ export function itemStatus(
       continue;
     }
     const passed = mentions.find((m) => isPassed(m, progress));
-    if (passed && autoTick) {
-      auto = hit(passed);
+    if (passed && suggest) {
+      suggested = hit(passed);
       break;
     }
     for (const m of mentions) {
@@ -218,19 +219,5 @@ export function itemStatus(
       if (!next || distance < next.distance) next = { hit: hit(m), distance };
     }
   }
-  return {
-    done: manual ?? auto !== null,
-    manual: manual ?? null,
-    auto,
-    next: auto ? null : (next?.hit ?? other),
-  };
-}
-
-/**
- * Valeur à enregistrer quand on clique la case d'une ligne : l'inverse de ce qu'elle affiche, ou
- * `null` (suivre les guides) quand les guides donnent déjà ce résultat.
- */
-export function toggledOverride(status: ItemStatus): boolean | null {
-  const wanted = !status.done;
-  return wanted === (status.auto !== null) ? null : wanted;
+  return { done: manual === true, suggested, next: suggested ? null : (next?.hit ?? other) };
 }

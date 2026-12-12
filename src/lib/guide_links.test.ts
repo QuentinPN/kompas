@@ -4,7 +4,7 @@ import {
   GUIDE_LINK_OTHER_HTML,
   GUIDE_LINK_SELF_HTML,
 } from './__fixtures__/step_samples';
-import { linkStepIndex, parseGuideLink } from './guide_links';
+import { linkLandingIndex, linkStepIndex, parseGuideLink } from './guide_links';
 import { sanitizeStepHtml } from './sanitize';
 
 function linkOf(html: string): Element {
@@ -51,5 +51,22 @@ describe('linkStepIndex', () => {
 
   it('has no target step in a guide without steps', () => {
     expect(linkStepIndex([], { stepId: null, step: 1 })).toBeNull();
+  });
+});
+
+describe('linkLandingIndex', () => {
+  const steps = [{ id: 10 }, { id: 20 }, { id: 30 }];
+
+  it.each([
+    ['saved step ahead of the link: stays', { stepId: 10, step: 1 }, 2, 2],
+    ['link ahead of the saved step: moves forward', { stepId: 30, step: 3 }, 1, 2],
+    ['no progress: the linked step wins', { stepId: 20, step: 2 }, 0, 1],
+    ['stepId wins over a stale step number', { stepId: 30, step: 1 }, 1, 2],
+  ])('%s', (_name, target, current, expected) => {
+    expect(linkLandingIndex(steps, target, current)).toBe(expected);
+  });
+
+  it('has no landing step when the link designates none', () => {
+    expect(linkLandingIndex(steps, { stepId: null, step: null }, 1)).toBeNull();
   });
 });

@@ -109,7 +109,7 @@ export function setPlayerStats(profile: Profile, patch: Partial<PlayerStats>): P
   return unchanged ? profile : { ...profile, stats };
 }
 
-/** Cases du Tour du Monde fixées à la main pour une liste ; les valeurs non booléennes sont ignorées. */
+/** Cases du Tour du Monde fixées à la main pour une liste ; les valeurs non booléennes sont ignorées (seul `true` fait une ligne faite). */
 export function checklistOverrides(profile: Profile, listId: string): Record<string, boolean> {
   const lists: Record<string, unknown> = isRecord(profile.checklists) ? profile.checklists : {};
   const raw = lists[listId];
@@ -122,19 +122,28 @@ export function checklistOverrides(profile: Profile, listId: string): Record<str
 }
 
 /**
- * Coche (`true`) ou décoche (`false`) à la main une ligne du Tour du Monde ; `null` rend la ligne à
- * la coche déduite des guides. Ne modifie pas `profile` et le renvoie lui-même si rien ne change.
+ * Coche (`true`) à la main des lignes du Tour du Monde ; `null` les décoche (la valeur est
+ * retirée). Ne modifie pas `profile` et le renvoie lui-même si rien ne change.
  */
 export function setChecklistOverride(
   profile: Profile,
   listId: string,
-  key: string,
-  value: boolean | null,
+  keys: readonly string[],
+  value: true | null,
 ): Profile {
+  // Intention venue d'une autre fenêtre : on ignore ce qui n'a pas la forme attendue.
+  if (!Array.isArray(keys) || (value !== true && value !== null)) return profile;
   const current = checklistOverrides(profile, listId);
-  if ((current[key] ?? null) === value) return profile;
-  const { [key]: _old, ...others } = current;
-  const next = value === null ? others : { ...others, [key]: value };
+  const next = { ...current };
+  for (const key of keys) {
+    if (typeof key !== 'string' || key === '__proto__') continue;
+    if (value === null) delete next[key];
+    else next[key] = value;
+  }
+  const unchanged =
+    Object.keys(next).length === Object.keys(current).length &&
+    Object.entries(next).every(([k, v]) => current[k] === v);
+  if (unchanged) return profile;
   const lists = isRecord(profile.checklists) ? profile.checklists : {};
   return { ...profile, checklists: { ...lists, [listId]: next } };
 }

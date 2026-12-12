@@ -78,8 +78,8 @@ export type Profile = {
   /** Absent des profils créés avant l'outil Boss : lire avec `playerStats(profile)`. */
   stats?: PlayerStats;
   /**
-   * Outil Tour du Monde : cases cochées ou décochées à la main, par liste puis par ligne (elles
-   * priment sur la coche déduite des guides). Absent des profils d'avant l'outil : lire avec
+   * Outil Tour du Monde : cases cochées à la main (`true`), par liste puis par ligne ; une ancienne
+   * valeur `false` vaut non cochée. Absent des profils d'avant l'outil : lire avec
    * `checklistOverrides(profile, listId)`.
    */
   checklists?: Record<string, Record<string, boolean>>;
