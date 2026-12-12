@@ -1,11 +1,12 @@
 import Globe from '@lucide/svelte/icons/globe';
+import Handshake from '@lucide/svelte/icons/handshake';
 import Languages from '@lucide/svelte/icons/languages';
 import Skull from '@lucide/svelte/icons/skull';
 import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
 import type { Component } from 'svelte';
-import { DOFUSDB_DISABLED } from '../../lib/data_source';
 import type { MessageKey } from '../../lib/i18n';
 import BossTool from './BossTool.svelte';
+import CompanionsTool from './CompanionsTool.svelte';
 import GrimoireTool from './GrimoireTool.svelte';
 import LexiconTool from './LexiconTool.svelte';
 
@@ -22,13 +23,12 @@ export type Tool = {
   /** `soon` : rangé sous « Bientôt ». */
   section: 'main' | 'soon';
   component?: Component;
-  /** Outil qui lit DofusDB : indisponible tant que `DOFUSDB_DISABLED` est vrai. */
-  dofusdb?: boolean;
+  /** Outil qui lit le jeu de données : affiché une fois les données téléchargées. */
+  gameData?: boolean;
 };
 
-/** Un outil qu'on peut ouvrir : il a un composant et sa source de données n'est pas coupée. */
-export const isToolAvailable = (tool: Tool): boolean =>
-  tool.component !== undefined && !(tool.dofusdb && DOFUSDB_DISABLED);
+/** Un outil qu'on peut ouvrir : il a un composant. */
+export const isToolAvailable = (tool: Tool): boolean => tool.component !== undefined;
 
 export const TOOLS: readonly Tool[] = [
   {
@@ -39,7 +39,7 @@ export const TOOLS: readonly Tool[] = [
     color: '#3b2f6b',
     section: 'main',
     component: GrimoireTool,
-    dofusdb: true,
+    gameData: true,
   },
   {
     id: 'boss',
@@ -49,7 +49,7 @@ export const TOOLS: readonly Tool[] = [
     color: '#6b2f2f',
     section: 'main',
     component: BossTool,
-    dofusdb: true,
+    gameData: true,
   },
   {
     id: 'lexicon',
@@ -59,7 +59,17 @@ export const TOOLS: readonly Tool[] = [
     color: '#2f4f6b',
     section: 'main',
     component: LexiconTool,
-    dofusdb: true,
+    gameData: true,
+  },
+  {
+    id: 'companions',
+    name: 'tools.companions.name',
+    description: 'tools.companions.description',
+    icon: Handshake,
+    color: '#6b5a2f',
+    section: 'main',
+    component: CompanionsTool,
+    gameData: true,
   },
   {
     id: 'worldTour',

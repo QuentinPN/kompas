@@ -1,13 +1,12 @@
 <script lang="ts">
   import Ban from '@lucide/svelte/icons/ban';
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import Target from '@lucide/svelte/icons/target';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { t } from '../../lib/i18n';
   import { bossFlee, bossTackle, ELEMENTS, weakestElements } from '../../lib/tools/boss_calc';
   import { bossMemo, type Boss } from '../../lib/tools/bosses';
-  import Avatar from './Avatar.svelte';
   import PlayerOdds from './PlayerOdds.svelte';
+  import SheetHeader from './SheetHeader.svelte';
   import { ELEMENT_COLORS } from './elements';
   import { dash } from './format';
 
@@ -43,24 +42,15 @@
 </script>
 
 <article class="flex flex-col gap-2">
-  <header class="flex items-center gap-2.5 rounded-xl bg-white/[0.05] p-2">
-    <button
-      type="button"
-      class="grid size-7 shrink-0 place-items-center rounded-md text-text/70 hover:bg-white/10 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
-      aria-label={t('boss.back')}
-      title={t('boss.back')}
-      onclick={onBack}
-    >
-      <ChevronLeft size={16} />
-    </button>
-    <Avatar item={boss} size="lg" />
-    <div class="min-w-0 flex-1">
-      <h2 class="text-[13px] leading-tight font-semibold">{boss.name}</h2>
-      <p class="text-[11px] text-text/55">
-        {t('boss.level', { level: dash(grade?.level ?? null) })}
-      </p>
-    </div>
-  </header>
+  <SheetHeader
+    item={boss}
+    subtitle={t('boss.level', {
+      kind: t(`boss.kind.${boss.kind}`),
+      level: dash(grade?.level ?? null),
+    })}
+    backLabel={t('boss.back')}
+    {onBack}
+  />
 
   {#if boss.grades.length > 1}
     <div class="flex rounded-lg bg-white/[0.06] p-0.5" role="group" aria-label={t('boss.grades')}>

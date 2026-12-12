@@ -54,7 +54,9 @@
     <span class="truncate font-semibold">{spell.name}</span>
     {#if level}
       <span class="shrink-0 text-[10px] text-text/55">
-        {t('grimoire.rank', { grade: level.grade, level: level.minPlayerLevel })}
+        {level.minPlayerLevel > 0
+          ? t('grimoire.rank', { grade: level.grade, level: level.minPlayerLevel })
+          : t('grimoire.rankOnly', { grade: level.grade })}
       </span>
     {/if}
   </h3>

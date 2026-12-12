@@ -9,6 +9,7 @@
   import X from '@lucide/svelte/icons/x';
   import GanymedeImport from '../components/GanymedeImport.svelte';
   import ShortcutInput from '../components/ShortcutInput.svelte';
+  import { gameData } from '../lib/game_data/state.svelte';
   import { t } from '../lib/i18n';
   import { conflictingAction } from '../lib/shortcut_format';
   import { LANGS, MIN_OPACITY } from '../lib/storage/settings';
@@ -380,6 +381,12 @@
       {:else if updater.status === 'error'}
         <p class="text-[11px] text-red-300" role="alert">{t('settings.checkUpdates.error')}</p>
       {/if}
+      {#if gameData.gameVersion}
+        <p class="text-[11px] text-text/60">
+          {t('data.version', { version: gameData.gameVersion })}
+        </p>
+      {/if}
+      <p class="text-[11px] leading-snug text-text/60">{t('data.credits')}</p>
     </div>
   </div>
 </section>

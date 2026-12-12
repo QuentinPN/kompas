@@ -1,5 +1,8 @@
 <script lang="ts">
-  // Image d'un élément DofusDB (boss, classe, sort), ou ses initiales si elle manque.
+  // Image d'un élément du jeu (boss, classe, sort…), ou ses initiales si elle manque. `img` : URL
+  // distante ou chemin dans `images.tar` du jeu de données.
+  import { imageSource } from '../../lib/game_data/state.svelte';
+
   let {
     item,
     size,
@@ -18,11 +21,12 @@
     lg: 'size-12 rounded-lg text-[11px]',
   };
   const box = $derived(BOX[size]);
+  const src = $derived(imageSource(item.img));
 </script>
 
-{#if item.img && !failed}
+{#if src && !failed}
   <img
-    src={item.img}
+    {src}
     alt=""
     loading="lazy"
     class="{box} shrink-0 bg-white/[0.04] object-contain"

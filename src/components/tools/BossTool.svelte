@@ -1,19 +1,21 @@
 <script module lang="ts">
-  import { loadBosses, type Boss } from '../../lib/tools/bosses';
+  import { gameData } from '../../lib/game_data/state.svelte';
+  import type { Boss, BossKind } from '../../lib/tools/bosses';
+  import { loadBosses } from './game_files';
+  import type { Loadable } from './loadable';
 
-  type ListState = { status: 'loading' } | { status: 'error' } | { status: 'ok'; bosses: Boss[] };
-
-  // Liste et boss affiché : survivent à la fermeture de l'outil et au changement d'onglet.
-  let list = $state<ListState>({ status: 'loading' });
+  // Liste, filtres et boss affiché : survivent à la fermeture de l'outil et au changement d'onglet.
+  let list = $state<Loadable<Boss[]>>({ status: 'loading' });
   let selectedId = $state<number | null>(null);
   let query = $state('');
-  let requested = false;
+  let kind = $state<BossKind | null>(null);
+  let loadedRevision = -1;
 
   function load(): void {
-    requested = true;
+    loadedRevision = gameData.revision;
     list = { status: 'loading' };
-    loadBosses({ onUpdate: (bosses) => (list = { status: 'ok', bosses }) }).then(
-      (bosses) => (list = { status: 'ok', bosses }),
+    loadBosses().then(
+      (data) => (list = { status: 'ok', data }),
       (error: unknown) => {
         console.error(error);
         list = { status: 'error' };
@@ -23,18 +25,24 @@
 </script>
 
 <script lang="ts">
-  import RotateCw from '@lucide/svelte/icons/rotate-cw';
-  import Search from '@lucide/svelte/icons/search';
   import { t } from '../../lib/i18n';
-  import { filterBosses } from '../../lib/tools/bosses';
+  import { BOSS_KINDS, filterBosses } from '../../lib/tools/bosses';
   import Avatar from './Avatar.svelte';
   import BossSheet from './BossSheet.svelte';
+  import LoadError from './LoadError.svelte';
+  import SearchInput from './SearchInput.svelte';
+  import Skeleton from './Skeleton.svelte';
 
-  if (!requested) load();
+  const CHIPS: readonly (BossKind | null)[] = [null, ...BOSS_KINDS];
 
-  const bosses = $derived(list.status === 'ok' ? list.bosses : []);
+  // Nouvelle version des données : la liste est relue.
+  $effect(() => {
+    if (gameData.revision !== loadedRevision) load();
+  });
+
+  const bosses = $derived(list.status === 'ok' ? list.data : []);
   const selected = $derived(bosses.find((b) => b.id === selectedId));
-  const results = $derived(filterBosses(bosses, query));
+  const results = $derived(filterBosses(bosses, query, kind));
   const firstLevel = (boss: Boss) => boss.grades[0]?.level;
 </script>
 
@@ -43,35 +51,27 @@
     <BossSheet boss={selected} onBack={() => (selectedId = null)} />
   {/key}
 {:else}
-  <label class="flex items-center gap-2 rounded-lg bg-white/[0.06] px-2.5 py-1.5 text-[12px]">
-    <Search size={14} class="shrink-0 text-text/50" />
-    <input
-      type="search"
-      bind:value={query}
-      placeholder={t('boss.search')}
-      aria-label={t('boss.search')}
-      class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-text/50 select-text"
-    />
-  </label>
-
-  {#if list.status === 'loading'}
-    <div class="flex animate-pulse flex-col gap-1.5" role="status" aria-label={t('boss.loading')}>
-      {#each [0, 1, 2, 3] as i (i)}
-        <div class="h-11 rounded-lg bg-white/[0.06]"></div>
-      {/each}
-    </div>
-  {:else if list.status === 'error'}
-    <div class="flex flex-col items-start gap-2">
-      <p class="text-[12px] text-text/70" role="alert">{t('boss.error')}</p>
+  <SearchInput bind:value={query} placeholder={t('boss.search')} />
+  <div class="flex flex-wrap gap-1" role="group" aria-label={t('boss.kinds')}>
+    {#each CHIPS as chip (chip ?? 'all')}
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-accent-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        onclick={load}
+        class="rounded-full px-2 py-0.5 text-[10.5px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent {chip ===
+        kind
+          ? 'bg-accent font-bold text-accent-ink'
+          : 'bg-white/[0.07] text-text/80 hover:bg-white/[0.12]'}"
+        aria-pressed={chip === kind}
+        onclick={() => (kind = chip)}
       >
-        <RotateCw size={14} />
-        {t('boss.retry')}
+        {chip === null ? t('boss.allKinds') : t(`boss.kinds.${chip}`)}
       </button>
-    </div>
+    {/each}
+  </div>
+
+  {#if list.status === 'loading'}
+    <Skeleton label={t('boss.loading')} rows={4} height="h-11" />
+  {:else if list.status === 'error'}
+    <LoadError message={t('boss.error')} onretry={load} />
   {:else if results.length === 0}
     <p class="px-0.5 text-[12px] text-text/60">{t('boss.noResults')}</p>
   {:else}
@@ -87,7 +87,10 @@
             <span class="min-w-0 flex-1 truncate text-[12.5px] font-medium">{boss.name}</span>
             {#if firstLevel(boss) != null}
               <span class="shrink-0 text-[11px] text-text/55">
-                {t('boss.level', { level: firstLevel(boss) ?? '' })}
+                {t('boss.level', {
+                  kind: t(`boss.kind.${boss.kind}`),
+                  level: firstLevel(boss) ?? '',
+                })}
               </span>
             {/if}
           </button>

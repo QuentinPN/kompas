@@ -37,6 +37,14 @@
     if (level.lineOfSight) {
       list.push({ text: t('grimoire.lineOfSight'), hint: t('grimoire.lineOfSightHint') });
     }
+    // Les deux à la fois : en ligne ou en diagonale (étoile).
+    if (level.castInLine && level.castInDiagonal) {
+      list.push({ text: t('grimoire.lineOrDiagonal'), hint: t('grimoire.lineOrDiagonalHint') });
+    } else if (level.castInLine) {
+      list.push({ text: t('grimoire.inLine'), hint: t('grimoire.inLineHint') });
+    } else if (level.castInDiagonal) {
+      list.push({ text: t('grimoire.diagonal'), hint: t('grimoire.diagonalHint') });
+    }
     if (level.cooldown > 0) {
       list.push({
         text: t('grimoire.cooldown', { n: level.cooldown }),
