@@ -35,8 +35,6 @@
     {/if}
   </main>
   <UpdateBanner />
-  {#if router.view !== 'reader'}
-    <BottomTabs />
-  {/if}
+  <BottomTabs />
 </div>
 <Toast />
