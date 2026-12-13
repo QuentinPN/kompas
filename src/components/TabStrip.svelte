@@ -181,7 +181,7 @@
         tabindex={active ? 0 : -1}
         aria-selected={active}
         title={title(tab.guideId)}
-        class="group relative flex max-w-28 min-w-14 shrink cursor-default touch-none items-center gap-1 rounded-t-lg py-1 pr-1 pl-2 text-[11px] select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent {active
+        class="group relative flex max-w-60 min-w-14 shrink cursor-default touch-none items-center gap-1 rounded-t-lg py-1 pr-1 pl-2 text-[11px] select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent {active
           ? 'bg-[rgb(17_20_28)] text-text shadow-[inset_0_2px_0_var(--accent)]'
           : 'bg-white/[0.03] text-text/60 hover:bg-white/[0.07] hover:text-text/90'} {dragging
           ? 'z-10 bg-[#232a38] opacity-95 shadow-lg'
