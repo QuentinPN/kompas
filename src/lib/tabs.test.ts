@@ -3,13 +3,16 @@ import {
   attachTab,
   closeOtherTabs,
   closeTab,
+  detachOrigin,
   detachTab,
   duplicateTab,
   EMPTY_TABS,
+  ghostHash,
   moveTab,
   normalizeTabs,
   openTab,
   parseDetachedHash,
+  parseGhostHash,
   type TabsState,
 } from './tabs';
 
@@ -180,5 +183,28 @@ describe('parseDetachedHash', () => {
     ['#detached=../x', null],
   ])('%s → %s', (hash, expected) => {
     expect(parseDetachedHash(hash)).toBe(expected);
+  });
+});
+
+describe('parseGhostHash', () => {
+  it.each(['Pandala & Frigost #2', 'a+b=c%20d', 'Éclat de l’île', ''])(
+    'restitue le titre %j tel quel',
+    (title) => {
+      expect(parseGhostHash(ghostHash(title))).toBe(title);
+    },
+  );
+
+  it.each(['', '#detached=ab12'])('%j n’est pas un fantôme', (hash) => {
+    expect(parseGhostHash(hash)).toBeNull();
+  });
+});
+
+describe('detachOrigin', () => {
+  it('place le coin de la fenêtre de façon que le curseur tienne la barre de titre', () => {
+    expect(detachOrigin(500, 300)).toEqual({ x: 440, y: 286 });
+  });
+
+  it('arrondit les coordonnées fractionnaires de l’écran', () => {
+    expect(detachOrigin(500.6, 300.4)).toEqual({ x: 441, y: 286 });
   });
 });

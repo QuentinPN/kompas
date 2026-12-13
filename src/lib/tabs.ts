@@ -38,6 +38,22 @@ export function parseDetachedHash(hash: string): string | null {
   return isValidTabId(id) ? id : null;
 }
 
+/** Fenêtre fantôme montrée sous le curseur pendant un glisser d'onglet hors de la fenêtre. */
+export const ghostHash = (title: string): string => `#ghost=${encodeURIComponent(title)}`;
+
+/** Titre de l'onglet d'une fenêtre fantôme (`#ghost=<titre>`), `null` pour toute autre fenêtre. */
+export const parseGhostHash = (hash: string): string | null =>
+  new URLSearchParams(hash.replace(/^#/, '')).get('ghost');
+
+/** Décalage entre le curseur et le coin haut-gauche de la fenêtre détachée (barre de titre sous la main). */
+const DETACH_OFFSET = { x: 60, y: 14 };
+
+/** Coin haut-gauche de la fenêtre détachée (et de son fantôme) pour un curseur en `screenX`/`screenY`. */
+export const detachOrigin = (screenX: number, screenY: number): { x: number; y: number } => ({
+  x: Math.round(screenX - DETACH_OFFSET.x),
+  y: Math.round(screenY - DETACH_OFFSET.y),
+});
+
 export function refOf(state: TabsState, tabId: string): TabRef | null {
   if (state.tabs.some((t) => t.id === tabId)) return { windowLabel: MAIN_WINDOW, tabId };
   if (state.detached.some((t) => t.id === tabId))
