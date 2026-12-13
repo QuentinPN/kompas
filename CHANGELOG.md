@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0 — 2026-12-13
+
+### Nouveautés
+
+- un fantôme suit l'onglet glissé hors de la fenêtre (onglets)
+
+### Corrections
+
+- le nom complet du guide s'affiche tant que la place le permet (onglets)
+- la barre d'onglets reste visible pendant la lecture d'un guide (app)
+
 ## 0.12.1 — 2026-12-12
 
 ### Corrections
