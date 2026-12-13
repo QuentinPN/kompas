@@ -4,8 +4,9 @@ import App from './App.svelte';
 import { navigate } from './lib/router.svelte';
 import { app, startDetachedWindow, startMainWindow } from './lib/state';
 import { runUpdateCheck } from './lib/state/updater.svelte';
-import { parseDetachedHash } from './lib/tabs';
+import { parseDetachedHash, parseGhostHash } from './lib/tabs';
 import Detached from './views/Detached.svelte';
+import DragGhost from './views/DragGhost.svelte';
 
 // Boutons latéraux de la souris (3 = précédent, 4 = suivant) : WebView2 naviguerait en arrière /
 // en avant. Le hook Rust les transforme déjà en changement d'étape, la page se contente de les bloquer.
@@ -22,9 +23,13 @@ for (const type of ['mousedown', 'mouseup', 'auxclick'] as const) {
 const target = document.getElementById('app');
 if (!target) throw new Error('#app introuvable');
 
-// Même page pour toutes les fenêtres : `#detached=<tabId>` désigne une fenêtre de guide détachée.
+// Même page pour toutes les fenêtres : `#ghost=<titre>` est le fantôme d'un onglet glissé (aucun état
+// à démarrer), `#detached=<tabId>` une fenêtre de guide détachée.
+const ghostTitle = parseGhostHash(window.location.hash);
 const detachedTabId = parseDetachedHash(window.location.hash);
-if (detachedTabId) {
+if (ghostTitle !== null) {
+  mount(DragGhost, { target, props: { title: ghostTitle } });
+} else if (detachedTabId) {
   startDetachedWindow(detachedTabId);
   mount(Detached, { target, props: { tabId: detachedTabId } });
 } else {

@@ -2,8 +2,15 @@
   import House from '@lucide/svelte/icons/house';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
+  import { onDestroy } from 'svelte';
   import { t } from '../lib/i18n';
-  import { canCreateWindows } from '../lib/platform/window';
+  import {
+    canCreateWindows,
+    destroyDragGhost,
+    hideDragGhost,
+    showDragGhost,
+  } from '../lib/platform/window';
+  import { report } from '../lib/report';
   import { navigate } from '../lib/router.svelte';
   import {
     activateTab,
@@ -17,12 +24,13 @@
     moveTab,
     openGuideCount,
   } from '../lib/state';
-  import { MAIN_WINDOW } from '../lib/tabs';
+  import { detachOrigin, MAIN_WINDOW } from '../lib/tabs';
 
   // Barre d'onglets de la fenêtre principale : clic = activer, glisser = réordonner, glisser hors
-  // de la fenêtre = détacher, clic milieu = fermer, clic droit = menu.
+  // de la fenêtre = détacher (un fantôme suit le curseur), clic milieu = fermer, clic droit = menu.
 
   const DRAG_THRESHOLD = 5;
+  const reportGhost = report('Fantôme d’onglet');
 
   const tabs = $derived(app.state.tabs.tabs);
   const activeId = $derived(app.state.tabs.activeId);
@@ -63,6 +71,42 @@
     e.clientX > window.innerWidth ||
     e.clientY > window.innerHeight;
 
+  // Fantôme hors de la fenêtre : les positions sont regroupées par image, sans jamais attendre.
+  let ghostShown = false;
+  let ghostFrame = 0;
+
+  function trackGhost(e: PointerEvent, tabId: string) {
+    if (!canCreateWindows()) return;
+    if (!outsideWindow(e)) {
+      cancelAnimationFrame(ghostFrame);
+      ghostFrame = 0;
+      if (ghostShown) {
+        ghostShown = false;
+        hideDragGhost().catch(reportGhost);
+      }
+      return;
+    }
+    const at = detachOrigin(e.screenX, e.screenY);
+    const guideId = tabs.find((tab) => tab.id === tabId)?.guideId;
+    if (guideId === undefined) return;
+    ghostShown = true;
+    cancelAnimationFrame(ghostFrame);
+    ghostFrame = requestAnimationFrame(() => {
+      ghostFrame = 0;
+      showDragGhost(title(guideId), at).catch(reportGhost);
+    });
+  }
+
+  /** Fin du glisser (relâché, annulé, focus perdu, barre démontée) : le fantôme disparaît toujours. */
+  function endGhost() {
+    cancelAnimationFrame(ghostFrame);
+    ghostFrame = 0;
+    ghostShown = false;
+    destroyDragGhost().catch(reportGhost);
+  }
+
+  onDestroy(endGhost);
+
   function onPointerDown(e: PointerEvent, id: string, index: number) {
     if (e.button !== 0 || (e.target as Element).closest('[data-close]')) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -84,17 +128,19 @@
     drag.moving = true;
     drag.dx = dx;
     drag.to = dropIndex(e.clientX, drag.id);
+    trackGhost(e, drag.id);
   }
 
   function onPointerUp(e: PointerEvent) {
     const d = drag;
     drag = null;
+    endGhost();
     if (!d?.moving) return;
     suppressClick = true;
     setTimeout(() => (suppressClick = false));
     if (outsideWindow(e) && canCreateWindows()) {
       // La nouvelle fenêtre s'ouvre sous le curseur, sa barre de titre en main.
-      detachTab(d.id, { x: Math.round(e.screenX - 60), y: Math.round(e.screenY - 14) });
+      detachTab(d.id, detachOrigin(e.screenX, e.screenY));
     } else if (d.to !== d.from) {
       moveTab(d.from, d.to);
     }
@@ -150,7 +196,10 @@
   onpointerdown={(e) => {
     if (menu && !menuEl?.contains(e.target as Node)) menu = null;
   }}
-  onblur={() => (menu = null)}
+  onblur={() => {
+    menu = null;
+    endGhost();
+  }}
 />
 
 <div class="flex shrink-0 items-end gap-0.5 border-b border-white/5 bg-white/[0.03] px-1 pt-1">
@@ -181,7 +230,7 @@
         tabindex={active ? 0 : -1}
         aria-selected={active}
         title={title(tab.guideId)}
-        class="group relative flex max-w-28 min-w-14 shrink cursor-default touch-none items-center gap-1 rounded-t-lg py-1 pr-1 pl-2 text-[11px] select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent {active
+        class="group relative flex max-w-60 min-w-14 shrink cursor-default touch-none items-center gap-1 rounded-t-lg py-1 pr-1 pl-2 text-[11px] select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent {active
           ? 'bg-[rgb(17_20_28)] text-text shadow-[inset_0_2px_0_var(--accent)]'
           : 'bg-white/[0.03] text-text/60 hover:bg-white/[0.07] hover:text-text/90'} {dragging
           ? 'z-10 bg-[#232a38] opacity-95 shadow-lg'
@@ -190,7 +239,10 @@
         onpointerdown={(e) => onPointerDown(e, tab.id, i)}
         onpointermove={onPointerMove}
         onpointerup={onPointerUp}
-        onpointercancel={() => (drag = null)}
+        onpointercancel={() => {
+          drag = null;
+          endGhost();
+        }}
         onclick={(e) => onClick(e, tab.id)}
         onkeydown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {

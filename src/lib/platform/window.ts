@@ -1,7 +1,9 @@
 import { isTauri } from '@tauri-apps/api/core';
 import { getAllWindows, getCurrentWindow, Window } from '@tauri-apps/api/window';
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
+import { LogicalPosition } from '@tauri-apps/api/dpi';
 import { exit } from '@tauri-apps/plugin-process';
+import { ghostHash } from '../tabs';
 
 // Seul point d'entrée vers l'API fenêtre de Tauri. Hors Tauri (navigateur, `pnpm dev`),
 // les appels sont sans effet pour que l'interface reste affichable.
@@ -48,11 +50,29 @@ export type GuideWindowSpec = {
   at?: { x: number; y: number };
 };
 
+/** Résout à la création de la fenêtre, rejette si Tauri ne peut pas l'ouvrir (ou après `timeoutMs`). */
+function whenCreated(win: WebviewWindow, timeoutMs?: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer =
+      timeoutMs === undefined
+        ? undefined
+        : setTimeout(() => reject(new Error('Création de la fenêtre trop longue')), timeoutMs);
+    void win.once('tauri://created', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    void win.once<unknown>('tauri://error', (e) => {
+      clearTimeout(timer);
+      reject(new Error(String(e.payload)));
+    });
+  });
+}
+
 /** Crée une fenêtre de guide détachée, sans cadre et transparente comme la fenêtre principale. */
 export function createGuideWindow(spec: GuideWindowSpec): Promise<void> {
   if (!isTauri()) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const win = new WebviewWindow(spec.label, {
+  return whenCreated(
+    new WebviewWindow(spec.label, {
       url: spec.url,
       title: spec.title,
       width: 300,
@@ -65,10 +85,158 @@ export function createGuideWindow(spec: GuideWindowSpec): Promise<void> {
       alwaysOnTop: spec.alwaysOnTop,
       resizable: true,
       ...(spec.at ? { x: spec.at.x, y: spec.at.y } : { center: true }),
-    });
-    void win.once('tauri://created', () => resolve());
-    void win.once<unknown>('tauri://error', (e) => reject(new Error(String(e.payload))));
+    }),
+  );
+}
+
+// --- Fantôme d'onglet ---------------------------------------------------------------------------
+// Pendant qu'un onglet est glissé hors de la fenêtre, une petite fenêtre native suit le curseur
+// (une fenêtre de la page serait rognée par la fenêtre principale). Elle est transparente aux
+// clics et ne prend jamais le focus. Les appels ne font que fixer l'état voulu ; `syncGhost`
+// l'applique à la vraie fenêtre, un pas à la fois, pour qu'aucune création ne se chevauche et
+// qu'un fantôme créé après la fin du glisser soit détruit aussitôt.
+
+/** Label de la fenêtre fantôme (aussi dans la liste d'exclusion de window-state, src-tauri/src/lib.rs). */
+export const DRAG_GHOST_LABEL = 'drag-ghost';
+const GHOST_SIZE = { width: 200, height: 34 };
+/** Au-delà, la création du fantôme est abandonnée : le glisser continue sans fantôme. */
+const GHOST_CREATE_TIMEOUT_MS = 3000;
+
+type Point = { x: number; y: number };
+
+/** `null` : pas de fantôme ; sinon le titre et la position voulus, et s'il doit être visible. */
+let wantedGhost: { title: string; at: Point; visible: boolean } | null = null;
+let ghostWindow: WebviewWindow | null = null;
+let ghostVisible = false;
+/** Création impossible : le glisser continue sans fantôme jusqu'à sa fin. */
+let ghostFailed = false;
+let syncing: Promise<void> | null = null;
+let resync = false;
+
+async function createGhost(title: string, at: Point): Promise<WebviewWindow> {
+  // Un fantôme resté d'un rechargement de la page (HMR) bloquerait le label.
+  await (await Window.getByLabel(DRAG_GHOST_LABEL))?.destroy();
+  const win = new WebviewWindow(DRAG_GHOST_LABEL, {
+    url: `index.html${ghostHash(title)}`,
+    title,
+    ...GHOST_SIZE,
+    x: at.x,
+    y: at.y,
+    decorations: false,
+    transparent: true,
+    shadow: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: false,
+    focus: false,
+    focusable: false,
   });
+  try {
+    await whenCreated(win, GHOST_CREATE_TIMEOUT_MS);
+    await win.setIgnoreCursorEvents(true);
+  } catch (error) {
+    await win.destroy().catch(() => {});
+    await destroyWindow(DRAG_GHOST_LABEL).catch(() => {});
+    throw error;
+  }
+  return win;
+}
+
+/** Un pas de synchronisation : amène la vraie fenêtre vers l'état voulu. */
+async function stepGhost(): Promise<void> {
+  const wanted = wantedGhost;
+  if (!wanted) {
+    ghostFailed = false;
+    // La référence n'est lâchée qu'une fois la fenêtre détruite : en cas d'échec, un appel
+    // suivant réessaie au lieu de laisser un fantôme orphelin.
+    if (ghostWindow) {
+      await ghostWindow.destroy();
+      ghostWindow = null;
+      ghostVisible = false;
+    }
+  } else if (ghostFailed) {
+    return;
+  } else if (!wanted.visible) {
+    if (ghostWindow && ghostVisible) {
+      ghostVisible = false;
+      await ghostWindow.hide();
+    }
+  } else if (!ghostWindow) {
+    try {
+      ghostWindow = await createGhost(wanted.title, wanted.at);
+      ghostVisible = true;
+    } catch (error) {
+      ghostFailed = true;
+      throw error;
+    }
+    // Le glisser a pu se terminer ou bouger pendant la création : on relit l'état voulu.
+    resync = true;
+  } else {
+    await ghostWindow.setPosition(new LogicalPosition(wanted.at.x, wanted.at.y));
+    if (!ghostVisible) {
+      ghostVisible = true;
+      await ghostWindow.show();
+    }
+  }
+}
+
+/**
+ * Répète les pas tant que l'état voulu a changé. Une erreur ne doit pas empêcher la destruction
+ * demandée entre-temps : elle est retentée une fois, puis la première erreur est relancée.
+ */
+async function applyGhost(): Promise<void> {
+  let firstError: unknown;
+  let failed = false;
+  let retried = false;
+  do {
+    resync = false;
+    try {
+      await stepGhost();
+    } catch (error) {
+      if (!failed) firstError = error;
+      failed = true;
+      if (!wantedGhost && ghostWindow && !retried) {
+        retried = true;
+        resync = true;
+      }
+    }
+  } while (resync);
+  if (failed) throw firstError;
+}
+
+function syncGhost(): Promise<void> {
+  if (syncing) {
+    resync = true;
+    return syncing;
+  }
+  syncing = applyGhost().finally(() => {
+    syncing = null;
+  });
+  return syncing;
+}
+
+/**
+ * Montre le fantôme `title` avec son coin haut-gauche en `at` (pixels logiques de l'écran), ou le
+ * déplace s'il est déjà là. Peut être appelé à chaque mouvement du curseur, sans attendre.
+ */
+export function showDragGhost(title: string, at: Point): Promise<void> {
+  if (!isTauri()) return Promise.resolve();
+  wantedGhost = { title, at, visible: true };
+  return syncGhost();
+}
+
+/** Cache le fantôme sans le détruire (le curseur est revenu dans la fenêtre). */
+export function hideDragGhost(): Promise<void> {
+  if (!isTauri() || !wantedGhost) return Promise.resolve();
+  wantedGhost = { ...wantedGhost, visible: false };
+  return syncGhost();
+}
+
+/** Fin du glisser : détruit le fantôme, même s'il est en cours de création. */
+export function destroyDragGhost(): Promise<void> {
+  if (!isTauri()) return Promise.resolve();
+  wantedGhost = null;
+  return ghostWindow || syncing ? syncGhost() : Promise.resolve();
 }
 
 /** Ferme une fenêtre sans passer par `onCloseRequested` (fermeture décidée par l'application). */
