@@ -20,7 +20,8 @@
 <nav class="flex shrink-0 border-t border-white/10" aria-label={t('nav.label')}>
   {#each tabs as tab (tab.view)}
     <!-- Le lecteur s'ouvre depuis Guides : l'onglet reste allumé pendant la lecture. -->
-    {@const active = router.view === tab.view || (tab.view === 'guides' && router.view === 'reader')}
+    {@const active =
+      router.view === tab.view || (tab.view === 'guides' && router.view === 'reader')}
     <button
       type="button"
       class="flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent {active
